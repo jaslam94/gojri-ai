@@ -3255,6 +3255,14 @@ A documentation audit listed stale or wrong statements. Each claim was checked a
 
 ---
 
+## 2026-11-28: Kahawat-Kosh release table rebuilt after the speaker's 36 outlier fields
+- Speaker marks: 33 wrong, 2 OK, 1 unsure (`data/reviews/kahawat-outliers/`). Applied with `apply_outlier_fixes.py`: 41 fields changed.
+- Compared with the print by Claude: **the PDF text layer holds every English gloss exactly** (Arial font), and UTRNet reads English badly (it dropped words such as "To"). 31 fields now take the PDF English. In the speaker's typed English the full stop sat at the wrong end (right-to-left text box); fixed. Four digit-one / alef swaps, which look the same on screen, fixed in code.
+- Rebuilt: 2,383 rows on 151 pages; 1,628 idioms got added spaces (speaker-checked idioms get none); 22 idioms and 19 meanings are marked speaker-checked. No private-use characters or U+FFFF; the only digits left are the two printed ones.
+- Measured on the rebuilt table: idiom letters 40 of 4,019 wrong (1.0%, 199 cards), marks right on 195 cards; meaning letters 3 of 825 (0.4%, 30 cards of `kahawat-second-30`). Spacing stays the locked test (90.9% / 95.0%); the release model has since learned the test cards, so it is not scored on them.
+- **Correction:** "90.9% precision" is the precision of all spaces in the spaced text. Of the added spaces alone, 85 of 106 are right (80%).
+- Card and license note: `data/kahawat-kosh/`. Not uploaded.
+
 ## Glossary (grows as new terms come up)
 
 - **Token**: the unit a model reads/writes in and is billed by: roughly a
@@ -3446,3 +3454,8 @@ Cost Explorer (credits excluded): `ml.g5.12xlarge` $25.93 for 3.6571 h on 26 Nov
 - Deleted, all regenerable or duplicated: `local/tmp/`; `local/voice-test-smoke/`; `local/asr-data/` (parquet data; copy on private S3, made again by `make_parquet.py`); the smoke-test and failed job folders in `local/asr-runs/` (archives checked against private S3 by size); pip cache, temp folder, duplicate model archive, logs and two scratch scripts in `local/asr-check/`; `data/asr/output/` (same SHA-256 as `local/asr-models/gojri-asr-model/model.tar.gz`); Kraken Python packages in `local/ocr-tools/` (Kraken was behind UTRNet); superseded OCR runs `data/ocr/prose-aws`, `prose-aws-full`, `ghazal-marks7`; Python cache folders in `scripts/`.
 - Kept: models, real job outputs, OCR runs that scripts read, review pages that wait for the speaker. Private S3 was not changed.
 
+## 2026-12-20: Kahawat release table with the 200 retyped idioms; page for known errors
+- `scripts/ocr_eval/apply_spacing_review.py` puts the speaker's text of the 200-card spacing review (`data/reviews/kahawat-spacing/`) into `data/ocr/kahawat-final3` (local): 152 idioms change, 48 already equal; card 188 was already a checked idiom. All 44 OK cards equal the run text. Old text stays in `idiom_before_spacing_review`; the field gets `idiom_checked: "speaker"`. 35 cards change letters (not only spaces): 4 of them (cards 66, 146, 147, 148) correct a گ that the rule had left for ک; most others are single letters. Seven cards differ from the card text through the later automatic fixes (گ rule, shadda, spaces); the speaker's text is used.
+- Release table rebuilt (`kahawat_release.py`): 2,383 rows, `speaker_checked` 221 idioms and 19 meanings, 1,495 idioms with added spaces (was 1,628). Card `data/kahawat-kosh/README.md` updated. Nothing uploaded.
+- Seen while checking card 126 against the print: the speaker's text has no colon at the end, the print has one. Left as typed.
+- `scripts/ocr_eval/build_known_errors.py` makes `data/ocr/kahawat-final3/known_errors.html`: 10 fields (111|8, 120|1, 156|1, 82|5 and six with unmatched brackets) for the speaker.

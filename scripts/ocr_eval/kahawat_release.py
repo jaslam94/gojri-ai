@@ -2,10 +2,13 @@
 
 Input:  an OCR run folder with page_NNN.json (default data/ocr/kahawat-final, made by pdf_marks/marks_insert.py --host-fix ڈد).
 Output: <out>/entries.tsv and <out>/entries.jsonl, columns
-  pdf_page, entry, idiom, idiom_as_read, meaning, idiom_conf, meaning_conf
+  pdf_page, entry, idiom, idiom_as_read, meaning, idiom_conf, meaning_conf, speaker_checked
   idiom          the idiom with a space after ۔ and ، (text rule, ruling 2026-11-16) and with word spaces added by spacing_lm.py
-  idiom_as_read  the idiom as the OCR read it (after the punctuation rule only)
-  meaning        the meaning as read (punctuation rule only; the space model was tuned on idioms, not on the Urdu meanings)
+  idiom_as_read  the idiom as it is in the run (after the punctuation rule only)
+  meaning        the meaning as read (punctuation rule only; the space model was tuned on idioms, not on the meanings)
+  speaker_checked  which of idiom and meaning a Gojri speaker checked on a fix page (apply_allah_fixes.py,
+                 apply_outlier_fixes.py). A checked idiom gets no added spaces. The OCR confidence stays the value of the
+                 first read, also for a field that was fixed later.
 Letters never change between idiom and idiom_as_read: the script checks this.
 Run: py -3 -X utf8 scripts/ocr_eval/kahawat_release.py [--run data/ocr/kahawat-final] [--out data/release/kahawat-kosh]
 """
@@ -33,10 +36,13 @@ def main():
         j = json.loads(f.read_text(encoding="utf-8"))
         for k, e in enumerate(j.get("entries", []), 1):
             read = P.punct(e.get("idiom", ""))
-            spaced = P.add_spaces(read, model) if SS.parse(read)[0] and not re.search(r"[0-9A-Za-z]", read) else read
+            checked = [x for x in ("idiom", "meaning") if e.get(x + "_checked") == "speaker"]
+            spaced = read
+            if "idiom" not in checked and SS.parse(read)[0] and not re.search(r"[0-9A-Za-z]", read):
+                spaced = P.add_spaces(read, model)
             assert SS.parse(read)[0] == SS.parse(spaced)[0], (j["page"], k)
             rows.append({"pdf_page": j["page"], "entry": k, "idiom": spaced, "idiom_as_read": read, "meaning": P.punct(e.get("meaning", "")),
-                         "idiom_conf": round(float(e.get("idiom_conf", 0)), 3), "meaning_conf": round(float(e.get("meaning_conf", 0)), 3)})
+                         "idiom_conf": round(float(e.get("idiom_conf", 0)), 3), "meaning_conf": round(float(e.get("meaning_conf", 0)), 3), "speaker_checked": ",".join(checked)})
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     cols = list(rows[0])

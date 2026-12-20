@@ -74,8 +74,10 @@ BaltiVoice project did the same for Balti with 16.8 hours) and the fastest route
 
 ### Next steps, in order
 
-1. **Finish the Kahawat-Kosh release.** The release table is built (2,383 entries). The speaker checks the 36 flagged
-   fields. Then update `data/ocr-output/` with the fixed run.
+1. **Finish the Kahawat-Kosh release.** The release table is built (2,383 entries; the 36 flagged fields and 200 spacing
+   cards are applied, 221 idioms are speaker-checked). The speaker checks 10 known-error fields
+   (`data/ocr/kahawat-final3/known_errors.html`) and decides on the upload (public or private, with the rights notice).
+   Then update `data/ocr-output/` with the fixed run.
 2. **Score the locked test set.** The 20 pages are built (`data/test-locked/`, from books no design step touched). The
    speaker's gold text is pending. Then run the page pipeline once, with no tuning, and publish the number.
 3. **Test on an unseen book and on photographed scans.** Report the result either way. The image-only books (1,153

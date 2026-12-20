@@ -125,8 +125,15 @@ later correction is noted.
 - **28 Nov (overlap check).** Meta's paper lists Common Voice v22 as training data. Gujari first appears in Common Voice
   23.0, and Meta's released corpus has no Gujari. Other training sources are not ruled out. Common Voice 27.0 holds the
   same Gujari clips as 26.0.
+- **28 Nov (Kahawat-Kosh).** The speaker checks the 36 flagged fields (33 wrong, 2 OK, 1 unsure). Claude takes the English
+  text from the PDF text layer and fixes four swaps of the digit ۱ and alef; the table is rebuilt with a card and a rights
+  note, not uploaded.
 - **28 Nov (cleanup).** All local project folders are inside the repository. Temporary files and failed or smoke-test
   job outputs are deleted.
+
+- **20 Dec (Kahawat-Kosh).** The speaker's retyped text of the 200 spacing cards goes into the table: 221 checked idioms,
+  1,495 idioms with added spaces. A page of 10 known errors waits for the speaker. The upload waits for the speaker's
+  decision.
 
 ## Not started yet
 

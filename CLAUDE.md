@@ -585,9 +585,15 @@ Newest first. The dated history is in `docs/TIMELINE.md`; the plan is in `ROADMA
   cards (verse rows) 79 right and 49 wrong spaces. On the random rows (98 with equal letters) 209 added, 122 right
   (58%), 80% of the missing spaces found; only tokens of 8 letters or more: 67 added, 52 right (78%), 34% found. Not
   applied to prose.
-- **Kahawat-Kosh release table** (local, not published): run `kahawat-final3` (shadda, گُ fix, 5 اللہ fields fixed by the
-  speaker), `kahawat_release.py --run data/ocr/kahawat-final3`: 2,383 entries on 151 pages, 1,639 idioms with added
-  spaces. 36 fields flagged by rules wait for the speaker (`release_outliers.html`).
+- **Kahawat-Kosh release table** (local, not published; updated 2026-12-20): run `kahawat-final3` (shadda, گُ fix, 5 اللہ
+  fields, 36 outlier fields, the PDF's own English text, and the speaker's retyped text of the 200 spacing cards, in this
+  order: `apply_allah_fixes.py`, `apply_outlier_fixes.py`, `apply_spacing_review.py`), then
+  `kahawat_release.py --run data/ocr/kahawat-final3` writes `data/release/kahawat-kosh/`: 2,383 entries on 151 pages, 221
+  idioms and 19 meanings speaker-checked, 1,495 idioms with added spaces (80% of added spaces right on the locked test,
+  not 90.9%; that figure covers all spaces). The card and rights note are `data/kahawat-kosh/`. Known errors wait for
+  the speaker in `data/ocr/kahawat-final3/known_errors.html` (10 fields: 111|8, 120|1, 156|1, 82|5, six with unmatched
+  brackets; `build_known_errors.py`). The upload to `junaidaslam/gojri-kahawat-kosh` waits for the speaker's decision
+  (public or private) and for the rights notice (the book reserves all rights; the card uses a non-commercial notice).
 - `data/ocr-output/` still holds the older runs (`kahawat-pdfmarks-v2`, `prose-aws-full2`), without these fixes.
 - The 2.1% UTRNet score ignores spaces. A spacing page for the 200 dictionary lines waits for the speaker.
 - **Text sources** (`plans/RESEARCH-gojri-text-sources-20261124.md`): no clean source above 100,000 words confirmed. One

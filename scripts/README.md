@@ -121,6 +121,7 @@ In `ocr_eval/`. Full results: `ocr_eval/README.md`.
 | `ocr_eval/launch_marks.py`, `ocr_eval/sm_marks_entry.py` | The Kahawat-Kosh mark step as a SageMaker job. |
 | `ocr_eval/build_allah_review.py`, `ocr_eval/apply_allah_fixes.py` | Check page for the flagged اللّٰہ fields, and the step that writes the speaker's fixes into the run. |
 | `ocr_eval/kahawat_release.py`, `ocr_eval/build_release_outliers.py` | Kahawat-Kosh release table with added idiom spaces, and the check page for fields that look wrong. |
+| `ocr_eval/apply_allah_fixes.py`, `ocr_eval/apply_outlier_fixes.py`, `ocr_eval/apply_spacing_review.py`, `ocr_eval/build_known_errors.py` | Put the speaker's fixes (and the PDF's English text, and the 200 retyped idioms of the spacing review) into the Kahawat-Kosh run before the release; the last script makes the page for 10 known errors. The card is `data/kahawat-kosh/`. |
 
 ## 9. Speech recognition (Nov 2026, current)
 

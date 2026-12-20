@@ -51,7 +51,8 @@ Book: *Kahawat-Kosh*. 30 new random cards that have a PDF-placed pesh or zer, no
 Book: *Kahawat-Kosh*. 200 random idioms with the speaker's text written as words (spaces follow meaning). Marked
 2026-11-21: 156 fixed, 44 OK, 0 unsure. See `kahawat-spacing/README.md` for the files and scores.
 
-Read by: `scripts/ocr_eval/score_spacing.py`.
+Read by: `scripts/ocr_eval/score_spacing.py` and `scripts/ocr_eval/apply_spacing_review.py` (puts the 200 texts into the
+Kahawat-Kosh run for the release table).
 
 ## kahawat-allah/
 
@@ -59,6 +60,15 @@ Book: *Kahawat-Kosh*. The 5 fields where the PDF draws اللّٰہ and the OCR 
 wrong, with the speaker's text.
 
 Read by: `scripts/ocr_eval/apply_allah_fixes.py`.
+
+## kahawat-outliers/
+
+Book: *Kahawat-Kosh*. The 36 fields that simple rules flagged before the release (digits, text after the colon, low OCR
+confidence). Marked 2026-11-28: 33 wrong, 2 OK, 1 unsure. On the print, Claude then changed the order or text of the
+English parts and four places where the digit one and alef were swapped; those changes are in the script, not in this
+file.
+
+Read by: `scripts/ocr_eval/apply_outlier_fixes.py`.
 
 ## prose-language/
 

@@ -117,6 +117,7 @@ In `ocr_eval/`. Full results: `ocr_eval/README.md`.
 | `ocr_eval/langid.py`, `ocr_eval/build_lang_tag_review.py`, `ocr_eval/build_lang_context_review.py` | Gojri-or-Urdu line tagger, and the speaker's tagging pages. |
 | `ocr_eval/beam_ctc.py`, `ocr_eval/beam_experiment.py` | CTC prefix beam search for UTRNet with a character n-gram model, and its test against greedy reading on speaker-checked rows. Result: no gain (LOG.md, 2026-12-21). |
 | `ocr_eval/build_random_ocr_review.py` | Check page for 120 random OCR rows (`data/reviews/random-ocr-rows/`). |
+| `ocr_eval/build_random_ocr_review_batch2.py` | Check page for 120 random Gojri rows of two new books (run `prose-batch2`). |
 | `ocr_eval/build_dictionary_spacing_review.py` | Check page for the word spaces of the 200 dictionary lines (waits for the speaker). |
 | `ocr_eval/pdf_marks/word_glyphs.py`, `ocr_eval/pdf_marks/gaf_fix.py` | Shadda from the whole-word glyphs; گ read for ک under a pesh, fixed with the PDF glyph. |
 | `ocr_eval/launch_marks.py`, `ocr_eval/sm_marks_entry.py` | The Kahawat-Kosh mark step as a SageMaker job. |

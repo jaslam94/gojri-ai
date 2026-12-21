@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BUCKET = os.environ.get("GOJRI_BUCKET", "gojri-ai-sagemaker-data")
 CKPT = f"s3://{BUCKET}/asr/omni-ft/out/gojri-asr-omni-ft-1b-2026-11-26-12-33-47-861/step_400/"
 AUDIO_EXT = (".wav", ".mp3", ".m4a", ".ogg", ".flac", ".opus", ".aac", ".mp4", ".webm")
-LABELS = {"base7b": "Omnilingual LLM-7B, no training", "base1b": "Omnilingual LLM-1B, no training", "ft1b": "Omnilingual LLM-1B, fine-tuned"}
+LABELS = {"base7b": "Omnilingual LLM-7B, no training", "base1b": "Omnilingual LLM-1B, no training", "base3b": "Omnilingual LLM-3B, no training", "ft1b": "Omnilingual LLM-1B, fine-tuned"}
 
 
 def audio_files(d):

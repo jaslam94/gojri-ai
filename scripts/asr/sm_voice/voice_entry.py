@@ -103,7 +103,7 @@ try:
         results["files"].append([name, round(secs, 2)])
     save()
 
-    cards = {"ft1b": "gojri_omni_ft", "base1b": "omniASR_LLM_1B", "base7b": "omniASR_LLM_7B"}
+    cards = {"ft1b": "gojri_omni_ft", "base1b": "omniASR_LLM_1B", "base3b": "omniASR_LLM_3B", "base7b": "omniASR_LLM_7B"}
     for key in [m for m in args.models.split(",") if m]:
         t0 = time.time()
         try:

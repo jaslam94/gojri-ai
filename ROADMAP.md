@@ -98,8 +98,8 @@ BaltiVoice project did the same for Balti with 16.8 hours) and the fastest route
 
 Common Voice Scripted Speech, Gujari: 11,741 clips, 10.67 to 10.68 hours, 11,081 validated rows, 3,852 validated
 sentences. We hold release 26.0, kept locally. The release page says 7 speakers; our count of `client_id` in
-`validated.tsv` finds 6. Release 27.0 has the same clips and hours (checked 2026-11-28), so a newer download adds no
-data. Our split: train 9,041 clips (3 speakers), dev 475, test 623 (the official test set). See `scripts/asr/README.md`.
+`validated.tsv` finds 6. Release 27.0 has the same clips and hours (checked 2026-11-28). Release 28.0 (2026-12-04)
+adds 1,229 unvalidated clips (1.70 hours) of one new speaker, all with sentences that 26.0 already has. Our split: train 9,041 clips (3 speakers), dev 475, test 623 (the official test set). See `scripts/asr/README.md`.
 
 ### What we learned (all on the 623 test clips, one scorer)
 

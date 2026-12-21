@@ -37,7 +37,7 @@ Please credit FLI and Mozilla Data Collective if you use these files.
 | Obtained from | [Mozilla Common Voice](https://commonvoice.mozilla.org/) / Mozilla Data Collective releases |
 | Release used here | Common Voice corpus **26.0** (folder name `cv-corpus-26.0-2026-06-12`) |
 | License | **CC0** for contributed clips, with Common Voice terms (do not re-host in ways that break speaker privacy / terms) |
-| Notes | Not in this repo (audio and TSV files are gitignored). Download the release from Mozilla into the local path above. Gujari first appears in release 23.0; release 27.0 lists the same clips and hours as 26.0 (checked 2026-11-28). |
+| Notes | Not in this repo (audio and TSV files are gitignored). Download the release from Mozilla into the local path above. Gujari first appears in release 23.0; release 27.0 lists the same clips and hours as 26.0 (checked 2026-11-28). Release 28.0 is also kept locally (`datasets/cv-corpus-28.0-2026-12-04/gju/`): 1,229 more clips, not validated, from one new speaker, with sentences that 26.0 already has; used only for the new-voice test in `scripts/asr/README.md`. |
 
 Please follow Common Voice terms if you train or share models on this data.
 

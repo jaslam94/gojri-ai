@@ -15,8 +15,9 @@ All rows: the same 623 test clips and the same scorer. One run and one seed per 
 | Whisper-small | yes | 22.7% | 8.3% | 21.6% |
 | Omnilingual CTC-1B | no | 42.4% | 14.1% | 41.1% |
 
-The test set is read-aloud book text. A test on recordings that no dataset holds is ready and not yet run (see "Own-voice
-test").
+The test set is read-aloud book text. **On a new voice (Common Voice 28.0, 2026-12-20) the zero-shot Omnilingual models
+make 28% to 31% word error**, and the order of the models is reversed. The cause is not known; the text of those clips is not
+checked (see "New voice"). A test on recordings that no dataset holds is ready and not yet run (see "Own-voice test").
 
 ## Overlap with Meta's training data (checked 2026-11-28)
 
@@ -28,9 +29,11 @@ test").
   and on licensed data. We read no data source for Gujari in it, and no general removal of test clips from training. We
   did not read its full per-language appendix. So the test clips are not proven unseen.
 - The same metadata lists 11,741 Gujari clips in releases 23.0, 26.0 and 27.0. Release 27.0 has the same clips, hours
-  and validated sentences as our 26.0: there is no new Common Voice data to add.
+  and validated sentences as our 26.0.
+- Release **28.0** (2026-12-04) adds 1,229 clips of one new speaker. They are not in 26.0, so they were not in the
+  Common Voice releases before the paper (November 2025). Their sentences are all in 26.0.
 
-Data: Common Voice Scripted Speech 26.0, Gujari (CC0; Common Voice terms forbid re-hosting, so the audio and the
+Data: Common Voice Scripted Speech 26.0 for the split, the fine-tunes and the 623-clip test; 28.0 only for the new-voice test. Gujari (CC0; Common Voice terms forbid re-hosting, so the audio and the
 sentence text stay out of this repository and on private S3 only).
 
 ## The split
@@ -139,10 +142,37 @@ unlikely to help; more varied text and speakers would. The 7B model does not fit
 first smoke test crashed in the dev check (a number format mismatch); the fix is in. The second smoke test ran the whole
 chain, including the merge and the save of the model; its scores were not read. The full run is not started.
 
+## New voice: the 1,229 new clips of Common Voice 28.0 (2026-12-20)
+
+What release 28.0 adds to 26.0 (both compared file by file on 2026-12-21): 1,229 clips, 1.70 hours, one speaker who is not in
+26.0. No clip was removed; train, test and validated hold the same clips and text. The new clips are not validated: 1,222
+are in `other.tsv` with no votes, 7 in `invalidated.tsv` with two down votes. All their sentences are already in 26.0, and
+1,141 of the clips read a sentence of our training split. So this is a new voice, not new text.
+
+Job `gojri-asr-voice-2026-12-20-09-57-12-492` (`ml.g5.4xlarge`, 4,108 billable seconds, about $2.32 at $2.03 per hour), run with
+`voice_test.py --dir local/voice-test-cv28 --models base7b,base3b,base1b`. No training on our data, same scorer, truth = the
+Common Voice sentence, 8,289 words. All 1,229 clips have an output from every model.
+
+| Model (no training) | Word error | Character error | Clips exactly right | Word error on the 623 test clips |
+|---|---|---|---|---|
+| Omnilingual LLM-7B | 31.1% | 12.7% | 282 | 9.9% |
+| Omnilingual LLM-3B | 29.2% | 11.9% | 304 | 12.2% |
+| Omnilingual LLM-1B | 28.3% | 12.1% | 337 | 13.4% |
+
+**How to read this.** The cause of the higher error is not known. Possible causes, none tested: the text does not match what
+the speaker said (nobody has checked these clips); the voice, accent or recording is harder; the models did better on the
+old test clips because they saw them in training (see the overlap section). Do not quote these numbers as model quality
+before the check below. It is one speaker.
+
+**Check that waits for the speaker:** `perf_check/build_clip_review.py` makes a page with 50 random clips (seed 20261220),
+audio and Common Voice text, no model output. The speaker marks each clip as matching, read differently, unusable or unsure.
+The page is `local/voice-test-cv28/review/review.html`; `score --marks <file>` then gives the share of wrong text and the
+error rates on the checked clips. The fine-tuned models were not run on these clips.
+
 ## Own-voice test (ready, 2026-11-28)
 
 `voice_test.py` scores Omnilingual LLM-7B, LLM-1B and the fine-tuned LLM-1B (checkpoint step 400 on private S3) on your
-own recordings. Run from the repository root:
+own recordings. `--models` changes the list (`ft1b`, `base1b`, `base3b`, `base7b`). Run from the repository root:
 
 1. Write 20 to 30 short Gojri sentences that are not in Common Voice. Record one file per sentence (`01.m4a`, `02.m4a`,
    ...), each under 40 seconds, into `local/voice-test/audio/`.
@@ -173,6 +203,7 @@ spacing only; Claude labelled 50 sampled substitutions and the speaker has not c
 | `perf_check/asrlib.py` | Scoring shared by the local checks (a copy of the job's rules). |
 | `perf_check/transcribe.py`, `step3_rescore.py`, `step5_analyse.py` | Whisper-small check: run the saved model on the CPU, re-score the saved predictions, analyse the errors. |
 | `perf_check/build_label_review.py` | Page where the speaker checks the 50 hand-labelled errors, and the comparison with the draft labels. |
+| `perf_check/build_clip_review.py` | Page where the speaker checks 50 random new clips of Common Voice 28.0, text against audio, and the scores on the checked clips. Files stay in `local/voice-test-cv28/`. |
 | `perf_check/step6_ownvoice.py`, `demo_app.py` | Own-voice sheet and score for Whisper-small; local Gradio demo (not deployed). |
 | `transcribe.py` | Runs the trained model on your own audio (any format, CPU only). Needs the unpacked `model.tar.gz` of the job and `pip install transformers torch av numpy`. |
 | `sm_whisper/sm_whisper_entry.py` | The job: zero-shot Whisper score, fine-tune, score again; writes `results.json`, `test_predictions.tsv` and the model. |

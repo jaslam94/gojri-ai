@@ -21,7 +21,7 @@ datasets exist (see Status). We research, discuss, and agree on a roadmap togeth
 
 ## Resources available
 - **Local-only files** (downloaded models, job outputs, third-party tools, scratch data) go in `local/` inside the repository. It is gitignored. Never create project folders in the root of `D:\`. Layout: `local/ocr-tools/` (UTRNet clone and weights, Kraken model), `local/asr-models/` (fine-tuned Whisper models), `local/asr-runs/` (outputs of the real ASR jobs), `local/asr-check/` (Whisper-small check: environment, results, label page), `local/voice-test/` (own recordings), `local/asr-data/` (converted training data; `make_parquet.py` makes it again, a copy is on private S3).
-- $150 USD in free AWS credits. Cost Explorer (credits excluded), read 2026-11-28: gross usage $57.12 from July to date (SageMaker $50.15, Bedrock $6.48, S3 $0.37, Cost Explorer itself $0.11). No data for 27 and 28 November yet; the most recent days can lag. Private S3 bucket `gojri-ai-sagemaker-data` held 29.6 GB on 2026-11-28, 18.2 GB of it fine-tune checkpoints.
+- $150 USD in free AWS credits. Cost Explorer (credits excluded), read 2026-11-28: gross usage $57.12 from July to date (SageMaker $50.15, Bedrock $6.48, S3 $0.37, Cost Explorer itself $0.11). No data for 27 and 28 November yet; the most recent days can lag. Two jobs ran since then, about $3.97 by estimate (billable seconds times the hourly rate): the ASR voice job of 2026-12-20 ($2.32) and the OCR job of 2026-12-21 ($1.65). Private S3 bucket `gojri-ai-sagemaker-data` held 29.6 GB on 2026-11-28, 18.2 GB of it fine-tune checkpoints.
 
 ## The language: Gojri / Gujari (ISO 639-3: gju)
 - Indo-Aryan language spoken by Gujjar communities across Jammu & Kashmir, Himachal
@@ -91,11 +91,15 @@ datasets exist (see Status). We research, discuss, and agree on a roadmap togeth
   (`clip_durations.tsv`), 11,081 validated rows. **Speaker count discrepancy**: the
   online dataset page reports 7 speakers, but our own count of unique `client_id`
   values in `validated.tsv` found only **6**. Minor, but noted rather than silently
-  picking one number, likely the 7th speaker's clips live only in `other.tsv` or
-  `invalidated.tsv`, not confirmed. Gender field is 'unknown' for all validated rows
+  picking one number. Resolved 2026-12-21: the 7th `client_id` has one clip, in `other.tsv`. Gender field is 'unknown' for all validated rows
   in this release, so gender-based diversity can't be assessed from the data itself.
   License: CC0 (public domain, no re-hosting/speaker-identification per terms). Release 27.0 holds the same clips
   and hours (checked 2026-11-28).
+- **`datasets/cv-corpus-28.0-2026-12-04/gju/`: Common Voice 28.0, also local** (checked 2026-12-21 against 26.0). 12,970
+  clips, 12.37 hours, 8 speakers (datasheet). It adds **1,229 clips (1.70 hours) from one new speaker** and removes none.
+  Train, test and validated are the same clips and text as in 26.0. The new clips are not validated: 1,222 are in
+  `other.tsv` with no votes, 7 in `invalidated.tsv` with two down votes. **They add a voice, not text:** every sentence is
+  already in 26.0. Our split and all fine-tunes use 26.0.
 - `pdfs/`: 64 PDF files on disk after the Nov 2026 dedupe (the manifest still lists 92 rows), dictionaries, textbooks, poetry, folklore, a Quran
   translation, history volumes, etc. See the precise, hash-verified categorization
   and duplicate list further down (not repeated here to avoid two sources of truth).
@@ -531,6 +535,37 @@ do not rebuild it blindly with `scripts/build_manifest.py`.
 ## Status
 Newest first. The dated history is in `docs/TIMELINE.md`; the plan is in `ROADMAP.md`.
 
+**OCR on new books, beam search, Batool font (2026-12-21).**
+- **Four new books read** (local run `data/ocr/prose-batch2`, 649 pages, about $1.65). By the OCR text of sample pages and a
+  count of marker words (not a speaker check): Aks-e-Jamal and Khawab-Jazeerey are Urdu poetry; Zanbeel is Urdu on pages
+  1 to 88, Punjabi on 89 to 115, Gojri on 116 to 168, then Urdu and an index; Gojri-Afsana is Gojri stories, with possible
+  Urdu passages. The Gojri pages hold about 51,000 tokens of raw, unchecked OCR text. Check the language of a few pages
+  before a book goes to the GPU.
+- **Waits for the speaker:** 120 random rows of those Gojri pages in `data/ocr/prose-batch2/random_ocr_review.html`
+  (`scripts/ocr_eval/build_random_ocr_review_batch2.py`). These two books were not used in the OCR work before.
+- **Beam search with a character language model: no gain.** On the 178 dev rows the best of 30 settings makes 197 letter and
+  space edits against 202 for greedy (2.5%; the rule set before the run was 15%). The locked random rows were not used.
+  Code: `beam_ctc.py`, `beam_experiment.py`.
+- **Batool shape-back check: blocked.** The font in the dictionary PDF has private codes only. A Unicode `BATOOL.TTF` is
+  needed; no public source found. The speaker has emailed to ask for InPage files.
+
+**ASR on a new voice (job of 2026-12-20, scored again 2026-12-21).** The 1,229 new clips of Common Voice 28.0, one new
+speaker, no training on our data, same scorer (job `gojri-asr-voice-2026-12-20-09-57-12-492`, 4,108 billable seconds):
+
+| Model | Word error | Character error | On the 623 test clips, word error |
+|---|---|---|---|
+| Omnilingual LLM-7B | 31.1% | 12.7% | 9.9% |
+| Omnilingual LLM-3B | 29.2% | 11.9% | 12.2% |
+| Omnilingual LLM-1B | 28.3% | 12.1% | 13.4% |
+
+- The error is two to three times the test-set error, and the 7B model is no longer the best. **The cause is not known.**
+  Nobody has checked that the text of these clips matches the audio, so part of it can be wrong text. The speaker's voice
+  or the overlap question below can also play a part. Do not report these numbers as model quality yet.
+- **Waits for the speaker:** 50 random clips, text against audio, in `local/voice-test-cv28/review/review.html`
+  (`scripts/asr/perf_check/build_clip_review.py`, which also scores the marks).
+- The fine-tuned models were not run on these clips. 1,141 of the 1,229 clips read a sentence of our training split, so for
+  them this would test a new voice, not new text.
+
 **ASR (2026-11-25 to 2026-11-28).** Test set: the 623 official Common Voice clips, one scorer for all models
 (`scripts/asr/`). One run and one seed per fine-tune.
 
@@ -558,10 +593,11 @@ Newest first. The dated history is in `docs/TIMELINE.md`; the plan is in `ROADMA
   do not hold our test clips. Not excluded: the paper also reports a Common Voice speech fund, internal data and
   licensed data, we found no data source for Gujari in it, and we found no general removal of test clips. A recording
   from outside Common Voice is still the clean test.
-- **No new Common Voice data.** The Gujari entry of releases 23.0, 26.0 and 27.0 lists 11,741 clips each. 26.0 (ours)
-  and 27.0 have the same clips, hours (10.67) and validated sentences (3,852).
+- **Common Voice releases.** The Gujari entry of releases 23.0, 26.0 and 27.0 lists 11,741 clips each. 26.0 (ours)
+  and 27.0 have the same clips, hours (10.67) and validated sentences (3,852). Release 28.0 (2026-12-04) adds 1,229
+  unvalidated clips of one new speaker and no new validated clip (see above).
 - **Own-voice test ready:** `scripts/asr/voice_test.py` (sheet, launch, fetch, score) runs LLM-7B, LLM-1B and the
-  fine-tuned LLM-1B on recordings in `local/voice-test/audio/`. Smoke test on 4 Common Voice clips: 12 of 12 outputs
+  fine-tuned LLM-1B on recordings in `local/voice-test/audio/`; `--models` also takes LLM-3B (`base3b`). Smoke test on 4 Common Voice clips: 12 of 12 outputs
   identical to the earlier jobs; 817 billable seconds. Waiting for the speaker's recordings (sentences not in Common
   Voice; the speaker types the text before seeing any model output).
 - The Whisper-small check of 2026-11-23 (`docs/asr_performance_check.md`): the 22.7% reproduces; the 50 hand labels of

@@ -3476,3 +3476,10 @@ Job `gojri-ocr-prose-2026-12-21-13-46-54-317` (`ml.g5.xlarge`, same settings as 
 
 ## 2026-12-21: Batool shape-back check is blocked
 Idea: compare the glyph shapes of the dictionary PDF with a Unicode Batool font, to check the 160-code table. The font embedded in the PDF has 220 glyphs, only private codes and no shaping table, so it cannot give the Unicode side. An original Unicode `BATOOL.TTF` is needed. We found no public source; that InPage 3 ships it is not verified. The speaker has emailed to ask for InPage files.
+
+## 2026-12-21: result of the new-voice test on Common Voice 28.0 (job of 2026-12-20)
+Another session ran job `gojri-asr-voice-2026-12-20-09-57-12-492` on the 1,229 clips that Common Voice 28.0 adds to 26.0; it was not logged. Read and scored again today from the saved predictions (`local/voice-test-cv28/`).
+- **Data, 28.0 against 26.0:** 1,229 new clips (1.70 h), one speaker not in 26.0, not validated (1,222 without votes, 7 with two down votes). All sentences are already in 26.0; 1,141 clips read a sentence of our training split. Train, test and validated are unchanged. This also settles an old question: the 7th speaker of 26.0 has one clip, in `other.tsv`.
+- **Word error, no training on our data:** LLM-7B 31.08% (character 12.70%), LLM-3B 29.18% (11.94%), LLM-1B 28.34% (12.13%). On the 623 test clips: 9.9%, 12.2%, 13.4%. The order is reversed.
+- **Cause not known.** Wrong text, a harder voice, or an advantage on the old test clips from training overlap are all possible. A page with 50 random clips (`scripts/asr/perf_check/build_clip_review.py`) waits for the speaker.
+- CLAUDE.md, the ASR README, ROADMAP and `datasets/README.md` no longer say that there is no new Common Voice data.

@@ -79,6 +79,20 @@ class UTRNet:
 
     def read_conf(self, img):
         """Like read, also returns a confidence in 0..1: mean softmax peak of the frames that emit a character."""
+        probs = self.probs(img)
+        peak, am = probs.max(1)
+        idx, peaks = am.tolist(), peak.tolist()
+        out, confs, prev = [], [], 0
+        for k, pk in zip(idx, peaks):
+            if k != 0 and k != prev:
+                out.append(self.chars[k])
+                confs.append(pk)
+            prev = k
+        return "".join(out), (sum(confs) / len(confs) if confs else 0.0)
+
+    def probs(self, img):
+        """Softmax over the characters for every frame of one chunk: a torch tensor [frames, len(self.chars)] (index 0 is the CTC blank).
+        Same input and seeding as read; read_conf takes the best character of each frame, beam_ctc.py searches over all of them."""
         torch = self.torch
         img = img.convert("L").transpose(Image.Transpose.FLIP_LEFT_RIGHT)
         w, h = img.size
@@ -92,16 +106,7 @@ class UTRNet:
         if self.seed is not None:
             np.random.seed(self.seed)  # fixes the five dropout masks of this read
         with torch.no_grad():
-            probs = self.net(x.unsqueeze(0).to(self.dev)).softmax(2)[0]
-        peak, am = probs.max(1)
-        idx, peaks = am.tolist(), peak.tolist()
-        out, confs, prev = [], [], 0
-        for k, pk in zip(idx, peaks):
-            if k != 0 and k != prev:
-                out.append(self.chars[k])
-                confs.append(pk)
-            prev = k
-        return "".join(out), (sum(confs) / len(confs) if confs else 0.0)
+            return self.net(x.unsqueeze(0).to(self.dev)).softmax(2)[0]
 
 
 def tesseract_words(img, pad=12):

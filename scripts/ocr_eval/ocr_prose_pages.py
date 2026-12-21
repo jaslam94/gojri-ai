@@ -182,7 +182,7 @@ def pdf_marks_of_page(doc, n, dpi):
     return PM.page_marks(doc, n - 1, dpi, seed)
 
 
-def ocr_page(utr, doc, n, dpi, crop_dir=None, words="off", pdf_marks=False):
+def ocr_page(utr, doc, n, dpi, crop_dir=None, words="off", pdf_marks=False, only=None):
     if pdf_marks:
         import marks_align as MA  # noqa: E402
         import marks_insert as MI  # noqa: E402
@@ -233,6 +233,8 @@ def ocr_page(utr, doc, n, dpi, crop_dir=None, words="off", pdf_marks=False):
         rows.append(row)
     wide, amb, ng = gap_shares(todo, med) if todo else (0.0, 0.0, 0)
     word_mode = words == "on" or (words == "auto" and wide >= 0.15 and amb <= 0.15)
+    if only is not None:  # read only these rows (the page-level word mode above still uses every row)
+        todo = [x for x in todo if x[0]["row"] in only]
     pm_page = pdf_marks_of_page(doc, n, dpi) if pdf_marks else []
     for row, crop, sub_mine, cuts in todo:
         row_pm = [(t, x, 0) for t, x, y in pm_page if row["x0"] - 4 <= x <= row["x1"] + 4

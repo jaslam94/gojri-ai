@@ -54,7 +54,10 @@ class UTRNet:
     """UTRNet-Large reader. UTRNet keeps its temporal dropout on at inference: each read averages five random masks
     drawn with np.random (modules/dropout_layer.py), so unseeded reads of one crop can differ. With `seed` (default 0)
     np.random is reset before every read, so a crop always gives the same text, whatever the reading order or the
-    process. seed=None keeps the old random behaviour."""
+    process. seed=None keeps the old random behaviour.
+    Character list: UrduGlyphs.txt of the repo plus a space, unless a file <weights stem>.chars.txt lies next to the
+    weights: then that file is the whole list (without the CTC blank), for weights with a longer output layer, for
+    example with ڵ and ݨ added (scripts/ocr_eval/inpage/make_weights.py)."""
 
     def __init__(self, repo, weights, seed=0):
         import torch
@@ -62,7 +65,11 @@ class UTRNet:
         self.seed = seed
         sys.path.insert(0, str(repo))
         from model import Model  # noqa: E402
-        glyphs = "".join(s.strip("\n") for s in open(Path(repo) / "UrduGlyphs.txt", encoding="utf-8")) + " "
+        side = Path(weights).with_name(Path(weights).stem + ".chars.txt")
+        if side.exists():
+            glyphs = side.read_text(encoding="utf-8")
+        else:
+            glyphs = "".join(s.strip("\n") for s in open(Path(repo) / "UrduGlyphs.txt", encoding="utf-8")) + " "
         self.chars = ["[CTCblank]"] + list(glyphs)
         self.dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")  # GPU on SageMaker, CPU on this PC
         opt = Namespace(FeatureExtraction="HRNet", SequenceModeling="DBiLSTM", Prediction="CTC", imgH=IMG_H, imgW=IMG_W,

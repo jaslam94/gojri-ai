@@ -172,3 +172,17 @@ unseeded run. Since 2026-11-20 `ocrlib.UTRNet` resets `np.random` to a fixed see
 crop always gives the same text. The seeded run `pipe_v5` (two runs, byte-identical on all 12 pages):
 3.7% pooled Arabic-letter error (229 of 6,253), English 6.6% (65 of 988), 8 Gemini pages 2.9% (127 of 4,347).
 Command: `py -3 -X utf8 scripts/ocr_eval/ocr_page.py --repo <UTRNet clone> --weights <large.pth> --segnet <segnet_v2.pt> --tag pipe_v5 --columns kahawat_kosh`.
+
+## UTRNet with ڵ and ݨ, trained on an InPage text (2026-12-26)
+Source: the only Gojri InPage file that our search found online, `Para3.inp` (Tafsir, Para 3, archive.org, 2013, no license shown), with
+its printed PDF. Both stay local; nothing from them is published. Code: `inpage/`. Plan and outcome:
+`plans/PLAN-utrnet-gojri-letters-finetune-20261226.md`.
+- Plain UTRNet against the InPage text: 1,394 of 1,838 rows matched (90.9% of the letters); letter error 3.25% with the v
+  folded, 4.28% with it. Main error: ڵ read as ن (275 times). UTRNet has no ڵ or ݨ in its character list.
+- Only the output layer was trained, with two new rows for ڵ and ݨ. If a file `<weights stem>.chars.txt` lies next to
+  the weights, `ocrlib.UTRNet` and `utrnet_arabic_eval.py` use it as the character list.
+- Best layer (BminN: only the two new rows learn; Para 3 rows plus 1,105 rows of six other books): Para 3 test pages
+  3.50% to 2.30%, ڵ 97 of 109 right; random rows 1.09% to 1.15%; Kahawat cards 1.51% to 1.59%; dictionary 2.1% unchanged.
+  Gold pages 3.7% to 4.1% with the v counted, 3.6% to 3.5% with it folded: the gold texts lack the v that the print
+  shows on several pages. The speaker's check of 44 words decides. The plain model stays in use until then.
+

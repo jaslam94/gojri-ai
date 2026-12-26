@@ -20,8 +20,8 @@ datasets exist (see Status). We research, discuss, and agree on a roadmap togeth
 - Prefers to research and discuss deeply before jumping to implementation.
 
 ## Resources available
-- **Local-only files** (downloaded models, job outputs, third-party tools, scratch data) go in `local/` inside the repository. It is gitignored. Never create project folders in the root of `D:\`. Layout: `local/ocr-tools/` (UTRNet clone and weights, Kraken model), `local/asr-models/` (fine-tuned Whisper models), `local/asr-runs/` (outputs of the real ASR jobs), `local/asr-check/` (Whisper-small check: environment, results, label page), `local/voice-test/` (own recordings), `local/asr-data/` (converted training data; `make_parquet.py` makes it again, a copy is on private S3).
-- $150 USD in free AWS credits. Cost Explorer (credits excluded), read 2026-11-28: gross usage $57.12 from July to date (SageMaker $50.15, Bedrock $6.48, S3 $0.37, Cost Explorer itself $0.11). No data for 27 and 28 November yet; the most recent days can lag. Two jobs ran since then, about $3.97 by estimate (billable seconds times the hourly rate): the ASR voice job of 2026-12-20 ($2.32) and the OCR job of 2026-12-21 ($1.65). Private S3 bucket `gojri-ai-sagemaker-data` held 29.6 GB on 2026-11-28, 18.2 GB of it fine-tune checkpoints.
+- **Rule: create every file and folder of this project inside the repository.** Local-only and temp files (downloaded models, job outputs, third-party tools, scratch scripts, temp images, job staging folders) go in `local/` inside the repository. It is gitignored; `local/tmp/` is for temp work. Never create files or folders outside the repository: not in the root of `D:\`, not in the agent scratchpad, not in the system temp folder (code that uses `tempfile` passes a `dir` under `local/tmp/`). `/tmp` paths in `sm_*_entry.py` files run on the AWS machine and are allowed. Layout: `local/ocr-tools/` (UTRNet clone and weights, Kraken model), `local/asr-models/` (fine-tuned Whisper models), `local/asr-runs/` (outputs of the real ASR jobs), `local/asr-check/` (Whisper-small check: environment, results, label page), `local/voice-test/` (own recordings), `local/asr-data/` (converted training data; `make_parquet.py` makes it again, a copy is on private S3).
+- $150 USD in free AWS credits. Cost Explorer (credits excluded), read 2026-11-28: gross usage $57.12 from July to date (SageMaker $50.15, Bedrock $6.48, S3 $0.37, Cost Explorer itself $0.11). No data for 27 and 28 November yet; the most recent days can lag. Three jobs ran since then, about $4.13 by estimate (billable seconds times the hourly rate): the ASR voice job of 2026-12-20 ($2.32), the OCR job of 2026-12-21 ($1.65) and the OCR feature job of 2026-12-26 ($0.16). Private S3 bucket `gojri-ai-sagemaker-data` held 29.6 GB on 2026-11-28, 18.2 GB of it fine-tune checkpoints.
 
 ## The language: Gojri / Gujari (ISO 639-3: gju)
 - Indo-Aryan language spoken by Gujjar communities across Jammu & Kashmir, Himachal
@@ -534,6 +534,30 @@ do not rebuild it blindly with `scripts/build_manifest.py`.
 
 ## Status
 Newest first. The dated history is in `docs/TIMELINE.md`; the plan is in `ROADMAP.md`.
+
+**InPage text and UTRNet with ڵ and ݨ (2026-12-25 and 26).**
+- **InPage source found.** The only Gojri `.inp` file that the search found online is `Para3.inp` (Tafsir, Para 3,
+  archive.org, 2013, no license shown), with its printed PDF. Both stay local in `local/inpage-test/`; nothing from them
+  is published. 17 PDFs of our collection name InPage source paths in their metadata, but we have none of those files.
+  `scripts/ocr_eval/inpage/inp_decode.py` decodes `.inp` (code table read from a local copy of KamalAbdali's
+  `InpToUni.c`; no license found, so not in the repo).
+- **First full-text Gojri score.** Plain UTRNet against the InPage text of Para 3: 1,394 of 1,838 rows matched (90.9% of
+  the letters), letter error 3.25% with the v folded, 4.28% with it. UTRNet has no ڵ or ݨ; ڵ read as ن is the main error.
+- **Output layer with ڵ and ݨ** (plan `plans/PLAN-utrnet-gojri-letters-finetune-20261226.md`, code
+  `scripts/ocr_eval/inpage/`). Training all output rows (B) broke digits and گ on other books. Training only the two new
+  rows on Para 3 (Bmin) made them fire on other print. **BminN** (two new rows; Para 3 plus 1,105 rows of six other books
+  without a v; features from one GPU job): Para 3 test pages 3.50% to 2.30%, ڵ 97 of 109 right; random rows 1.09% to
+  1.15%, Kahawat cards 1.51% to 1.59%, dictionary 2.1% unchanged. Gold pages 3.7% to 4.1% with the v counted, 3.6% to
+  3.5% with it folded. Local weights: `local/ocr-tools/weights/large_gojri_BminN.pth` with `.chars.txt` (private,
+  non-commercial). `ocrlib.UTRNet` uses a `<weights stem>.chars.txt` next to the weights as the character list.
+- **The gold texts lack the v.** Only Gojri-Ghazal's gold text has ڵ and ݨ. The print of the Adbiyaat and Kulyate gold
+  pages shows the v on words where BminN writes it. **Waits for the speaker:** 44 words in
+  `local/gold-v-review/gold_v_review.html` (`scripts/ocr_eval/build_gold_v_review.py`). Then the gold texts get the
+  speaker's v and both models are scored again. The plain model stays in use until then.
+- **PDF marks miss the v in Gojri-Afsana.** The print shows `دیکھݨ`, `دیݨ`, `جھوڵی` where the OCR text of 2026-12-21 has ن
+  and ل, so that book's text lacks many v letters.
+- **Rule:** every file and folder of this project is made inside the repository (temp work in `local/tmp/`). See
+  Resources.
 
 **OCR on new books, beam search, Batool font (2026-12-21).**
 - **Four new books read** (local run `data/ocr/prose-batch2`, 649 pages, about $1.65). By the OCR text of sample pages and a

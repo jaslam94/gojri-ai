@@ -69,6 +69,9 @@ from model import Model  # noqa: E402  (UTRNet; the only file imported from the 
 
 IMG_H, IMG_W = 32, 400
 glyphs = "".join(s.strip("\n") for s in open(Path(args.repo) / "UrduGlyphs.txt", encoding="utf-8")) + " "
+_side = Path(args.weights).with_name(Path(args.weights).stem + ".chars.txt")  # longer output layer (same rule as ocrlib.UTRNet)
+if _side.exists():
+    glyphs = _side.read_text(encoding="utf-8")
 chars = ["[CTCblank]"] + list(glyphs)
 opt = Namespace(FeatureExtraction="HRNet", SequenceModeling="DBiLSTM", Prediction="CTC", imgH=IMG_H, imgW=IMG_W,
                 num_fiducial=20, input_channel=1, output_channel=32, hidden_size=256, batch_max_length=100,

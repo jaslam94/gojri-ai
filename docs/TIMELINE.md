@@ -1,6 +1,6 @@
 # Project timeline
 
-A short, dated record of what the project did, what it found and what it decided, August to November 2026. Each
+A short, dated record of what the project did, what it found and what it decided, August to December 2026. Each
 line points to the `LOG.md` entry of that date, which holds the detail. Numbers are as reported at the time, unless a
 later correction is noted.
 
@@ -131,9 +131,23 @@ later correction is noted.
 - **28 Nov (cleanup).** All local project folders are inside the repository. Temporary files and failed or smoke-test
   job outputs are deleted.
 
+## December 2026: new books, a new voice and an InPage text
+
 - **20 Dec (Kahawat-Kosh).** The speaker's retyped text of the 200 spacing cards goes into the table: 221 checked idioms,
   1,495 idioms with added spaces. A page of 10 known errors waits for the speaker. The upload waits for the speaker's
   decision.
+- **21 Dec (new books).** A GPU OCR run reads four new books (649 pages); two are Urdu poetry, and only part of a third
+  is Gojri. A beam search with a character language model gives no gain over greedy reading.
+- **21 Dec (new voice).** On the 1,229 new clips of Common Voice 28.0 (one new speaker, not validated) Omnilingual ASR
+  makes 28% to 31% word error, two to three times its test-set error. The cause is not known; 50 clips wait for the
+  speaker.
+- **25 Dec (InPage text).** The only Gojri InPage file that the search found online (Tafsir, Para 3, no license, kept local) is decoded
+  and aligned with its printed PDF. Plain UTRNet: 4.28% letter error with the small v, 3.25% without; it cannot write
+  ڵ or ݨ.
+- **26 Dec (ڵ and ݨ).** UTRNet's output layer gets ڵ and ݨ, trained on Para 3 plus six other books. Letter error on the
+  Para 3 test pages falls from 3.50% to 2.30%; the random rows, Kahawat cards and dictionary stay within the limits.
+  The gold texts lack the v that the print shows, so a 44-word check page waits for the speaker. New rule: every
+  project file is made inside the repository.
 
 ## Not started yet
 

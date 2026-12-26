@@ -3299,6 +3299,10 @@ A documentation audit listed stale or wrong statements. Each claim was checked a
 - **Decode table**: a lookup from each (font, codepoint) pair in a
   font-encoded PDF to the real Unicode letters that glyph represents. If the
   table is right, decoding is free and does not hallucinate.
+- **Output layer**: the last step of a reader such as UTRNet. It turns the network's numbers for each slice of the
+  line into a score for every letter it knows. A new letter (here ڵ and ݨ) needs a new row in this layer.
+- **Negative examples**: training rows where the thing must not appear (here, other books whose print has no small
+  v). Without them a model learns to say "yes" too often.
 
 ## 2026-11-23: character n-gram space inserter (Kahawat spacing cards)
 Code `scripts/ocr_eval/spacing_lm.py` (model, insert only, letters never change; the experiment asserts it) and `spacing_experiment.py`. Split of the 200 spacing cards, frozen in `data/reviews/kahawat-spacing/split_20261123.json` (seed 20261123): 100 dev, 100 locked test. Model: interpolated Witten-Bell character n-gram, mix of an FLI-corpus model (3,328 sentences, 238,837 letters, local) and a model of the dev cards' word-spaced truth; a space is added only after a non-joining letter, where it raises the score by more than a bonus.
@@ -3483,3 +3487,69 @@ Another session ran job `gojri-asr-voice-2026-12-20-09-57-12-492` on the 1,229 c
 - **Word error, no training on our data:** LLM-7B 31.08% (character 12.70%), LLM-3B 29.18% (11.94%), LLM-1B 28.34% (12.13%). On the 623 test clips: 9.9%, 12.2%, 13.4%. The order is reversed.
 - **Cause not known.** Wrong text, a harder voice, or an advantage on the old test clips from training overlap are all possible. A page with 50 random clips (`scripts/asr/perf_check/build_clip_review.py`) waits for the speaker.
 - CLAUDE.md, the ASR README, ROADMAP and `datasets/README.md` no longer say that there is no new Common Voice data.
+
+## 2026-12-25: a Gojri InPage file, and the first full-text score of UTRNet
+- **Search.** The user asked for InPage (`.inp`) files of Gojri books. The only one that the web search found is on
+  archive.org: `Para3_201312/Para3.inp` (42.5 MB, "Tafsir-e-Quran Gujari", 2013, no license shown). The item `Gojri`
+  holds the matching PDFs. 17 PDFs of our collection name InPage source paths in their metadata, but those `.inp` files
+  are not online. Both Para 3 files are kept local in `local/inpage-test/download/`; nothing from them is published.
+- **Decode** (`scripts/ocr_eval/inpage/inp_decode.py`). InPage 2 files are OLE files; the text is in the stream
+  `InPage100`, every letter is byte `04` plus a code byte. The code table is read at run time from a local copy of
+  `src/InpToUni.c` of KamalAbdali/InpageToUnicode (no license found, so it is not copied into the repo). Output: 130,154
+  characters, 30,215 words. Arabic verses are pictures, not text.
+- **Truth fixes** (`score_inp.py`): the typist's v code `ػ` after ن is ݨ (721 times), after ل is ڵ (599); other `ػ`
+  dropped; digit runs reversed; medial ے is ی; ﷲ is للہ; alef plus madda mark is آ. The user confirmed ڵ and ݨ in the
+  print (page 2: `ایکݨ`, `ناڵ`).
+- **Alignment.** `layout_split.py` cuts each PDF page into single-column blocks (137 blocks from 32 pages; gutters and
+  decorated frame strips found from the ink). UTRNet read the blocks (`ocr_prose_pages.py`, 300 DPI, no PDF marks). My
+  first run kept the frame strips in narrow columns, which joined rows: 44.6% coverage, void. Each OCR row is placed in
+  the truth by 5-gram votes, then a semi-global edit distance.
+- **Result:** 1,838 rows, 1,394 matched (edits per letter at most 0.35), 90.9% of the truth letters. Letter error 3.25%
+  with the v folded (ڵ = ل, ݨ = ن), 4.28% with it; 2.02% and 2.94% on rows at most 0.10. Main edits: ڵ read as ن 275,
+  extra ن 138 and extra ا 167 (around ڵ and ݨ), ں read as ن 105, ک read as گ 63. UTRNet's character list has no ڵ or ݨ.
+  One book, one seed (0); badly read rows drop out of the alignment.
+
+## 2026-12-26: UTRNet output layer with ڵ and ݨ, trained on Para 3 and six other books
+Plan with success rule fixed before training: `plans/PLAN-utrnet-gojri-letters-finetune-20261226.md`. Code:
+`scripts/ocr_eval/inpage/`. Local log with all numbers: `local/inpage-test/README.md`.
+- **Labels** (`build_labels.py`): 1,279 rows, split by page before training (test pages 3 6 11 14 19 22 27 30, val 1 8 17
+  24): train 824, val 159, test 296. Rows with ﷺ dropped. I checked 30 random training labels against the crops: two
+  lost edge punctuation, two lost a first letter, one crop held a heading; after the fixes 29 of 29 were right.
+- **Method.** Only the output layer trains, on features saved once (`cache_features.py`). Option A: no new letters
+  (folded labels). Option B: two new rows for ڵ and ݨ, started from ل and ن. Validation picks the step; the test pages
+  are scored once per final setting.
+- **A and B.** Validation (base 3.80%): A best 3.00%, B best 1.51%. Test (base 3.50%): A 2.81%, B 1.53% (ڵ 95 right,
+  14 missed, 6 extra). No-harm checks of B failed: random rows 1.09% to 2.08%, dictionary 2.1% to 3.1%, gold 3.7% to
+  4.0%. Latin digits never occur in the Para 3 rows, so B read them as Arabic letters, and گ read as ک grew.
+- **Bmin** (only the two new rows learn; the old rows keep their values). Test 2.30%. Dictionary unchanged, random rows
+  +0.097, but Kahawat 1.51% to 1.69% and gold 3.7% to 4.2%: the new letters fired on print with no v (`ہونو` to `ہوڵو`).
+- **BminN** (Bmin plus rows of other books). `other_rows.py` takes rows of seven books: the 145 speaker-checked rows of
+  the first prose review, else the text of the book runs; never the pages of a test set, nor Gojri-Ghazal (it has a gold
+  page). The features were made by one SageMaker job (`launch_cache.py`, 415 billable seconds, about $0.16) because this
+  PC's CPU was busy with other programs; a CPU re-read of one row matches (largest difference 0.004, same text).
+  First try: the Gojri-Afsana rows (v from the PDF marks) seemed to show 38 false v letters, but the print shows the v
+  (`دیکھݨ`, `دیݨ`, `جھوڵی`): the PDF marks miss them in that book. Gojri-Afsana was dropped (1,105 rows of six books left,
+  none with a v). Validation: Para 3 2.38%, other books 0.61% (unchanged), no false v. Chosen lr 2e-3, step 975.
+- **BminN checks:** Para 3 test (third look) 3.50% to 2.30%, ڵ 97 of 109 right (89%), ݨ 140 of 147; random rows 1.089%
+  to 1.147%; Kahawat 1.511% to 1.586%; dictionary 2.1% (29 letters) unchanged; gold 3.7% (229) to 4.1% (255) with the v
+  counted. Under the rule as written the gold check fails.
+- **Why the gold check fails.** Only Gojri-Ghazal's gold text has ڵ and ݨ. The print of the Adbiyaat page shows the v in
+  `بن` (four lines), `کھڈیال`, `برھنوسیال`, `بھیال` (`خیال` has none, and the model reads it without one); Kulyate shows
+  it in `سوہنا`, `سوہنی`, `مال`. With the v folded on both sides, gold goes from 3.6% (222) to 3.5% (216). Errors that
+  remain: the takhallus sign read as a v, `بُتاں` to `بُݨاں`, a doubled ن in `پنݨتا`.
+- **Speaker check page:** `scripts/ocr_eval/build_gold_v_review.py` writes `local/gold-v-review/gold_v_review.html`
+  (local, it holds book images): 44 gold words where BminN writes a v and the gold text has none, each with the printed
+  row rendered from the PDF at 400 DPI and the gold word with the v put in. Two cards are likely model errors (an
+  English word, a shadda). When the marks come back, the gold texts get the speaker's v and both models are scored again.
+  Until then the plain model stays in use.
+- **Loader.** `ocrlib.UTRNet` and `utrnet_arabic_eval.py` use `<weights stem>.chars.txt` next to the weights as the
+  character list when it exists. Checked: the plain weights give the same dictionary result (29 letters).
+- **New rule (user, today):** every file and folder of this project is made inside the repository; temp work goes in
+  `local/tmp/`. `launch_prose_pages.py` and `launch_cache.py` now make their staging folders there. Recorded in
+  CLAUDE.md, AGENTS.md and Claude's memory.
+- **Cleanup.** Moved my session scratchpad (228 files) into the repo, then deleted it with the other temp files: the
+  void first Para 3 run, the old local script copies, the B and Bmin weight files (their heads stay in
+  `local/inpage-test/ft/final/`). On S3, deleted this job's uploaded crops, its output archive (local copy kept) and its
+  code archive. Kept: the BminN weights, the saved features, the run logs and the print crops in
+  `local/inpage-test/show/v-evidence/`.
+

@@ -37,7 +37,8 @@ ap.add_argument("--max-run", type=int, default=3600, help="hard stop in seconds"
 ap.add_argument("--pdf-prefix", default="prose-pdf", help="S3 folder under ocr-eval/ that holds the PDFs to read (all of them are read)")
 args = ap.parse_args()
 
-stage = Path(tempfile.mkdtemp(prefix="gojri_prose_src_"))
+(ROOT / "local" / "tmp").mkdir(parents=True, exist_ok=True)  # temp files stay inside the repo (gitignored local/)
+stage = Path(tempfile.mkdtemp(prefix="gojri_prose_src_", dir=ROOT / "local" / "tmp"))
 (stage / "scripts" / "ocr_eval" / "pdf_marks").mkdir(parents=True)
 for f in HERE.glob("*.py"):
     shutil.copy(f, stage / "scripts" / "ocr_eval" / f.name)

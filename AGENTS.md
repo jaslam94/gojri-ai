@@ -15,7 +15,7 @@ Use no em dashes. Write with natural structure. Use commas, periods, or conjunct
 - Research and agree before writing pipeline code.
 - Run Python as `py -3`.
 - Do not commit unless the user asks.
-- Put local-only files (downloaded models, job outputs, third-party tools, scratch data) in `local/` inside the repository. It is gitignored. Never create project folders in the root of `D:\`.
+- Create every file and folder of this project inside the repository. Put local-only and temp files (downloaded models, job outputs, third-party tools, scratch scripts, temp images, job staging folders) in `local/`; it is gitignored, and `local/tmp/` is for temp work. Never create files or folders outside the repository: not in the root of `D:\`, not in an agent scratchpad, not in the system temp folder (give `tempfile` a `dir` under `local/tmp/`).
 - Journal experiments in `LOG.md`. Keep `CLAUDE.md` status current.
 
 ## Public deliverables

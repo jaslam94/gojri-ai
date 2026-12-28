@@ -101,10 +101,7 @@ def write_site(site_dir: Path, rows: list[dict]) -> Path:
         )
         cards.append(
             f'<section class="card" data-id="{html.escape(r["page_line"], quote=True)}">'
-            '<div class="card-top">'
-            f'<div class="meta">{meta}</div>'
-            '<div class="state" aria-live="polite"></div>'
-            "</div>"
+            + shell.card_top(i + 1, len(rows), meta)
             + shell.picture(f"img/{name}", w, h, f"Printed line {r['page_line']}")
             + shell.keys_row()
             + f'<textarea rows="2" spellcheck="false" dir="rtl" lang="ur" aria-label="Text for {html.escape(r["page_line"], quote=True)}">'

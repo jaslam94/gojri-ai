@@ -198,7 +198,7 @@ def run_export_check(browser, old_base: str, site_base: str, work: Path, task: d
     expected_filename = f"{slug}_helper_{today}.json"
     expected_store_key = shell.PREFIX + task["store_key"]
     expected_task_progress = f"{done_expected} of {total} done"
-    expected_start_progress = f"{done_expected} of {total} done on this device"
+    expected_start_progress = f"on this device: {done_expected} of {total} done"
     export_ok = (
         old_ids == new_ids
         and old_obj == new_obj
@@ -491,6 +491,8 @@ def run_layout_check(browser, site_base: str, shots: Path) -> dict:
     first = page.locator(".card.page-card").first
     first.scroll_into_view_if_needed()
     desktop = _layout_metrics(page)
+    wait_image(first.locator(".page-pic img"))
+    page.wait_for_timeout(150)
     shot = shots / "test-pages-split-1280.png"
     page.screenshot(path=str(shot))
     ctx.close()
@@ -547,6 +549,276 @@ def run_layout_check(browser, site_base: str, shots: Path) -> dict:
     }
 
 
+def _rule_rows(page):
+    return page.evaluate(
+        """() => Array.from(document.querySelectorAll('.rule-row')).map(function (r) {
+            const en = r.querySelector('.rule-en').getBoundingClientRect();
+            const ur = r.querySelector('.rule-ur').getBoundingClientRect();
+            return {
+                en: {x: en.x, y: en.y, right: en.right, bottom: en.bottom},
+                ur: {x: ur.x, y: ur.y, right: ur.right, bottom: ur.bottom},
+                borderBottom: getComputedStyle(r).borderBottomWidth
+            };
+        })"""
+    )
+
+
+def _start_layout(page):
+    return page.evaluate(
+        """() => Array.from(document.querySelectorAll('.task-card')).map(function (c) {
+            const cr = c.getBoundingClientRect();
+            const en = c.querySelector('.task-row-title').getBoundingClientRect();
+            const ur = c.querySelector('.task-row-ur').getBoundingClientRect();
+            const meta = c.querySelector('.task-row-meta').getBoundingClientRect();
+            const prog = c.querySelector('.task-row-link .progress-text').getBoundingClientRect();
+            const leader = c.querySelector('.task-row-leader');
+            const lr = leader.getBoundingClientRect();
+            return {
+                leaderShown: getComputedStyle(leader).display !== 'none' && lr.width > 0,
+                enX: en.x, enY: en.y, enRight: en.right, enBottom: en.bottom,
+                urX: ur.x, urY: ur.y, urRight: ur.right, urBottom: ur.bottom,
+                metaX: meta.x, metaY: meta.y, metaBottom: meta.bottom,
+                progX: prog.x, progY: prog.y, progBottom: prog.bottom,
+                cardRight: cr.right
+            };
+        })"""
+    )
+
+
+def run_redesign_check(browser, site_base: str) -> dict:
+    errors = []
+    # Light start page: palette, fonts, contents rows, rules row layout above 900 px.
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, color_scheme="light")
+    page = ctx.new_page()
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    page.goto(site_base + "/index.html", wait_until="networkidle")
+    light = page.evaluate(
+        """() => {
+            const cs = getComputedStyle(document.documentElement);
+            const body = getComputedStyle(document.body);
+            const rules = document.getElementById('rules');
+            const naskh = document.querySelector('.rule-en .naskh');
+            const naskhUr = document.querySelector('.rule-ur .naskh');
+            return {
+                paper: cs.getPropertyValue('--paper').trim(), ink: cs.getPropertyValue('--ink').trim(),
+                muted: cs.getPropertyValue('--muted').trim(), rule: cs.getPropertyValue('--rule').trim(),
+                accent: cs.getPropertyValue('--accent').trim(), bar: cs.getPropertyValue('--bar').trim(),
+                serif: cs.getPropertyValue('--serif').trim(), nastaliq: cs.getPropertyValue('--nastaliq').trim(),
+                bodyBg: body.backgroundColor, bodyColor: body.color, rulesOpen: !!(rules && rules.open),
+                urFont: getComputedStyle(document.querySelector('.rule-ur')).fontFamily,
+                enFont: getComputedStyle(document.body).fontFamily,
+                naskhFont: naskh ? getComputedStyle(naskh).fontFamily : '',
+                naskhUrFont: naskhUr ? getComputedStyle(naskhUr).fontFamily : '',
+                naskhCount: document.querySelectorAll('.naskh').length,
+                kafFont: getComputedStyle(document.querySelector('.rule-en bdi:not(.naskh)')).fontFamily
+            };
+        }"""
+    )
+    rows1280 = _rule_rows(page)
+    desk_ok = len(rows1280) == 10 and light["rulesOpen"] and all(
+        r["borderBottom"] == "1px"
+        and r["en"]["right"] <= r["ur"]["x"] + 1
+        and r["ur"]["x"] > r["en"]["x"]
+        and r["en"]["y"] < r["ur"]["bottom"]
+        and r["ur"]["y"] < r["en"]["bottom"]
+        for r in rows1280
+    )
+    naskh_ok = (
+        light["naskhCount"] == 4
+        and "Noto Naskh Arabic" in light["naskhFont"]
+        and "Segoe UI" in light["naskhFont"]
+        and "Noto Naskh Arabic" in light["naskhUrFont"]
+        and "Noto Nastaliq Urdu" in light["kafFont"]
+        and "Noto Naskh Arabic" not in light["kafFont"]
+    )
+    start_rows = page.evaluate(
+        """() => Array.from(document.querySelectorAll('.task-card')).map(function (c) {
+            const a = c.querySelector('.task-row-link');
+            const p = c.querySelector('.progress-text');
+            if (!a) return {ok: false};
+            const cr = c.getBoundingClientRect();
+            const ar = a.getBoundingClientRect();
+            return {
+                slug: c.getAttribute('data-slug'), store: c.getAttribute('data-store-key'),
+                total: c.getAttribute('data-total'),
+                ok: ar.width >= cr.width - 1 && ar.height >= cr.height - 1.5
+                    && (a.getAttribute('href') || '').endsWith('/index.html')
+                    && !!p && /^on this device: 0 of \\d+ done$/.test(p.textContent)
+                    && c.querySelectorAll('.progress-bar,.tag').length === 0
+            };
+        })"""
+    )
+    start_ok = len(start_rows) == len(TASKS) and all(r.get("ok") for r in start_rows)
+    page.set_viewport_size({"width": 899, "height": 900})
+    page.wait_for_timeout(60)
+    rows899 = _rule_rows(page)
+    page.set_viewport_size({"width": 599, "height": 900})
+    page.wait_for_timeout(60)
+    start599 = _start_layout(page)
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.wait_for_timeout(60)
+    rows390 = _rule_rows(page)
+    start390 = _start_layout(page)
+    stacked_ok = all(
+        len(rows) == 10
+        and all(r["ur"]["y"] >= r["en"]["bottom"] - 1 and r["ur"]["x"] >= r["en"]["x"] - 1 for r in rows)
+        for rows in (rows899, rows390)
+    )
+
+    def mobile_start(rows):
+        return len(rows) == len(TASKS) and all(
+            not r["leaderShown"]
+            and r["urY"] >= r["enBottom"] - 1
+            and abs(r["urRight"] - r["cardRight"]) <= 1.5
+            and r["metaY"] >= r["urBottom"] - 1
+            and r["progY"] >= r["metaBottom"] - 1
+            and abs(r["progX"] - r["metaX"]) <= 1.5
+            for r in rows
+        )
+
+    start_mobile_ok = mobile_start(start390) and mobile_start(start599)
+    page.set_viewport_size({"width": 600, "height": 900})
+    page.wait_for_timeout(60)
+    start600 = _start_layout(page)
+    start_wide_ok = len(start600) == len(TASKS) and all(
+        r["leaderShown"]
+        and r["urX"] >= r["enRight"] - 1
+        and r["enY"] < r["urBottom"] and r["urY"] < r["enBottom"]
+        and r["metaY"] < r["progBottom"] and r["progY"] < r["metaBottom"]
+        for r in start600
+    )
+    ctx.close()
+
+    # Light task page: 44 px targets, one-row choice buttons, selected and done styles.
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, color_scheme="light")
+    page = ctx.new_page()
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    page.goto(site_base + "/ocr-rows/index.html", wait_until="networkidle")
+    page.wait_for_selector(".card")
+    targets = page.evaluate(
+        """() => Array.from(document.querySelectorAll(
+                '.site-top .brand,.site-top .back,.btn,.key,.link-btn,summary,.toolbar label,.checks label'
+            )).filter(function (el) {
+                const r = el.getBoundingClientRect();
+                return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+            }).map(function (el) {
+                const r = el.getBoundingClientRect();
+                return {tag: el.tagName, cls: el.className, text: (el.textContent || '').trim().slice(0, 24),
+                        w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10};
+            })"""
+    )
+    targets_ok = bool(targets) and all(t["h"] >= 43.5 and t["w"] >= 43.5 for t in targets)
+    buttons_y = page.evaluate(
+        """() => Array.from(document.querySelectorAll('.card button[data-m]')).slice(0, 3).map(
+            function (b) { return Math.round(b.getBoundingClientRect().top); }
+        )"""
+    )
+    buttons_ok = len(buttons_y) == 3 and len(set(buttons_y)) == 1
+    page.locator('.card button[data-m="ok"]').first.click()
+    done = page.evaluate(
+        """() => {
+            const c = document.querySelector('.card');
+            const b = c.querySelector('button[data-m="ok"]');
+            const st = c.querySelector('.state');
+            const bc = getComputedStyle(b), sc = getComputedStyle(st), cc = getComputedStyle(c);
+            return {
+                pressed: b.getAttribute('aria-pressed'), btnBg: bc.backgroundColor, btnColor: bc.color,
+                state: st.textContent, stateColor: sc.color,
+                inMargin: !!st.closest('.card-margin'), cardBg: cc.backgroundColor,
+                cardShadow: cc.boxShadow, cardRadius: cc.borderTopLeftRadius
+            };
+        }"""
+    )
+    done_ok = (
+        done["pressed"] == "true"
+        and done["btnBg"] == "rgb(26, 26, 26)"
+        and done["btnColor"] == "rgb(255, 255, 255)"
+        and done["state"] == "done"
+        and done["stateColor"] == "rgb(138, 28, 28)"
+        and done["inMargin"]
+        and done["cardBg"] == "rgba(0, 0, 0, 0)"
+        and done["cardShadow"] == "none"
+        and done["cardRadius"] == "0px"
+    )
+    page.goto(site_base + "/blog-language/index.html", wait_until="networkidle")
+    page.wait_for_selector(".card")
+    blog_buttons = page.evaluate(
+        """() => Array.from(document.querySelectorAll('.card .btns .btn')).slice(0, 5).map(function (b) {
+            const r = b.getBoundingClientRect();
+            return {y: Math.round(r.top), w: r.width, h: r.height};
+        })"""
+    )
+    buttons_ok = (
+        buttons_ok
+        and len(blog_buttons) == 5
+        and len(set(b["y"] for b in blog_buttons)) == 1
+        and all(b["w"] >= 43.5 and b["h"] >= 43.5 for b in blog_buttons)
+    )
+    ctx.close()
+
+    # Dark palette and selected button text.
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, color_scheme="dark")
+    page = ctx.new_page()
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    page.goto(site_base + "/small-v/index.html", wait_until="networkidle")
+    page.wait_for_selector(".card")
+    page.locator('.card button[data-m="yes"]').first.click()
+    dark = page.evaluate(
+        """() => {
+            const cs = getComputedStyle(document.documentElement);
+            const b = getComputedStyle(document.querySelector('.card button[data-m="yes"]'));
+            const bar = getComputedStyle(document.getElementById('saveBtn'));
+            const foot = getComputedStyle(document.querySelector('.bottom-bar'));
+            return {
+                paper: cs.getPropertyValue('--paper').trim(), ink: cs.getPropertyValue('--ink').trim(),
+                accent: cs.getPropertyValue('--accent').trim(),
+                btnBg: b.backgroundColor, btnColor: b.color,
+                saveBg: bar.backgroundColor, barBg: foot.backgroundColor
+            };
+        }"""
+    )
+    ctx.close()
+    palette_ok = (
+        light["paper"] == "#fbfaf6" and light["ink"] == "#1a1a1a" and light["muted"] == "#5a5650"
+        and light["rule"] == "#cfc8bb" and light["accent"] == "#8a1c1c" and light["bar"] == "#ffffff"
+        and light["serif"] == '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif'
+        and light["nastaliq"] == '"Noto Nastaliq Urdu", serif'
+        and light["bodyBg"] == "rgb(251, 250, 246)" and light["bodyColor"] == "rgb(26, 26, 26)"
+        and "Noto Nastaliq Urdu" in light["urFont"] and "Iowan Old Style" in light["enFont"]
+        and dark["paper"] == "#161513" and dark["ink"] == "#ece8df" and dark["accent"] == "#e08a7a"
+        and dark["btnBg"] == "rgb(236, 232, 223)" and dark["btnColor"] == "rgb(22, 21, 19)"
+        and dark["saveBg"] == "rgb(236, 232, 223)" and dark["barBg"] == "rgb(28, 26, 22)"
+    )
+    ok = (
+        desk_ok and stacked_ok and naskh_ok and start_ok and start_mobile_ok and start_wide_ok
+        and targets_ok and buttons_ok and done_ok and palette_ok and not errors
+    )
+    return {
+        "ok": ok,
+        "desk_ok": desk_ok,
+        "stacked_ok": stacked_ok,
+        "naskh_ok": naskh_ok,
+        "start_ok": start_ok,
+        "start_mobile_ok": start_mobile_ok,
+        "start_wide_ok": start_wide_ok,
+        "targets_ok": targets_ok,
+        "buttons_ok": buttons_ok,
+        "done_ok": done_ok,
+        "palette_ok": palette_ok,
+        "light": light,
+        "dark": dark,
+        "rows1280": rows1280[:1],
+        "rows899": rows899[:1],
+        "start_rows": start_rows,
+        "start390": start390[:1],
+        "start600": start600[:1],
+        "targets": targets,
+        "buttons_y": buttons_y,
+        "done": done,
+        "errors": errors,
+    }
+
+
 def run_console_check(browser, site_base: str, shots: Path) -> dict:
     if shots.exists():
         shutil.rmtree(shots)
@@ -582,6 +854,7 @@ def run_console_check(browser, site_base: str, shots: Path) -> dict:
                 first.evaluate("el => { const r = el.getBoundingClientRect(); window.scrollBy(0, r.top - 64); }")
                 if first.locator("img").count() > 0:
                     wait_image(first.locator("img"))
+                page.wait_for_timeout(150)
                 shot_card = shots / f"{name}-card-{width}.png"
                 page.screenshot(path=str(shot_card))
                 screenshots.append(str(shot_card.relative_to(ROOT)))
@@ -632,18 +905,28 @@ def main() -> int:
             console = run_console_check(browser, site_server.base, shots)
             ui = run_ui_check(browser, site_server.base, shots)
             layout = run_layout_check(browser, site_server.base, shots)
+            redesign = run_redesign_check(browser, site_server.base)
             browser.close()
     finally:
         old_server.close()
         site_server.close()
 
-    result = {"exports": exports, "filename": filename, "tab": tab, "ui": ui, "layout": layout, "console": console}
+    result = {
+        "exports": exports,
+        "filename": filename,
+        "tab": tab,
+        "ui": ui,
+        "layout": layout,
+        "redesign": redesign,
+        "console": console,
+    }
     print(json.dumps(result, ensure_ascii=False))
     ok = (
         filename.get("ok")
         and tab.get("ok")
         and ui.get("ok")
         and layout.get("ok")
+        and redesign.get("ok")
         and console.get("ok")
         and all(t.get("ok") and t.get("howto_ok") and t.get("load_ok") for t in exports.values())
     )

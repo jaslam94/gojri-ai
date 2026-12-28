@@ -99,7 +99,9 @@ SITE_JS = r"""
     var done = !!(m && m.done);
     c.classList.toggle("done", done);
     var st = c.querySelector(".state");
-    if (st) st.textContent = done ? "\u2713 Done" : "";
+    if (st) st.textContent = done ? "done" : "";
+    var b = c.querySelector("button[data-done]");
+    if (b) b.setAttribute("aria-pressed", done ? "true" : "false");
     count();
   }
   cards.forEach(function (c) {
@@ -195,7 +197,7 @@ def write_site(site_dir: Path) -> Path:
     pages = _page_info()
     by_id = {r["id"]: r for r in pages}
     cards = []
-    for r in pages:
+    for i, r in enumerate(pages, 1):
         tid = r["id"]
         src = T / "images" / f"{tid}.png"
         if not src.exists():
@@ -206,11 +208,8 @@ def write_site(site_dir: Path) -> Path:
         meta = f"{tid} &middot; {html.escape(r['title'])} &middot; page {html.escape(r['page_label'])}"
         cards.append(
             f'<section class="card page-card" data-id="{html.escape(tid, quote=True)}">'
-            '<div class="card-top">'
-            f'<div class="meta">{meta}</div>'
-            '<div class="state" aria-live="polite"></div>'
-            "</div>"
-            '<div class="page-cols">'
+            + shell.card_top(i, len(pages), meta)
+            + '<div class="page-cols">'
             '<div class="page-pic">'
             + shell.picture(f"img/{tid}.png", w, h, f"Book page {tid}, {r['title']}, page {r['page_label']}")
             + "</div>"
@@ -276,9 +275,9 @@ def write_site(site_dir: Path) -> Path:
         "@media(max-width:760px){.page-card textarea{min-height:420px}}"
         "@media(min-width:900px){"
         ".page-card .page-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}"
-        ".page-card .page-pic{height:calc(100vh - 57px - 66px);overflow:auto;background:#fff;"
-        "border:1px solid var(--line);border-radius:10px;padding:6px}"
-        ".page-card .page-pic .pic-scroll{margin:0;border:0;border-radius:0;overflow:visible}"
+        ".page-card .page-pic{height:calc(100vh - 57px - 66px);overflow:auto;background:transparent;"
+        "border:0;border-radius:0;padding:0}"
+        ".page-card .page-pic .pic-scroll{margin:0;border:1px solid var(--rule);border-radius:0;overflow:visible}"
         ".page-card .page-pic .pic-scroll img{width:100%;max-width:100%;height:auto;min-height:0}"
         ".page-card .page-edit{display:flex;flex-direction:column;gap:8px}"
         ".page-card .page-edit .keys{margin:0;flex:0 0 auto}"

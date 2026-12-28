@@ -62,7 +62,10 @@ SITE_JS = r"""
     var ok = typeof m === "string" && ALLOWED[m];
     c.classList.toggle("done", ok);
     var st = c.querySelector(".state");
-    if (st) st.textContent = ok ? "\u2713 " + GR.stateLabel(m) : "";
+    if (st) st.textContent = ok ? "done" : "";
+    c.querySelectorAll("button[data-m]").forEach(function (b) {
+      b.setAttribute("aria-pressed", ok && b.dataset.m === m ? "true" : "false");
+    });
     count();
   }
   cards.forEach(function (c) {
@@ -112,18 +115,16 @@ def write_site(site_dir: Path, items: list[dict], key: str) -> Path:
     task_dir.mkdir(parents=True, exist_ok=True)
 
     cards = []
-    for it in items:
+    for i, it in enumerate(items, 1):
         n = it["id"]
         blog_name = BLOG_NAMES.get(it["blog"], it["blog"])
         body = "".join(f'<div class="l">{html.escape(t)}</div>' for t in it["text"].split("\n"))
         url = html.escape(it["url"], quote=True)
+        meta = f"#{n + 1} &middot; {html.escape(blog_name)}"
         cards.append(
             f'<section class="card" data-id="{n}">'
-            '<div class="card-top">'
-            f'<div class="meta">#{n + 1} &middot; {html.escape(blog_name)}</div>'
-            '<div class="state" aria-live="polite"></div>'
-            "</div>"
-            f'<p class="post-title ur" lang="ur" dir="rtl">'
+            + shell.card_top(i, len(items), meta)
+            + f'<p class="post-title ur" lang="ur" dir="rtl">'
             f'<a href="{url}" target="_blank" rel="noopener">{html.escape(it["title"])}</a></p>'
             f'<p class="post-link"><a href="{url}" target="_blank" rel="noopener">Open the blog post</a></p>'
             f'<div class="txt" dir="rtl" lang="ur">{body}</div>'
@@ -170,7 +171,7 @@ def write_site(site_dir: Path, items: list[dict], key: str) -> Path:
         "The link above each block opens its blog post if you want to read more.</p>" + example
     )
     extra_css = (
-        ".post-title{font-size:1.15rem;line-height:1.9;margin:6px 0 0}"
+        ".post-title{font-size:1.3rem;line-height:2;margin:6px 0 0}"
         ".post-title a{color:var(--ink);text-decoration:none}"
         ".post-title a:hover{text-decoration:underline}"
         ".post-link{font-size:.84rem;color:var(--muted);margin:4px 0 0}"

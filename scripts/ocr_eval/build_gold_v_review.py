@@ -93,7 +93,10 @@ SITE_JS = r"""
     c.classList.remove("yes", "no", "unsure");
     if (m && (m.m === "yes" || m.m === "no" || m.m === "unsure")) c.classList.add(m.m);
     var st = c.querySelector(".state");
-    if (st) st.textContent = m ? "\u2713 " + GR.stateLabel(m.m) : "";
+    if (st) st.textContent = m ? "done" : "";
+    c.querySelectorAll("button[data-m]").forEach(function (b) {
+      b.setAttribute("aria-pressed", m && b.dataset.m === m.m ? "true" : "false");
+    });
     ta.value = m ? m.text : ta.defaultValue;
     count();
   }
@@ -441,13 +444,13 @@ def write_site(site_dir: Path, site_rows: list[dict], pages: dict) -> Path:
             )
         else:
             picture = '<p class="meta">No row picture for this page: look at the page image.</p>'
+        meta = (
+            f'{html.escape(c["book_title"])} &middot; page {html.escape(c["page_label"])} '
+            f'&middot; printed line {c["gold_line"] + 1}'
+        )
         cards.append(
             f'<section class="card" data-id="{html.escape(c["id"], quote=True)}">'
-            '<div class="card-top">'
-            f'<div class="meta">{html.escape(c["book_title"])} &middot; page {html.escape(c["page_label"])} '
-            f'&middot; printed line {c["gold_line"] + 1}</div>'
-            '<div class="state" aria-live="polite"></div>'
-            "</div>"
+            + shell.card_top(i + 1, len(site_rows), meta)
             + picture
             + f'<div class="ctx" dir="rtl" lang="ur">{_gold_line_html(c)}</div>'
             f'<div class="meta">Our text now: {shell.ar(c["gold_word"])}. The box holds the word with the small v. '

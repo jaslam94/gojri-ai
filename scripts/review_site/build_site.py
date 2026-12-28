@@ -53,9 +53,7 @@ START_JS = r"""
     }
     if (done > total) done = total;
     var text = card.querySelector(".progress-text");
-    var bar = card.querySelector(".progress-bar i");
-    if (text) text.textContent = done + " of " + total + " done on this device";
-    if (bar) bar.style.width = (total ? Math.min(100, done * 100 / total) : 0) + "%";
+    if (text) text.textContent = "on this device: " + done + " of " + total + " done";
   });
   var rules = document.getElementById("rules");
   if (rules) {
@@ -186,19 +184,22 @@ def render_start(tasks: list[dict]) -> str:
         href = f'{t["slug"]}/index.html'
         mode = t.get("count_mode", "marks")
         title_html = t.get("title_en_html", shell.esc(t["title_en"]))
+        meta = f'{shell.esc(t["items_en"])} &middot; {shell.esc(t["time_en"])}'
         cards.append(
             f'<article class="task-card" data-slug="{shell.esc(t["slug"])}" '
             f'data-store-key="{shell.esc(t["store_key"])}" data-total="{t["total"]}" '
             f'data-count-mode="{shell.esc(mode)}">'
-            f'<div><h3><a href="{shell.esc(href)}">{title_html}</a></h3>'
-            f'<p class="ur" lang="ur" dir="rtl">{shell.esc(t["title_ur"])}</p></div>'
-            f'<p class="what">{shell.esc(t["what_en"])}</p>'
-            f'<div class="task-meta"><span class="tag">{shell.esc(t["items_en"])}</span>'
-            f'<span class="tag">{shell.esc(t["time_en"])}</span></div>'
-            '<div class="progress-wrap" aria-hidden="true"><div class="progress-bar"><i></i></div>'
-            f'<span class="progress-text">0 of {t["total"]} done on this device</span></div>'
-            f'<a class="btn primary" href="{shell.esc(href)}">Start this task</a>'
-            "</article>"
+            f'<a class="task-row-link" href="{shell.esc(href)}">'
+            '<div class="task-row-head">'
+            f'<h3 class="task-row-title">{title_html}</h3>'
+            '<span class="task-row-leader" aria-hidden="true"></span>'
+            f'<span class="task-row-ur ur" lang="ur" dir="rtl">{shell.esc(t["title_ur"])}</span>'
+            "</div>"
+            '<div class="task-row-sub">'
+            f'<span class="task-row-meta">{meta}</span>'
+            f'<span class="progress-text">on this device: 0 of {t["total"]} done</span>'
+            "</div>"
+            "</a></article>"
         )
     body = (
         shell.site_header("index.html")
@@ -212,7 +213,7 @@ def render_start(tasks: list[dict]) -> str:
         + "</section>"
         + '<section class="task-section" aria-labelledby="tasks-title">'
         + '<h2 id="tasks-title">Tasks</h2>'
-        + f'<div class="task-grid">{"".join(cards)}</div>'
+        + f'<div class="task-list">{"".join(cards)}</div>'
         + "</section>"
         + shell.rules_box()
         + "</main>"
@@ -537,20 +538,57 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
             audit_bad.append(rel(p) + ": Arabic in attribute: " + repr(a.arabic_attrs[:3]))
     start_html = text[out / "index.html"]
     bdi = '<bdi dir="rtl" lang="ur">'
-    rule_snips = [
-        "<li>Write the letters as the picture shows them.</li>",
-        "<li>Spaces follow meaning. Put a space between two words even when the print joins them.</li>",
-        f"<li>Put a space after {bdi}۔</bdi> and after {bdi}،</bdi>.</li>",
-        f"<li>{bdi}ن</bdi> with a small v on top is written {bdi}ݨ</bdi>.</li>",
-        f"<li>{bdi}ل</bdi> with a small v on top is written {bdi}ڵ</bdi>.</li>",
-        f"<li>{bdi}ھ</bdi> (do-chashmi he) is a different letter from {bdi}ہ</bdi>. Keep the one the print shows.</li>",
-        f"<li>{bdi}ک</bdi> and {bdi}ك</bdi> are the same letter. {bdi}ہ</bdi> and {bdi}ه</bdi> are the same letter. Either is fine.</li>",
-        "<li>Keep zer, zabar and pesh where the print shows them.</li>",
-        "<li>If you cannot read a word, choose <b>Not sure</b>, or in task 5 write <code>[[...]]</code> around it.</li>",
-        "<li>Task 5 also: <code>[...]</code> for a picture or ornament. Page numbers and headers as printed.</li>",
-        f'<p class="note">To type {bdi}ݨ</bdi> or {bdi}ڵ</bdi>, use the letter buttons above each text box. A tap puts the letter at the cursor.</p>',
+    bdi_naskh = '<bdi class="naskh" dir="rtl" lang="ar">'
+    rule_expected = [
+        ("Write the letters as the picture shows them.", "تصویر میں حروف جیسے لکھے ہیں، ویسے ہی لکھیں۔"),
+        (
+            "Spaces follow meaning. Put a space between two words even when the print joins them.",
+            "لفظوں کے بیچ فاصلہ معنی کے مطابق رکھیں۔ اگر چھپائی میں دو لفظ جڑے ہوں، تب بھی ان کے بیچ فاصلہ دیں۔",
+        ),
+        (f"Put a space after {bdi}۔</bdi> and after {bdi}،</bdi>.", "۔ اور ، کے بعد ایک فاصلہ دیں۔"),
+        (f"{bdi}ن</bdi> with a small v on top is written {bdi}ݨ</bdi>.", "جس ن کے اوپر چھوٹا وی ہو، اسے ݨ لکھیں۔"),
+        (f"{bdi}ل</bdi> with a small v on top is written {bdi}ڵ</bdi>.", "جس ل کے اوپر چھوٹا وی ہو، اسے ڵ لکھیں۔"),
+        (
+            f"{bdi}ھ</bdi> (do-chashmi he) is a different letter from {bdi}ہ</bdi>. Keep the one the print shows.",
+            "ھ (دو چشمی ہ) اور ہ الگ الگ حروف ہیں۔ جو چھپائی میں ہو، وہی رکھیں۔",
+        ),
+        (
+            f"{bdi}ک</bdi> and {bdi_naskh}ك</bdi> (Arabic form) are the same letter. "
+            f"{bdi}ہ</bdi> and {bdi_naskh}ه</bdi> (Arabic form) are the same letter. Either is fine.",
+            'ک اور <span class="naskh" lang="ar" dir="rtl">ك</span> (عربی شکل) ایک ہی حرف ہیں۔ '
+            'ہ اور <span class="naskh" lang="ar" dir="rtl">ه</span> (عربی شکل) بھی ایک ہی حرف ہیں۔ کوئی بھی لکھ سکتے ہیں۔',
+        ),
+        ("Keep zer, zabar and pesh where the print shows them.", "زیر، زبر اور پیش وہیں رکھیں جہاں چھپائی میں ہوں۔"),
+        (
+            "If you cannot read a word, choose <b>Not sure</b>, or in task 5 write <code>[[...]]</code> around it.",
+            'اگر کوئی لفظ نہ پڑھ سکیں تو <bdi dir="ltr">Not sure</bdi> چنیں، یا کام 5 میں اس لفظ کے گرد <bdi dir="ltr">[[...]]</bdi> لکھیں۔',
+        ),
+        (
+            "Task 5 also: <code>[...]</code> for a picture or ornament. Page numbers and headers as printed.",
+            'کام 5 میں یہ بھی: تصویر یا نقش و نگار کے لیے <bdi dir="ltr">[...]</bdi> لکھیں۔ صفحہ نمبر اور سرخیاں ویسے ہی لکھیں جیسے چھپی ہوں۔',
+        ),
     ]
-    rules_ok = all(s in start_html for s in rule_snips) and (".rules bdi{font-size:1.3em" in start_html)
+    rule_snips = [
+        f'<li class="rule-row"><span class="rule-num">{i}.</span>'
+        f'<div class="rule-en">{en}</div>'
+        f'<div class="rule-ur ur" lang="ur" dir="rtl">{ur}</div></li>'
+        for i, (en, ur) in enumerate(rule_expected, 1)
+    ]
+    rules_css_ok = (
+        ".rule-row{display:grid;grid-template-columns:1.6rem minmax(0,1fr) minmax(0,1fr)" in start_html
+        and "@media (max-width:899px){" in start_html
+        and ".rule-row{grid-template-columns:1.6rem minmax(0,1fr);row-gap:2px}" in start_html
+        and ".rule-ur{grid-column:2;text-align:right}" in start_html
+        and '.naskh{font-family:"Noto Naskh Arabic", "Segoe UI", Tahoma, Arial, sans-serif;font-style:normal}' in start_html
+        and 'bdi[dir="rtl"]:not(.naskh){font-family:var(--nastaliq)}' in start_html
+        and start_html.count('class="naskh"') == 4
+    )
+    rules_ok = (
+        all(s in start_html for s in rule_snips)
+        and start_html.count('class="rule-row"') == 10
+        and rules_css_ok
+        and f'<p class="note">To type {bdi}ݨ</bdi> or {bdi}ڵ</bdi>, use the letter buttons above each text box. A tap puts the letter at the cursor.</p>' in start_html
+    )
     title_bad = []
     type_bad = []
     if '<p class="ur ur-main" lang="ur" dir="rtl">گوجری اے آئی کی مدد کریں: گوجری متن چیک کریں</p>' not in start_html:
@@ -566,9 +604,10 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
             type_bad.append(t["slug"] + ": To type line")
     f1_ok = not audit_bad and rules_ok and not title_bad and not type_bad
     f1_detail = (
-        "no Arabic outside bdi/RTL, no Latin in Urdu UI lines; rules have two small-v items with larger letters; "
-        "To type line on every task page; Urdu titles clean, no OCR in task 2 title"
-        if f1_ok else "; ".join(audit_bad[:4] + title_bad[:4] + type_bad[:4])
+        "no Arabic outside bdi/RTL, no Latin in Urdu UI lines; 10 rules have exact English and Urdu lines, "
+        "Arabic-form ك and ه use class naskh with Naskh face and (Arabic form)/(عربی شکل) words, "
+        "row at 900 px and stacked below; To type line on every task page; Urdu titles clean, no OCR in task 2 title"
+        if f1_ok else "; ".join(audit_bad[:4] + title_bad[:4] + type_bad[:4] + ([] if rules_ok else ["rules: exact bilingual lines/layout"]))
     )
     add("F1", "Fix 1 and 3: bdi around Arabic, Urdu lines, rules, To type lines", f1_ok, f1_detail)
 
@@ -641,7 +680,10 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
         for m in forbidden.finditer(visible):
             plain_bad.append(rel(p) + ": " + repr(visible[max(0, m.start() - 25):m.end() + 25]))
     t1 = text[out / "small-v" / "index.html"]
-    start_t1_ok = '<a href="small-v/index.html">Small v on <bdi dir="rtl" lang="ur">ن</bdi> and <bdi dir="rtl" lang="ur">ل</bdi></a>' in start_html
+    start_t1_ok = (
+        '<a class="task-row-link" href="small-v/index.html">' in start_html
+        and '<h3 class="task-row-title">Small v on <bdi dir="rtl" lang="ur">ن</bdi> and <bdi dir="rtl" lang="ur">ل</bdi></h3>' in start_html
+    )
     title1_ok = 'Small v on <bdi dir="rtl" lang="ur">ن</bdi> and <bdi dir="rtl" lang="ur">ل</bdi></h1>' in t1
     our_text_ok = "Our text now:" in t1 and "Gold word now:" not in t1
     f7_ok = not plain_bad and start_t1_ok and title1_ok and our_text_ok
@@ -737,6 +779,69 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
         "all six task pages have title-only Source lines with link, full credits in Credits, exact note under list, 0 generic lines"
         if f11_ok else "; ".join(credit_bad[:10]))
 
+    # Redesign: printed book styles, contents start page, bilingual rules, palette.
+    design_bad = []
+    style_text = "\n".join(re.findall(r"<style>(.*?)</style>", css_all, flags=re.S))
+    if "box-shadow" in style_text:
+        design_bad.append("box-shadow present")
+    radii = sorted(set(m.group(1).strip() for m in re.finditer(r"border-radius\s*:\s*([^;}]+)", style_text)))
+    if radii != ["0", "2px"]:
+        design_bad.append("border-radius values: " + ", ".join(radii))
+    if not re.search(r"\.zoom-close\{[^}]*border-radius:2px", style_text):
+        design_bad.append("2px radius is not only on zoom close")
+    for token in ("accent-soft", "ok-bg", ".progress-bar", ".tag{"):
+        if token in style_text:
+            design_bad.append("old style token " + token)
+    for need in (
+        "--paper:#fbfaf6", "--ink:#1a1a1a", "--muted:#5a5650", "--rule:#cfc8bb", "--accent:#8a1c1c",
+        "--paper:#161513", "--ink:#ece8df", "--accent:#e08a7a", "--bar:#ffffff",
+        '--serif:"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;',
+        '--nastaliq:"Noto Nastaliq Urdu", serif;',
+        '.naskh{font-family:"Noto Naskh Arabic", "Segoe UI", Tahoma, Arial, sans-serif;font-style:normal}',
+        "outline:3px solid var(--focus)", "min-height:44px",
+        ".pic-scroll{margin:14px 0 0;background:#fff;border:1px solid var(--rule)",
+    ):
+        if need not in style_text:
+            design_bad.append("missing style " + need)
+    if start_html.count('class="task-row-link"') != len(TASKS):
+        design_bad.append("start row links")
+    if start_html.count('<article class="task-card"') != len(TASKS):
+        design_bad.append("start task cards")
+    if start_html.count('class="progress-bar"') or start_html.count('class="tag"'):
+        design_bad.append("start page has progress bar or tag")
+    if len(re.findall(r'<span class="progress-text">on this device: 0 of \d+ done</span>', start_html)) != len(TASKS):
+        design_bad.append("start progress text format")
+    if 'About this project:</b> <a href="' + shell.REPO_URL + '#about-this-project">' not in start_html:
+        design_bad.append("footer README link")
+    if "AI does much of the work" in start_html or "not for commercial use" in start_html:
+        design_bad.append("long footer notice still present")
+    if 'class="btn primary"' in start_html:
+        design_bad.append("start page has filled primary button")
+    for t in TASKS:
+        h = text[out / t["slug"] / "index.html"]
+        if h.count('class="card-count"') != t["total"] or h.count('class="card-margin"') != t["total"]:
+            design_bad.append(t["slug"] + ": margin labels")
+        if h.count('class="btn primary"') != 1 or 'id="saveBtn" class="btn primary">Save my work' not in h:
+            design_bad.append(t["slug"] + ": only Save my work is filled")
+    red = browser.get("redesign", {}) if browser_ok else {}
+    if not red.get("ok"):
+        design_bad.append("browser redesign check failed")
+    f12_ok = not design_bad
+    add(
+        "F12",
+        "Redesign: printed book styles, contents start page, bilingual rules, palette and targets",
+        f12_ok,
+        "no box-shadow, radius 0 except zoom close 2px, palette light and dark, serif and Nastaliq stacks, "
+        "6 contents rows with whole-row links and no progress bars, margin labels, plain white bottom bar; "
+        f"rules row at 1280 and stacked at 900/390 {red.get('desk_ok')}/{red.get('stacked_ok')}; "
+        f"Arabic forms Naskh distinct {red.get('naskh_ok')}; "
+        f"start rows {red.get('start_ok')}; start mobile stacked below 600 {red.get('start_mobile_ok')}; "
+        f"start row layout from 600 {red.get('start_wide_ok')}; 44 px targets {red.get('targets_ok')}; "
+        f"choice buttons one row {red.get('buttons_ok')}; done mark in margin {red.get('done_ok')}; "
+        f"palette/fonts {red.get('palette_ok')}"
+        if f12_ok else "; ".join(design_bad[:10]),
+    )
+
     stats = {
         "total_bytes": total,
         "total_mb": round(total / 1e6, 2),
@@ -751,6 +856,7 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
             "ui": ui,
             "filename": fname,
             "layout": split_browser,
+            "redesign": red,
         },
     }
     return checks, stats

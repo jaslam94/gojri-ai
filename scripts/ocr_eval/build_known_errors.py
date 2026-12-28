@@ -83,13 +83,13 @@ def write_site(site_dir: Path, run: Path, doc, rows: list[dict]) -> Path:
         for k, png in enumerate(r["img_bytes"]):
             name, w, h = write_picture(png, img_dir, f"{i:02d}_{r['key'].replace('|', '_')}_{k}")
             pics.append(shell.picture(f"img/{name}", w, h, f"Row crop for {r['key']}"))
+        meta = (
+            f'Kahawat-Kosh &middot; PDF page {r["p"]}, entry {r["ei"] + 1}, '
+            f'{html.escape(r["field"])} &middot; {shell.bidi(r["note"])}'
+        )
         cards.append(
             f'<section class="card" data-id="{html.escape(r["key"], quote=True)}">'
-            '<div class="card-top">'
-            f'<div class="meta">Kahawat-Kosh &middot; PDF page {r["p"]}, entry {r["ei"] + 1}, '
-            f'{html.escape(r["field"])} &middot; {shell.bidi(r["note"])}</div>'
-            '<div class="state" aria-live="polite"></div>'
-            "</div>"
+            + shell.card_top(i + 1, len(rows), meta)
             + "".join(pics)
             + shell.keys_row()
             + f'<textarea rows="2" spellcheck="false" dir="rtl" lang="ur" aria-label="Text for PDF page {r["p"]} entry {r["ei"] + 1}">'

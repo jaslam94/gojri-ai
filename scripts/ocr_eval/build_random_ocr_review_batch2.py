@@ -88,7 +88,10 @@ TASK_JS = r"""
     c.classList.remove("ok", "wrong", "unsure");
     if (m && (m.m === "ok" || m.m === "wrong" || m.m === "unsure")) c.classList.add(m.m);
     var st = c.querySelector(".state");
-    if (st) st.textContent = m ? "\u2713 " + stateLabel(m.m) : "";
+    if (st) st.textContent = m ? "done" : "";
+    c.querySelectorAll("button[data-m]").forEach(function (b) {
+      b.setAttribute("aria-pressed", m && b.dataset.m === m.m ? "true" : "false");
+    });
     updateCount();
   }
   function paint(c) {
@@ -212,13 +215,10 @@ def _image_for_site(src: Path, out_dir: Path, base: str) -> tuple[str, int, int]
     return dest.name, w, h
 
 
-def _card_html(key: str, meta: str, img_name: str, w: int, h: int, text: str, shell, show_gap: bool) -> str:
+def _card_html(index: int, total: int, key: str, meta: str, img_name: str, w: int, h: int, text: str, shell, show_gap: bool) -> str:
     return (
         f'<section class="card" data-id="{html.escape(key, quote=True)}">'
-        '<div class="card-top">'
-        f'<div class="meta">{html.escape(meta)}</div>'
-        '<div class="state" aria-live="polite"></div>'
-        "</div>"
+        + shell.card_top(index, total, html.escape(meta))
         + shell.picture(f"img/{img_name}", w, h, f"Row crop: {meta}")
         + shell.keys_row(show_gap=show_gap)
         + f'<textarea rows="2" spellcheck="false" dir="rtl" lang="ur" aria-label="Text for {html.escape(meta, quote=True)}">'
@@ -271,7 +271,7 @@ def write_site(site_dir: Path, sample: list[dict], seed: int, n: int) -> Path:
         base = f"{i:03d}_{r['book']}_p{r['page']:03d}_L{r['row']:02d}"
         img_name, w, h = _image_for_site(src, img_dir, base)
         meta = f"{r['book']} page {r['page']} row {r['row']}"
-        cards.append(_card_html(r["key"], meta, img_name, w, h, r["text"], shell, show_gap))
+        cards.append(_card_html(i + 1, len(sample), r["key"], meta, img_name, w, h, r["text"], shell, show_gap))
 
     review_path = ROOT / "data/reviews/random-ocr-rows/review_marks_20261126.json"
     review = json.loads(review_path.read_text(encoding="utf-8"))

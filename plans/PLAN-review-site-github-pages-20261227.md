@@ -1,7 +1,8 @@
 # Plan: public review site on GitHub Pages (2026-12-27)
 
-Status: plan written by Claude, 2026-12-27. Implementation by OpenCode. Claude reviews each phase. Phases 1 to 4
-and the phase 6 docs are done (2026-12-28); phase 5 (publish) waits for the user.
+Status: plan written by Claude, 2026-12-27. Implementation by OpenCode. Claude reviews each phase. Phases 1 to 4,
+phase 5 (publish) and the phase 6 docs are done: the site went live on 2026-12-28. The redesign is built and waits
+for two fixes. Phase 7 (check cards and size limit, section 10) is planned.
 Steps that publish (push to GitHub, turn on Pages) wait for the user's "yes" at the time of the step.
 
 ## 1. Goal
@@ -319,3 +320,85 @@ turn on Pages, open the site on a phone, do one card of each task, send one test
 
 - The site is live with tasks 1 to 6 (7 if the user says yes), every check of section 7 passes, one test file came
   back through the issue form and passed `intake.py`, and the docs of phase 6 are committed and pushed.
+
+## 10. Check cards and a size limit (added 2026-12-28, user's request)
+
+Why: the site is open to anyone. A helper can make careless or wrong corrections that still pass `intake.py`, because
+`intake.py` checks only the file structure. Standard practice in crowd labelling (Zooniverse, Common Voice,
+Distributed Proofreaders) is to mix in cards with a known answer, and to ask more than one person per card.
+
+### 10.1 Check cards
+
+- Each task, except task 5, gets hidden check cards: cards that the speaker has already labelled. The page does not
+  show which cards are check cards, and it holds no answer.
+- Number: 10% of the task cards, at least 3, rounded up. Placed among the task cards at random positions, with a fixed
+  seed per task (seed 20261228). Expected: small-v 5, ocr-rows 12, kahawat-errors 3, dictionary-spaces 20,
+  blog-language 13.
+- Source of each task's check cards (speaker labels only; never a worked example of the site, never a task card):
+
+| Task | Check cards from | Card shows | Known answer |
+|---|---|---|---|
+| small-v | Gojri-Ghazal gold page 40 (`data/gold/transcriptions/gojri_ghazal/gojri_ghazal_gold.txt`; its ڵ and ݨ follow the speaker's ruling of 2026-11-15): words with ن or ل. Half with the v in the gold text, half without | the printed row with a box on the word, and the word with a v put in (as the task cards do) | yes if the gold word has the v, else no |
+| ocr-rows | `data/reviews/random-ocr-rows/review_marks_20261126.json` (Banjara, Dil-Darya; 120 rows) | the row crop and the `ocr` text | `m` and the speaker's `text` |
+| kahawat-errors | `data/reviews/kahawat-outliers/review_marks_20261128.json` (Kahawat-Kosh; marked ok or wrong, not unsure) | the field crop and the old text | `m` and `text` |
+| dictionary-spaces | `data/reviews/kahawat-spacing/spacing_marks_20261121.json`, dev half only (`split_20261123.json`); the locked half stays out | the idiom crop and the text without the speaker's spaces | the speaker's text |
+| blog-language | `data/reviews/prose-language/lang_tags_final_20261124.json` (rows tagged gju or urd only) | the row text | the speaker's tag |
+| test-pages | none: one page takes 10 to 20 minutes, so a check page costs too much. A helper's text here is a second opinion only, as before | | |
+
+- Check cards come from other books in four of the five tasks, so a careful helper can guess which cards they are.
+  The answers are also public in `data/reviews/` on GitHub. So check cards catch careless and random work, not a
+  planned attack. Two-helper agreement and the speaker's acceptance stay the main protection (4.7).
+- Card ids of check cards use their own natural ids (for example `Banjara|78|15`). The build fails if a check id
+  equals a task card id.
+- The answer list is a new tracked file, `scripts/review_site/check_cards.json`, written by `build_site.py` from the
+  sources above: task slug, card id, known answer. It is not copied to the site.
+- Credits: each check card's book goes into the Source line and the Credits section of the task page, from
+  `TITLE-PAGES.tsv`, like every other book.
+- Local pages without `--site`: unchanged, byte-identical. Samples and seeds of the tasks: unchanged. Check cards are
+  added only in the site build.
+- Progress text on the site counts check cards as cards (for example "0 of 49 done"), so the helper sees one number.
+
+### 10.2 Intake with check cards
+
+- `intake.py` splits the helper's file:
+  - task cards go to `data/reviews/contrib/<slug>/<name>_<YYYYMMDD>.json`, with exactly the old structure (so the
+    existing readers work unchanged),
+  - check cards are scored and the score goes to `data/reviews/contrib/<slug>/<name>_<YYYYMMDD>.check.json`.
+- Score per check card:
+  - small-v and blog-language: the mark equals the known answer.
+  - ocr-rows and kahawat-errors: the mark agrees (ok against ok; wrong against wrong), and for wrong cards the text
+    equals the speaker's text after the scorers' fold (ک/ك, ہ/ه). Also report letter, mark and space edits apart.
+  - dictionary-spaces: the text equals the speaker's text; also report space edits (missing, extra).
+  - "Not sure" counts as not answered, not as wrong; report it apart.
+- Printed summary, for example: `check cards: 11 of 12 answered, 10 right (91%); not sure 1`.
+- Trust rule (the speaker can change the numbers):
+  - **trusted for this task:** at least 5 check cards answered and at least 90% right,
+  - a trusted helper's card is accepted without a speaker check only when a second trusted helper gives the same
+    answer (`agree.py`),
+  - every other card goes to the speaker, listed by `agree.py`.
+- `intake.py` prints the trust result; it never accepts cards by itself. Accepting stays the speaker's step.
+
+### 10.3 Size limit
+
+- `intake.py` refuses a file larger than 2 MB, before it parses it, with the message "file is larger than 2 MB".
+- It also refuses: a text value longer than 5,000 characters (20,000 for test-pages), a control character other than
+  tab and newline in a text value, and more card entries than the task has cards plus check cards.
+- The site's "Load my saved file" refuses a file larger than 2 MB, with a plain message.
+- Expected largest real file: a full test-pages export (20 page texts), far below 2 MB. Measure it in the report.
+
+### 10.4 Checks to add
+
+- Build: check card counts per task as in 10.1; no check id equals a task id; `check_cards.json` is not on the site;
+  no site file holds a known answer (search the site for each check card's answer text where it differs from the shown
+  text, and for the words "check card").
+- Browser: the export of a page with a check card marked holds that card; intake splits it right.
+- Intake tests: a file of 2 MB plus one byte; a text of 5,001 characters; a control character; too many entries; a
+  file with all check cards right (trusted), and one with half wrong (not trusted).
+- F8 (export equality) compares the export without the check cards to the old local export.
+
+### 10.5 Phase
+
+Phase 7: build 10.1 to 10.4, run every check, dry run only. Then Claude reviews, and the user says yes before the
+site is pushed again. Docs: `CONTRIBUTING.md` (in plain words: some cards are already checked, so we can see how the
+work goes; two people per card where possible), `data/reviews/contrib/README.md` (the split files and the trust
+rule), `scripts/README.md`, `LOG.md` after publish.

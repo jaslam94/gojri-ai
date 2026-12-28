@@ -155,7 +155,8 @@ later correction is noted.
   size limit on returned files, and a new green and white design.
 - **28 Dec (noon with small v is U+0769).** The speaker ruled that ݨ (U+0768) is not a Gojri letter. A ن with the printed
   small v is ݩ (U+0769), like ڵ for ل. Project data, site pages and exports use ݩ; scorers and `intake.py` fold U+0768
-  to U+0769. FLI corpus: ݩ 1,436, ݨ 0. `scripts/swap_noon_v.py` swapped 2,803 characters in 399 files.
+  to U+0769. FLI corpus: ݩ 1,436, ݨ 0. `scripts/swap_noon_v.py` swapped 2,803 characters in 399 files. The Hugging Face gold set and the lexicon README carry
+  the fix too.
 
 ## Not started yet
 

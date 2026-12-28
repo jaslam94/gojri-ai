@@ -51,7 +51,7 @@ Please follow Common Voice terms if you train or share models on this data.
 | `rungewatan-hasan/` | [Rang-e-Watan](https://rungewatan.blogspot.com/), label of the poet Chaudhry Hasan-ud-Din | 10 | 607 | Gojri poetry. |
 
 Fetched 2026-11-24 from public pages for non-commercial research. The pages state no license. Only the Gojri parts are kept for use (the blogs also carry Urdu).
-Text from these blogs keeps its credit to the blog and to the poet or writer of each post. Owners who want a text removed can open an issue on GitHub. Typed text writes the small-v noon as ن or ں, not ݨ.
+Text from these blogs keeps its credit to the blog and to the poet or writer of each post. Owners who want a text removed can open an issue on GitHub. Typed text writes the small-v noon as ن or ں, not ݩ.
 
 ## What we do not claim
 

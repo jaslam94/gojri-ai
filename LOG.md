@@ -3638,3 +3638,14 @@ so the swap is one-to-one and adds no v.
   U+0768 as history. Left as is (not in the swap list): `datasets/`, `pdfs/`, `local/asr-runs/`,
   `local/voice-test-cv28/`, `data/extracted/clean-pdf/`, `data/synth/`, `prompts/devanagari_to_gojri_nastaliq_v1.txt`,
   `docs/asr_performance_check.md`, `datasets/README.md` and `data/decode/batool_pua_seed.json`.
+- **Hugging Face gold set.** `junaidaslam/gojri-nastaliq-ocr-gold` commit `be0deae` (2026-12-28): `README.md` (2),
+  `gojri_ghazal_gold.txt` (5) and `gojri_ghazal_composer_v1_original.txt` (1) swapped U+0768 to U+0769, nothing else
+  (each file equals the repo copy after the swap). The dictionary dataset has no U+0768. The lexicon dataset's
+  `README.md` had 2 (lines 125 and 137, a note on the transliteration) and the text "U+0768" on line 125; commit
+  `80db6cf` uploads the repo copy (only those two lines change). After both pushes, the three datasets hold no U+0768.
+- **Two more docs fixed:** `datasets/README.md` and `docs/asr_performance_check.md` named ݨ as the project letter. Left
+  as a record: `prompts/devanagari_to_gojri_nastaliq_v1.txt` (the prompt as sent) and the fold note in
+  `data/decode/batool_pua_seed.json`.
+- **Clean-up:** `local/tmp/` emptied (scratch scripts, build outputs, screenshots, design prototype, Hugging Face
+  downloads, the swap's before and after copies, the `gh-pages` worktree). The scripts make their temp folders again
+  when they run.

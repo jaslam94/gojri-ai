@@ -187,7 +187,7 @@ Not deployed.
   the claim of no shared sentence holds for exact text only.
 - There is no standard spelling and the references have spacing noise. Word error counts a valid variant or a space
   as a full error. This pushes the number up. It cannot be removed by any scoring rule without a native check.
-- The special Gojri letters of the Common Voice datasheet (ل° and ن°, and the project letters ݨ and ڵ) do not occur in
+- The special Gojri letters of the Common Voice datasheet (ل° and ن°, and the project letters ݩ and ڵ) do not occur in
   any training or test sentence. The model never writes them.
 - The model uses the Urdu language token. It writes Urdu-style spelling for some Gojri words (for example وقت for وخت).
 - Common Voice terms: the datasheet says CC0 and forbids determining the identity of speakers. It says nothing about

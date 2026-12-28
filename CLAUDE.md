@@ -545,7 +545,9 @@ Newest first. The dated history is in `docs/TIMELINE.md`; the plan is in `ROADMA
   (U+0769). Data, site pages, check cards and exports use ݩ. Scorers fold U+0768 to U+0769; `intake.py` does the same.
   `scripts/swap_noon_v.py` swapped 2,803 characters in 399 files. The small-v card asks the question in English and Urdu,
   shows the with-v and no-v words on two choice buttons plus Not sure, and hides the word editor under "The word is
-  different? Type it". Task cards and check cards share one render path. Checks F15 and F17 cover these rules.
+  different? Type it". Task cards and check cards share one render path. Checks F15 and F17 cover these rules. Model
+  prediction records (ASR runs, Gemini transliteration, the lexicon prompt) keep U+0768 as written. Hugging Face fixed
+  the same day: gold set commit `be0deae` (Ghazal gold, Composer output, README), lexicon README commit `80db6cf`.
 - Work comes back through the issue form (label `review-submission`) or to the person who sent the link. Run
   `scripts/review_site/intake.py <file> --task <slug> --name <name>` (copies to `data/reviews/contrib/`), and `agree.py`
   to compare two reviewers. The speaker's labels stay the reference; a helper's labels count only after the speaker

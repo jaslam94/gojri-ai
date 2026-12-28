@@ -29,6 +29,12 @@ under the conditions stated with it; reproduce it before you rely on it.
 OCR text in [`data/ocr-output/`](data/ocr-output/README.md). Every checked page becomes test data and helps us improve
 and fine-tune the OCR. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
+## Help us check Gojri text
+
+Gojri speakers can help check machine-read Gojri text on the review site: [REVIEW_SITE_URL](REVIEW_SITE_URL).
+No technical skill is needed. The site lists six tasks. Your work saves in the browser on your device, and you send a
+file when you stop. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
 ## Status (November 2026)
 
 | Area | State |

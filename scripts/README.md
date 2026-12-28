@@ -18,7 +18,7 @@ and `UTRNET_WEIGHTS`), Tesseract 5, and for SageMaker runs the environment varia
 | `inspect_pdf_glyphs.py` | Dumps the (font, codepoint) sequence of one PDF page. |
 | `extract_clean_text.py` | Extracts text from the PDFs that already hold correct Unicode (the Devanagari dictionary). |
 | `build_pdf_credits.py` | Builds `data/pdf-corpus/CREDITS.tsv` from the manifest. |
-| `corpus/build_blog_lang_review.py` | Review page (129 chunks, draft tag hidden) for the speaker to tag Gojri, Urdu, same in both, mixed or unsure. |
+| `corpus/build_blog_lang_review.py` | Review page (129 chunks, draft tag hidden) for the speaker to tag Gojri, Urdu, same in both, mixed or unsure. With `--site DIR`, writes the review site page for slug `blog-language`. |
 | `corpus/score_blog_lang_review.py` | Scores the blog filter against the speaker's marks: precision of the kept text, Gojri words lost. |
 | `corpus/filter_gojri_blog.py` | Keeps the Gojri parts of the fetched blog posts: tags chunks of 80 or more letters with the language tagger (`gju`, `urd`, `unsure`). A draft for the speaker's check. |
 | `corpus/fetch_blogger.py` | Fetches the posts of a public Blogger blog through its feed (2 s between requests) into `datasets/gojri-blogs/`. |
@@ -29,7 +29,7 @@ and `UTRNET_WEIGHTS`), Tesseract 5, and for SageMaker runs the environment varia
 | Script | What it does |
 |---|---|
 | `build_gold_candidates.py` | Renders the gold-set candidate pages. |
-| `build_test_gold_page.py` | **Current.** Correction page for the locked test set (draft beside page image); `apply` writes the gold files. |
+| `build_test_gold_page.py` | **Current.** Correction page for the locked test set (draft beside page image); `apply` writes the gold files. With `--site DIR`, writes the review site page for slug `test-pages`. |
 | `build_locked_test.py` | **Current.** Drew and froze the locked test set in `data/test-locked/` (20 pages from 20 unseen books). Run once only; it refuses to redraw. |
 | `crop_gold_images.py` | Crops gold page images to their content box. |
 | `ocr_test_common.py` | Shared prompt, file naming and run log for the model tests. |
@@ -117,17 +117,17 @@ In `ocr_eval/`. Full results: `ocr_eval/README.md`.
 | `ocr_eval/langid.py`, `ocr_eval/build_lang_tag_review.py`, `ocr_eval/build_lang_context_review.py` | Gojri-or-Urdu line tagger, and the speaker's tagging pages. |
 | `ocr_eval/beam_ctc.py`, `ocr_eval/beam_experiment.py` | CTC prefix beam search for UTRNet with a character n-gram model, and its test against greedy reading on speaker-checked rows. Result: no gain (LOG.md, 2026-12-21). |
 | `ocr_eval/build_random_ocr_review.py` | Check page for 120 random OCR rows (`data/reviews/random-ocr-rows/`). |
-| `ocr_eval/build_random_ocr_review_batch2.py` | Check page for 120 random Gojri rows of two new books (run `prose-batch2`). |
-| `ocr_eval/build_dictionary_spacing_review.py` | Check page for the word spaces of the 200 dictionary lines (waits for the speaker). |
+| `ocr_eval/build_random_ocr_review_batch2.py` | Check page for 120 random Gojri rows of two new books (run `prose-batch2`). With `--site DIR`, writes the review site page for slug `ocr-rows`. |
+| `ocr_eval/build_dictionary_spacing_review.py` | Check page for the word spaces of the 200 dictionary lines (waits for the speaker). With `--site DIR`, writes the review site page for slug `dictionary-spaces`. |
 | `ocr_eval/pdf_marks/word_glyphs.py`, `ocr_eval/pdf_marks/gaf_fix.py` | Shadda from the whole-word glyphs; گ read for ک under a pesh, fixed with the PDF glyph. |
 | `ocr_eval/launch_marks.py`, `ocr_eval/sm_marks_entry.py` | The Kahawat-Kosh mark step as a SageMaker job. |
 | `ocr_eval/build_allah_review.py`, `ocr_eval/apply_allah_fixes.py` | Check page for the flagged اللّٰہ fields, and the step that writes the speaker's fixes into the run. |
 | `ocr_eval/kahawat_release.py`, `ocr_eval/build_release_outliers.py` | Kahawat-Kosh release table with added idiom spaces, and the check page for fields that look wrong. |
-| `ocr_eval/apply_allah_fixes.py`, `ocr_eval/apply_outlier_fixes.py`, `ocr_eval/apply_spacing_review.py`, `ocr_eval/build_known_errors.py` | Put the speaker's fixes (and the PDF's English text, and the 200 retyped idioms of the spacing review) into the Kahawat-Kosh run before the release; the last script makes the page for 10 known errors. The card is `data/kahawat-kosh/`. |
+| `ocr_eval/apply_allah_fixes.py`, `ocr_eval/apply_outlier_fixes.py`, `ocr_eval/apply_spacing_review.py`, `ocr_eval/build_known_errors.py` | Put the speaker's fixes (and the PDF's English text, and the 200 retyped idioms of the spacing review) into the Kahawat-Kosh run before the release; the last script makes the page for 10 known errors. The card is `data/kahawat-kosh/`. For `build_known_errors.py`, `--site DIR` writes the review site page for slug `kahawat-errors`. |
 | `ocr_eval/inpage/inp_decode.py`, `ocr_eval/inpage/layout_split.py`, `ocr_eval/inpage/score_inp.py` | InPage `.inp` to Unicode (the code table is read from a local copy of KamalAbdali/InpageToUnicode's `InpToUni.c`, not in the repo), single-column blocks of a PDF page, and UTRNet scored against the InPage text (Para 3 test, 2026-12-25). |
 | `ocr_eval/inpage/build_labels.py`, `ocr_eval/inpage/cache_features.py`, `ocr_eval/inpage/train_head.py`, `ocr_eval/inpage/make_weights.py` | UTRNet output layer trained on the Para 3 pairs, with ڵ and ݨ as new letters: labels, saved features, training, weight file. Plan: `plans/PLAN-utrnet-gojri-letters-finetune-20261226.md`. |
 | `ocr_eval/inpage/other_rows.py`, `ocr_eval/inpage/launch_cache.py`, `ocr_eval/inpage/sm_cache_entry.py`, `ocr_eval/inpage/check_other_books.py` | Training rows from other books, the feature cache as a SageMaker job, and the no-harm checks on the random rows and the Kahawat cards. |
-| `ocr_eval/build_gold_v_review.py` | Check page for the small v (ڵ, ݨ) on the gold pages (waits for the speaker). |
+| `ocr_eval/build_gold_v_review.py` | Check page for the small v (ڵ, ݨ) on the gold pages (waits for the speaker). With `--site DIR`, writes the review site page for slug `small-v`. |
 
 ## 9. Speech recognition (Nov 2026, current)
 
@@ -144,3 +144,21 @@ In `asr/`. Results and details: `asr/README.md`.
 | `asr/transcribe.py` | Runs the trained Whisper model on your own audio (CPU). |
 
 `ocr_eval/requirements.txt` lists the packages for the SageMaker jobs (PyMuPDF, Pillow, NumPy, SciPy).
+
+## 10. Review site (Dec 2026, current)
+
+In `review_site/`. The local site is `local/review-site/` (gitignored). Build it with
+`py -3 -X utf8 scripts/review_site/build_site.py`. The public site address is set in phase 5.
+
+| Script | What it does |
+|---|---|
+| `review_site/shell.py` | Shared page layout, CSS, header, help box, name box, toolbar, bottom bar, send box, picture wrapper, zoom, and common page JavaScript. |
+| `review_site/build_site.py` | Builds `local/review-site/` from the six `--site` builders, writes the start page, copies the font, and runs section 7 checks and contract checks. |
+| `review_site/browser_check.py` | Headless browser checks: export equality with old local pages, load-file round trip, help-box state, tab, zoom, filename rules, task 5 layout, console errors and screenshots. |
+| `review_site/config.py` | Shared task list: slugs, storage keys, totals, titles, builder paths and download names metadata. |
+| `review_site/assets.py` | Writes site pictures as PNG, or lossless WebP when at least 30% smaller and pixel-equal. |
+| `review_site/credits.py` | One loader and renderer for `data/pdf-corpus/TITLE-PAGES.tsv`; fails the build when a site book has no row. |
+| `review_site/task_specs.py` | Card ids and mark values for intake and agree, taken from each builder and its own data. |
+| `review_site/intake.py` | Checks one helper review file, refuses unknown card ids and mark values, then copies it to `data/reviews/contrib/<slug>/<name>_<YYYYMMDD>.json`. |
+| `review_site/agree.py` | Compares two helper files of one task; imports `ocrlib.FOLD`, and reports differing marks and text letters, marks and spaces apart. |
+| `review_site/publish_site.py` | Builds and checks the site for `--dry-run` (default); runs `--push`, `--remove <slug>` and `--takedown-all [--squash]` through a `gh-pages` git worktree under `local/tmp/`; never touches `main`. |

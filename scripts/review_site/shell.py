@@ -1,0 +1,898 @@
+"""Shared parts of the Gojri AI review site pages.
+
+CSS, header, help and rule boxes, helper name box, toolbar controls, bottom bar,
+credits and takedown footer, picture zoom, and the common page JavaScript.
+A page loads the font from ``fonts/`` of the site root. All URLs are relative.
+"""
+from __future__ import annotations
+
+import html
+import re
+
+PREFIX = "gojri_review:"
+BRAND = "Gojri AI"
+REPO_URL = "https://github.com/jaslam94/gojri-ai"
+CREDITS_URL = REPO_URL + "/blob/main/data/pdf-corpus/CREDITS.tsv"
+
+ARABIC = "\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF"
+AR_RE = re.compile("[" + ARABIC + "]+(?:[ \u00A0\u060C\u061B\u061F\u06D4]+[" + ARABIC + "]+)*")
+
+
+def esc(value: object) -> str:
+    return html.escape(str(value), quote=True)
+
+
+def ar(text: object) -> str:
+    """An Arabic-script letter, word or mark inside English text."""
+    return f'<bdi dir="rtl" lang="ur">{html.escape(str(text))}</bdi>'
+
+
+def bidi(text: object) -> str:
+    """Escape text and put each Arabic-script run in a bdi element."""
+    out = html.escape(str(text))
+    return AR_RE.sub(lambda m: f'<bdi dir="rtl" lang="ur">{m.group(0)}</bdi>', out)
+
+
+def font_face(prefix: str = "") -> str:
+    return (
+        '@font-face{font-family:"Noto Nastaliq Urdu";'
+        f'src:url("{prefix}fonts/NotoNastaliqUrdu.ttf") format("truetype");'
+        "font-weight:400 700;font-style:normal;font-display:swap}"
+    )
+
+
+BASE_CSS = r"""
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+:root{
+  color-scheme:light dark;
+  --bg:#f7f3e9;--surface:#fffdf8;--surface2:#efe8d8;--ink:#1c1a14;--muted:#5d574c;
+  --line:#d5c9b5;--accent:#0f5a3a;--accent-ink:#ffffff;--accent-soft:#e2f0e8;
+  --ok:#166534;--ok-bg:#e4f3e8;--bad:#9a2a20;--bad-bg:#fbe9e7;--warn:#765400;--warn-bg:#fff2cc;
+  --link:#0a5c8a;--focus:#0b63ce;--radius:18px;--shadow:0 2px 10px rgba(45,35,15,.08);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#14130e;--surface:#211e17;--surface2:#2c281f;--ink:#f5efe2;--muted:#c0b5a0;
+  --line:#4a4234;--accent:#6fd39e;--accent-ink:#052014;--accent-soft:#1c3a2b;
+  --ok:#7bdb99;--ok-bg:#173322;--bad:#ff9d92;--bad-bg:#3b1a16;--warn:#f2c95e;--warn-bg:#392c0a;
+  --link:#8fccff;--focus:#86b9ff;--shadow:0 2px 12px rgba(0,0,0,.4);
+}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body.zoom-open{overflow:hidden}
+a{color:var(--link);text-underline-offset:2px}
+a:hover{text-decoration-thickness:2px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button,a,input,textarea,summary{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding-left:16px;padding-right:16px}
+.site-top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.site-top-in{display:flex;align-items:center;gap:10px;min-height:56px;flex-wrap:wrap}
+.brand{font-weight:800;color:var(--ink);text-decoration:none;font-size:1.05rem;letter-spacing:-.01em}
+.brand-sub{color:var(--muted);font-size:.86rem}
+.back{margin-left:auto;font-weight:650}
+.site-main{padding-top:22px;padding-bottom:56px}
+.task-page .site-main{padding-bottom:170px}
+.task-page .site-footer{padding-bottom:130px}
+h1,h2,h3{line-height:1.18;letter-spacing:-.015em}
+p{margin:8px 0}
+.ur{font-family:"Noto Nastaliq Urdu",serif;direction:rtl;unicode-bidi:plaintext;line-height:2.05}
+.bdi-ar{font-family:"Noto Nastaliq Urdu",serif}
+.hero{padding-top:6px}
+.hero h1{margin:.1em 0 .05em;font-size:clamp(2.1rem,5.2vw,3.5rem);font-weight:820;letter-spacing:-.03em}
+.hero .ur-main{font-size:clamp(1.3rem,3.1vw,2rem);margin:.05em 0 .35em;color:var(--accent);font-weight:500}
+.lead{font-size:1.1rem;color:var(--muted);max-width:72ch;margin:10px 0 0}
+.steps{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.step{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px;box-shadow:var(--shadow)}
+.step .num{flex:0 0 42px;height:42px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:850;display:grid;place-items:center;font-size:1.12rem}
+.step b{display:block;font-size:1.03rem;line-height:1.35}
+.step .ur{display:block;font-size:1rem;color:var(--muted);margin-top:1px;line-height:1.95}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:15px 18px;margin:16px 0;box-shadow:var(--shadow)}
+details.box>summary{cursor:pointer;font-weight:750;font-size:1.06rem;min-height:32px}
+details.box>summary .ur{display:block;font-weight:500;font-size:.98rem;color:var(--muted);line-height:1.9;margin-top:2px}
+details.box[open]>summary{margin-bottom:8px}
+.rules ul{margin:6px 0 0;padding-left:1.25em;display:grid;gap:4px}
+.rules li{line-height:1.55}
+.rules bdi{font-size:1.3em;font-weight:650;line-height:1.6;padding:0 2px}
+.rules p.note{font-size:.92rem;color:var(--muted);margin-top:10px}
+.rules p.note bdi{font-size:1.22em;font-weight:650}
+.step .ur bdi[dir=ltr]{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;unicode-bidi:isolate}
+.type-help{font-size:.86rem;color:var(--muted);margin:10px 0 0}
+.type-help bdi{font-family:"Noto Nastaliq Urdu",serif;font-size:1.2em;font-weight:650}
+.task-section{margin-top:26px}
+.task-section h2{margin:0 0 10px;font-size:1.35rem}
+.task-section .section-ur{margin:-4px 0 10px;color:var(--muted);font-size:1rem}
+.task-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.task-card{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.task-card h3{margin:0;font-size:1.25rem}
+.task-card h3 a{color:var(--ink);text-decoration:none}
+.task-card h3 a:hover{text-decoration:underline}
+.task-card .ur{margin:0;font-size:1.08rem;color:var(--muted);line-height:1.95}
+.task-card p.what{margin:0;color:var(--muted)}
+.task-card p.what.ur{line-height:1.9;font-size:1rem}
+.task-meta{display:flex;flex-wrap:wrap;gap:6px 8px;font-size:.88rem;color:var(--muted);margin-top:2px}
+.tag{background:var(--surface2);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.progress-wrap{display:flex;align-items:center;gap:10px;font-size:.88rem;color:var(--muted);margin-top:2px}
+.progress-bar{flex:1;height:8px;border-radius:999px;background:var(--surface2);overflow:hidden;min-width:80px}
+.progress-bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:9px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-weight:650;text-decoration:none;line-height:1.2;text-align:center}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.07)}
+.task-card .btn{margin-top:6px;align-self:flex-start}
+.task-head h1{margin:0 0 2px;font-size:clamp(1.8rem,4.4vw,2.8rem);font-weight:820}
+.task-head .ur-title{margin:0 0 6px;font-size:clamp(1.15rem,2.6vw,1.55rem);color:var(--accent);line-height:2}
+.source{margin:4px 0 0;font-size:.88rem;color:var(--muted);max-width:110ch}
+.howto h2{margin:0 0 2px;font-size:1.16rem}
+.howto p{margin:4px 0}
+.example{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:14px;align-items:start;margin-top:10px;padding-top:12px;border-top:1px dashed var(--line)}
+.example .meta{font-size:.8rem;color:var(--muted);margin:0 0 4px}
+.example .answer{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:var(--ok-bg);border:1px solid var(--ok)}
+.example .answer b{display:block;font-size:.82rem;color:var(--ok)}
+.example .answer .ur{font-size:1.3rem;margin:2px 0 0}
+.name-box{display:flex;flex-direction:column;gap:5px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:var(--radius);padding:12px 15px;margin:14px 0}
+.name-box[hidden],.name-shown[hidden]{display:none}
+.name-box label{font-weight:700}
+.name-box input{min-height:46px;max-width:380px;width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:1rem}
+.hint{font-size:.86rem;color:var(--muted);margin:0}
+.name-shown{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.88rem;color:var(--muted);margin:12px 0}
+.link-btn{background:none;border:0;padding:8px 4px;min-height:44px;color:var(--link);text-decoration:underline;font-weight:650}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin:14px 0 0}
+.toolbar label{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:.95rem;cursor:pointer}
+.toolbar input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+.toolbar .toolbar-right{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.toolbar .count{font-size:.88rem;color:var(--muted)}
+.toolbar .load-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.load-msg{font-size:.82rem;color:var(--muted)}
+.cards.hide-done .card.done{display:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;margin:16px 0;box-shadow:var(--shadow)}
+.card.done{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok-bg)}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.meta{font-size:.82rem;color:var(--muted)}
+.state{font-size:.83rem;font-weight:750;text-align:right;min-height:1.2em;color:var(--muted)}
+.card.done .state{color:var(--ok)}
+.card img{display:block;width:100%;height:auto;max-width:100%;margin:8px 0 0;background:#fff;border:1px solid var(--line);border-radius:10px}
+.pic-scroll{margin:8px 0 0;background:#fff;border:1px solid var(--line);border-radius:10px;overflow-x:auto;overflow-y:hidden}
+.pic-scroll.pic-fit{overflow-x:hidden}
+.pic-scroll+.pic-scroll{margin-top:6px}
+.pic-scroll img{display:block;width:100%;max-width:100%;height:auto;margin:0;border:0;border-radius:0}
+.pic-scroll.pic-fit img{width:100%;max-width:100%;min-height:0;height:auto}
+.zoomable{cursor:zoom-in}
+.keys{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 0;font-size:.8rem;color:var(--muted)}
+.key{min-width:44px;min-height:44px;padding:0 9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-family:"Noto Nastaliq Urdu",serif;font-size:1.32rem;line-height:1.5}
+.key:hover{border-color:var(--muted)}
+.key-gap{font-family:system-ui,sans-serif;font-size:.82rem;font-weight:700;padding:0 12px;min-width:56px}
+textarea{display:block;width:100%;min-height:118px;margin:8px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-family:"Noto Nastaliq Urdu",serif;font-size:1.5rem;line-height:2;direction:rtl;text-align:right;white-space:pre-wrap;resize:vertical;tab-size:4;-moz-tab-size:4}
+.card-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.card-actions .btn{padding:9px 14px}
+.checks{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px}
+.checks label{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:.92rem;color:var(--muted)}
+.checks input{width:20px;height:20px;accent-color:var(--accent)}
+.ctx{direction:rtl;text-align:right;font-size:1.35rem;line-height:2;margin:8px 0 2px}
+mark{background:#ffe08a;color:#111;border-radius:4px;padding:0 2px}
+.txt{direction:rtl;text-align:right;font-family:"Noto Nastaliq Urdu",serif;font-size:1.45rem;line-height:2.05;margin:8px 0 0}
+.card .txt .l{display:block}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.btns .state{margin-left:4px}
+.index-link{display:inline-block;margin-top:8px;font-size:.86rem;color:var(--link)}
+.card.done .index-link{color:var(--link)}
+.bottom-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(0,0,0,.1);padding:9px 0 calc(9px + env(safe-area-inset-bottom))}
+.bottom-in{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
+.progress-text{font-size:.9rem;color:var(--muted);white-space:nowrap}
+.save-state{font-size:.78rem;color:var(--warn);white-space:nowrap}
+.bottom-in .spacer{flex:1 1 auto}
+.bottom-in .btn{padding:9px 14px;white-space:nowrap}
+.send-overlay{position:fixed;inset:0;z-index:90;background:rgba(18,12,4,.58);display:grid;place-items:end center;padding:16px}
+.send-overlay[hidden]{display:none}
+.send-panel{width:100%;max-width:680px;max-height:86vh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.send-panel h2{margin:0 0 6px;font-size:1.25rem}
+.send-panel ol{padding-left:1.3em;display:grid;gap:9px;margin:8px 0 0}
+.send-panel ul{padding-left:1.2em;display:grid;gap:5px;margin:6px 0 0}
+.send-panel .close-row{display:flex;justify-content:flex-end;margin-bottom:2px}
+.zoom-box{position:fixed;inset:0;z-index:120;background:rgba(8,6,3,.96);display:flex;flex-direction:column}
+.zoom-box[hidden]{display:none}
+.zoom-bar{flex:0 0 auto;display:flex;justify-content:flex-end;padding:8px 10px}
+.zoom-close{min-height:48px;min-width:48px;padding:8px 16px;border:0;border-radius:12px;background:#fff;color:#111;font:650 1rem system-ui,sans-serif;cursor:pointer}
+.zoom-scroll{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 8px 18px;touch-action:pan-x pan-y pinch-zoom;text-align:center}
+.zoom-scroll img{display:block;width:auto;max-width:none;height:auto;margin:0 auto;background:#fff;border-radius:6px}
+.site-footer{margin-top:34px;padding:22px 0 30px;background:var(--surface2);border-top:1px solid var(--line);color:var(--muted)}
+.site-footer h2{margin:0 0 4px;font-size:1.05rem;color:var(--ink)}
+.site-footer p{margin:6px 0;font-size:.86rem;line-height:1.55}
+.site-footer .notice{max-width:96ch}
+.site-footer .takedown{font-weight:650;color:var(--ink)}
+.site-footer a{color:var(--link)}
+.card[hidden]{display:none}
+@media (max-width:760px){
+  body{font-size:16px}
+  .steps{grid-template-columns:1fr;gap:8px;margin-top:16px}
+  .step{padding:11px 12px}
+  .step .num{flex-basis:38px;height:38px;font-size:1rem}
+  .example{grid-template-columns:1fr}
+  .task-grid{grid-template-columns:1fr}
+  textarea{font-size:1.45rem}
+  .hero h1{font-size:clamp(1.85rem,8vw,2.6rem)}
+}
+@media (max-width:599px){
+  .pic-scroll img{width:auto;max-width:none;min-height:56px;height:auto}
+}
+@media (max-width:560px){
+  .wrap{padding-left:12px;padding-right:12px}
+  .bottom-in{gap:6px 8px}
+  .progress-text{font-size:.82rem}
+  .save-state{order:10;flex:1 1 100%}
+  .bottom-in .spacer{display:none}
+  .bottom-in .btn{padding:8px 11px;min-height:44px;font-size:.92rem}
+}
+"""
+
+
+COMMON_JS = r"""
+(function () {
+  "use strict";
+  var PREFIX = "gojri_review:";
+  var GR = window.GR = {};
+  GR.PREFIX = PREFIX;
+  GR.key = function (k) { return PREFIX + k; };
+  GR.getJSON = function (k, fallback) {
+    try {
+      var s = localStorage.getItem(PREFIX + k);
+      return s === null ? fallback : JSON.parse(s);
+    } catch (e) { return fallback; }
+  };
+  GR.setJSON = function (k, v) {
+    try { localStorage.setItem(PREFIX + k, JSON.stringify(v)); } catch (e) {}
+  };
+  GR.getString = function (k) {
+    try { return localStorage.getItem(PREFIX + k); } catch (e) { return null; }
+  };
+  GR.setString = function (k, v) {
+    try { localStorage.setItem(PREFIX + k, v); } catch (e) {}
+  };
+  GR.remove = function (k) {
+    try { localStorage.removeItem(PREFIX + k); } catch (e) {}
+  };
+  GR.getName = function () { return (GR.getString("name") || "").trim(); };
+  GR.safeName = function (name) {
+    var s = String(name || "").trim().replace(/[^A-Za-z0-9-]/g, "-").slice(0, 30);
+    return s || "helper";
+  };
+  GR.today = function () {
+    var d = new Date();
+    function p(n) { return String(n).padStart(2, "0"); }
+    return "" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+  };
+  GR.fileName = function (slug) {
+    return slug + "_" + GR.safeName(GR.getName()) + "_" + GR.today() + ".json";
+  };
+  GR.download = function (filename, obj) {
+    var blob = new Blob([JSON.stringify(obj, null, 1)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  };
+  GR.setProgress = function (done, total) {
+    var p = document.getElementById("progress");
+    if (p) p.textContent = done + " of " + total + " done";
+    var t = document.getElementById("topCount");
+    if (t) t.textContent = done + " of " + total + " done";
+  };
+  GR.setUnsaved = function (on) {
+    var u = document.getElementById("unsaved");
+    if (u) u.hidden = !on;
+  };
+  GR.warnOnLeave = function (isDirty) {
+    window.addEventListener("beforeunload", function (e) {
+      if (isDirty && isDirty()) {
+        e.preventDefault();
+        e.returnValue = "You have work that is not saved to a file";
+        return e.returnValue;
+      }
+    });
+  };
+  GR.stateLabel = function (m) {
+    if (m === "ok") return "Correct as shown";
+    if (m === "wrong") return "I fixed it";
+    if (m === "unsure") return "Not sure";
+    if (m === "yes") return "Yes, add the v";
+    if (m === "no") return "No v here";
+    if (m === "fixed") return "I fixed it";
+    if (m === "gju") return "Gojri";
+    if (m === "urd") return "Urdu";
+    if (m === "same") return "Same in both";
+    if (m === "mixed") return "Mixed";
+    return m || "";
+  };
+  GR.insertText = function (ta, text) {
+    ta.focus();
+    var start = ta.selectionStart;
+    var end = ta.selectionEnd;
+    if (typeof ta.setRangeText === "function" && start !== null && end !== null) {
+      ta.setRangeText(text, start, end, "end");
+    } else {
+      ta.value += text;
+    }
+    ta.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  GR.bindInsert = function (root, ta) {
+    root.querySelectorAll("button[data-insert-code],button[data-insert],button[data-insert-tab]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var text = b.hasAttribute("data-insert-tab") ? "\t" :
+          (b.hasAttribute("data-insert-code") ? String.fromCharCode(parseInt(b.getAttribute("data-insert-code"), 10)) : b.getAttribute("data-insert"));
+        GR.insertText(ta, text);
+      });
+    });
+  };
+  GR.initSendBox = function () {
+    var open = document.getElementById("howBtn");
+    var box = document.getElementById("howBox");
+    var close = document.getElementById("closeHow");
+    if (!open || !box) return;
+    function show() {
+      box.hidden = false;
+      open.setAttribute("aria-expanded", "true");
+      if (close) close.focus();
+    }
+    function hide() {
+      box.hidden = true;
+      open.setAttribute("aria-expanded", "false");
+      open.focus();
+    }
+    open.addEventListener("click", show);
+    if (close) close.addEventListener("click", hide);
+    box.addEventListener("click", function (e) { if (e.target === box) hide(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !box.hidden) hide();
+    });
+  };
+  GR.initName = function () {
+    var box = document.getElementById("nameBox");
+    if (!box) return;
+    var inp = document.getElementById("helperName");
+    var shown = document.getElementById("nameShown");
+    var valueEl = document.getElementById("nameValue");
+    var change = document.getElementById("changeName");
+    function render() {
+      var n = GR.getName();
+      if (n) {
+        box.hidden = true;
+        if (shown) shown.hidden = false;
+        if (valueEl) valueEl.textContent = n;
+      } else {
+        box.hidden = false;
+        if (shown) shown.hidden = true;
+      }
+    }
+    if (inp) {
+      inp.value = GR.getName();
+      inp.addEventListener("input", function () {
+        if (inp.value.trim()) GR.setString("name", inp.value);
+        else GR.remove("name");
+      });
+      inp.addEventListener("blur", function () {
+        if (inp.value.trim()) render();
+      });
+    }
+    if (change) {
+      change.addEventListener("click", function () {
+        if (shown) shown.hidden = true;
+        box.hidden = false;
+        if (inp) { inp.focus(); inp.select(); }
+      });
+    }
+    render();
+  };
+  GR.initHowto = function () {
+    document.querySelectorAll("details[data-seen-key]").forEach(function (d) {
+      var key = d.getAttribute("data-seen-key");
+      if (GR.getString(key)) {
+        d.open = false;
+      } else {
+        d.open = true;
+        GR.setString(key, "1");
+      }
+    });
+  };
+  GR.validateLoad = function (obj, cards, checkValue) {
+    var known = {};
+    cards.forEach(function (c) { known[c.dataset.id] = true; });
+    var keys = Object.keys(obj);
+    for (var i = 0; i < keys.length; i++) {
+      if (!known[keys[i]]) return "This file holds a card that is not on this page.";
+      if (!checkValue(obj[keys[i]])) return "This file does not match this task.";
+    }
+    return "";
+  };
+  GR.initZoom = function () {
+    var box = document.getElementById("zoomBox");
+    var scroll = box ? box.querySelector(".zoom-scroll") : null;
+    var close = document.getElementById("zoomClose");
+    if (!box || !scroll) return;
+    var last = null;
+    function show(src, alt) {
+      last = document.activeElement;
+      scroll.innerHTML = "";
+      var img = document.createElement("img");
+      img.src = src;
+      img.alt = alt || "";
+      scroll.appendChild(img);
+      function placeImage() { GR.focusPicture(scroll, img); }
+      if (img.complete && img.naturalWidth > 0) placeImage();
+      else img.addEventListener("load", placeImage, { once: true });
+      box.hidden = false;
+      document.body.classList.add("zoom-open");
+      if (close) close.focus();
+    }
+    function hide() {
+      box.hidden = true;
+      scroll.innerHTML = "";
+      document.body.classList.remove("zoom-open");
+      if (last && last.focus) last.focus();
+    }
+    document.querySelectorAll("img.zoomable").forEach(function (im) {
+      im.setAttribute("tabindex", "0");
+      im.setAttribute("role", "button");
+      im.setAttribute("aria-label", (im.getAttribute("alt") || "Picture") + ". Open full screen.");
+      im.addEventListener("click", function () { show(im.currentSrc || im.src, im.alt); });
+      im.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(im.currentSrc || im.src, im.alt); }
+      });
+    });
+    if (close) close.addEventListener("click", hide);
+    box.addEventListener("click", function (e) { if (e.target === box) hide(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !box.hidden) hide();
+    });
+  };
+  GR.focusPicture = function (wrap, img) {
+    if (!img.naturalWidth || wrap.scrollWidth <= wrap.clientWidth + 1) return;
+    if (wrap.hasAttribute("data-focus")) {
+      var frac = parseFloat(wrap.getAttribute("data-focus"));
+      if (isFinite(frac)) {
+        var maxScroll = wrap.scrollWidth - wrap.clientWidth;
+        var target = frac * img.getBoundingClientRect().width;
+        wrap.scrollLeft = Math.max(0, Math.min(maxScroll, target - wrap.clientWidth / 2));
+        return;
+      }
+    }
+    var maxW = 400;
+    var scale = Math.min(1, maxW / img.naturalWidth);
+    var cw = Math.max(1, Math.round(img.naturalWidth * scale));
+    var ch = Math.max(1, Math.round(img.naturalHeight * scale));
+    var right = cw;
+    try {
+      var c = document.createElement("canvas");
+      c.width = cw;
+      c.height = ch;
+      var ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0, cw, ch);
+      var data = ctx.getImageData(0, 0, cw, ch).data;
+      right = 0;
+      for (var x = cw - 1; x >= 0; x--) {
+        var dark = false;
+        for (var y = 0; y < ch; y++) {
+          var i = (y * cw + x) * 4;
+          if (data[i + 3] > 32 && (data[i] < 190 || data[i + 1] < 190 || data[i + 2] < 190)) { dark = true; break; }
+        }
+        if (dark) { right = x + 1; break; }
+      }
+    } catch (e) {}
+    if (!right) right = cw;
+    var px = right / scale;
+    var maxScroll = wrap.scrollWidth - wrap.clientWidth;
+    wrap.scrollLeft = Math.max(0, Math.min(maxScroll, px - wrap.clientWidth));
+  };
+  document.querySelectorAll(".pic-scroll").forEach(function (wrap) {
+    var img = wrap.querySelector("img");
+    if (!img) return;
+    function apply() { GR.focusPicture(wrap, img); }
+    if (img.complete && img.naturalWidth > 0) apply();
+    else img.addEventListener("load", apply, { once: true });
+  });
+  GR.initLoad = function (onLoad) {
+    var btn = document.getElementById("loadBtn");
+    var input = document.getElementById("loadFile");
+    var msg = document.getElementById("loadMsg");
+    if (!btn || !input) return;
+    function say(text) {
+      if (msg) { msg.textContent = text; msg.hidden = false; }
+    }
+    btn.addEventListener("click", function () { input.click(); });
+    input.addEventListener("change", function () {
+      var f = input.files && input.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        try {
+          var obj = JSON.parse(String(r.result));
+          if (!obj || typeof obj !== "object" || Array.isArray(obj)) throw new Error("not an object");
+          var err = onLoad(obj);
+          if (err) say(err);
+          else say("File loaded. Check the cards.");
+        } catch (e) {
+          say("This file is not a saved review file.");
+        }
+        input.value = "";
+      };
+      r.readAsText(f);
+    });
+  };
+  var onlyTodo = document.getElementById("onlyTodo");
+  var cardsEl = document.getElementById("cards");
+  if (onlyTodo && cardsEl) {
+    onlyTodo.addEventListener("change", function () {
+      cardsEl.classList.toggle("hide-done", onlyTodo.checked);
+    });
+  }
+  GR.initSendBox();
+  GR.initName();
+  GR.initHowto();
+  GR.initZoom();
+})();
+"""
+
+
+def page(title: str, prefix: str, body_class: str, body: str, scripts: tuple[str, ...] = (), extra_css: str = "") -> str:
+    """Return a complete HTML page with the shared font and CSS."""
+    tags = "\n".join("<script>" + s + "</script>" for s in scripts)
+    return (
+        "<!doctype html>\n"
+        '<html lang="en">\n'
+        "<head>\n"
+        '<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+        f"<title>{esc(title)}</title>\n"
+        '<link rel="icon" href="data:,">\n'
+        f"<style>{font_face(prefix)}{BASE_CSS}{extra_css}</style>\n"
+        "</head>\n"
+        f'<body class="{esc(body_class)}">\n'
+        f"{body}\n"
+        f"{tags}\n"
+        "</body>\n"
+        "</html>\n"
+    )
+
+
+def site_header(home: str, back: bool = False) -> str:
+    back_link = f'<a class="back" href="{esc(home)}">&larr; All tasks</a>' if back else ""
+    return (
+        '<header class="site-top"><div class="wrap site-top-in">'
+        f'<a class="brand" href="{esc(home)}">{esc(BRAND)}</a>'
+        '<span class="brand-sub">Review site</span>'
+        f"{back_link}"
+        "</div></header>"
+    )
+
+
+def name_box() -> str:
+    return (
+        '<div id="nameBox" class="name-box">'
+        '<label for="helperName">Your name or a nickname <span class="hint">(shown with the work you send)</span></label>'
+        '<input id="helperName" name="helperName" type="text" maxlength="40" autocomplete="nickname" placeholder="For example: Aslam, or Gujjar reader">'
+        '<p class="hint">Not required. If this is empty, the file name uses helper.</p>'
+        "</div>"
+        '<p id="nameShown" class="name-shown" hidden>Name for this file: '
+        '<b id="nameValue"></b> <button type="button" id="changeName" class="link-btn">Change name</button></p>'
+    )
+
+
+def load_control() -> str:
+    return (
+        '<span class="load-wrap">'
+        '<button type="button" id="loadBtn" class="btn">Load my saved file</button>'
+        '<input type="file" id="loadFile" accept="application/json,.json" hidden>'
+        '<span id="loadMsg" class="load-msg" role="status" hidden></span>'
+        "</span>"
+    )
+
+
+def toolbar(total: int) -> str:
+    return (
+        '<label><input type="checkbox" id="onlyTodo"> Show only cards not done</label>'
+        '<span class="toolbar-right">'
+        f'<span id="topCount" class="count">0 of {total} done</span>'
+        f"{load_control()}"
+        "</span>"
+    )
+
+
+def rules_box() -> str:
+    return (
+        '<details id="rules" class="box rules">'
+        '<summary>Spelling rules <span class="ur" lang="ur" dir="rtl">ہجے کے قواعد</span></summary>'
+        "<ul>"
+        "<li>Write the letters as the picture shows them.</li>"
+        "<li>Spaces follow meaning. Put a space between two words even when the print joins them.</li>"
+        f"<li>Put a space after {ar('۔')} and after {ar('،')}.</li>"
+        f"<li>{ar('ن')} with a small v on top is written {ar('ݨ')}.</li>"
+        f"<li>{ar('ل')} with a small v on top is written {ar('ڵ')}.</li>"
+        f"<li>{ar('ھ')} (do-chashmi he) is a different letter from {ar('ہ')}. Keep the one the print shows.</li>"
+        f"<li>{ar('ک')} and {ar('ك')} are the same letter. {ar('ہ')} and {ar('ه')} are the same letter. Either is fine.</li>"
+        "<li>Keep zer, zabar and pesh where the print shows them.</li>"
+        "<li>If you cannot read a word, choose <b>Not sure</b>, or in task 5 write <code>[[...]]</code> around it.</li>"
+        "<li>Task 5 also: <code>[...]</code> for a picture or ornament. Page numbers and headers as printed.</li>"
+        "</ul>"
+        f'<p class="note">To type {ar("ݨ")} or {ar("ڵ")}, use the letter buttons above each text box. A tap puts the letter at the cursor.</p>'
+        "</details>"
+    )
+
+
+def howto_box(slug: str, inner: str) -> str:
+    return (
+        f'<details class="box howto" id="howto" data-seen-key="howto_seen:{esc(slug)}">'
+        '<summary>How to do this task <span class="ur" lang="ur" dir="rtl">یہ کام کیسے کریں</span></summary>'
+        f"{inner}</details>"
+    )
+
+
+KEY_CHARS = (
+    ("ݨ", "Insert noon with small v"),
+    ("ڵ", "Insert lam with small v"),
+    ("ھ", "Insert do-chashmi he"),
+    ("۔", "Insert full stop"),
+    ("،", "Insert comma"),
+)
+
+
+def keys_row(show_gap: bool = False) -> str:
+    glyphs = "".join(
+        f'<button type="button" class="key" data-insert-code="{ord(ch)}" aria-label="{esc(label)}">'
+        f'<bdi dir="rtl" lang="ur">{esc(ch)}</bdi></button>'
+        for ch, label in KEY_CHARS
+    )
+    gap = '<button type="button" class="key key-gap" data-insert-tab="1" aria-label="Insert a gap">gap</button>' if show_gap else ""
+    return f'<div class="keys"><span>Insert:</span>{glyphs}{gap}</div>'
+
+
+def picture(src: str, width: int, height: int, alt: str, fit: bool = False, focus: float | None = None) -> str:
+    cls = "pic-scroll pic-fit" if fit else "pic-scroll"
+    data = f' data-focus="{focus:.6f}"' if focus is not None and not fit else ""
+    return (
+        f'<div class="{cls}"{data}>'
+        f'<img class="zoomable" src="{esc(src)}" width="{width}" height="{height}" loading="lazy" decoding="async" alt="{esc(alt)}">'
+        "</div>"
+    )
+
+
+def bottom_bar(progress_text: str = "0 of 0 done") -> str:
+    return (
+        '<div class="bottom-bar" role="region" aria-label="Save and send">'
+        '<div class="wrap bottom-in">'
+        f'<span id="progress" class="progress-text">{esc(progress_text)}</span>'
+        '<span id="unsaved" class="save-state" hidden>Not saved to a file</span>'
+        '<span class="spacer"></span>'
+        '<button type="button" id="saveBtn" class="btn primary">Save my work</button>'
+        '<button type="button" id="howBtn" class="btn" aria-expanded="false" aria-controls="howBox">How to send</button>'
+        "</div></div>"
+    )
+
+
+def how_to_send(slug: str) -> str:
+    form_url = f"{REPO_URL}/issues/new?template=review-submission.yml&task={slug}"
+    return (
+        '<section id="howBox" class="send-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="howSendTitle">'
+        '<div class="send-panel">'
+        '<div class="close-row"><button type="button" id="closeHow" class="btn">Close</button></div>'
+        '<h2 id="howSendTitle">How to send your work</h2>'
+        "<ol>"
+        "<li>Press <b>Save my work</b>. The file goes to your Downloads folder (on a phone: Files app, Downloads).</li>"
+        "<li>Send it in one of two ways:<ul>"
+        f'<li><a href="{esc(form_url)}" target="_blank" rel="noopener">Open the send form</a> and attach the file (needs a free GitHub account), or</li>'
+        "<li>send the file to the person who gave you this link (WhatsApp or email).</li>"
+        "</ul></li>"
+        "<li>You can come back later and go on. Your work stays in this browser on this device. Do not clear the browser data before you send the file.</li>"
+        "</ol>"
+        "</div></section>"
+    )
+
+
+def zoom_box() -> str:
+    return (
+        '<section id="zoomBox" class="zoom-box" hidden role="dialog" aria-modal="true" aria-label="Picture, full screen">'
+        '<div class="zoom-bar"><button type="button" id="zoomClose" class="zoom-close">Close</button></div>'
+        '<div class="zoom-scroll"></div>'
+        "</section>"
+    )
+
+
+def footer(credits_html: str = "") -> str:
+    return (
+        '<footer class="site-footer"><div class="wrap">'
+        f"{credits_html}"
+        '<p><a href="' + REPO_URL + '">Gojri AI project</a> &middot; '
+        f'<a href="{esc(CREDITS_URL)}">All book credits</a></p>'
+        '<div class="notice">'
+        "<p><b>About this project.</b> Gojri AI is a personal, non-profit project for research and language preservation. "
+        "It is not for commercial use.</p>"
+        "<p><b>AI does much of the work.</b> AI coding agents (Claude Code and Cursor) wrote most of the code and of this "
+        "documentation under the maintainer's direction. AI tools also made much of the data: Gemini corrected and audited "
+        "the dictionary text; Gemini, Claude and Cursor Composer wrote first readings of the page texts, and Claude wrote "
+        "the first readings of the locked test pages; UTRNet and Tesseract read the book pages; transliteration rules and "
+        "Gemini made the lexicon's Nastaliq. The maintainer, a native Gojri speaker, checks samples and decides spelling "
+        "questions, but most of the text has not been checked by a person.</p>"
+        "<p><b>Accuracy.</b> We check numbers against the data and record every correction in LOG.md. Even so, figures, "
+        "statements and data can contain errors, inconsistencies or outdated values. Each number in these documents holds "
+        "only under the conditions stated with it. Reproduce it before you rely on it.</p>"
+        "</div>"
+        "<p>Copyright of each book stays with its authors and publishers. These excerpts are shown only so that volunteers "
+        "can check the text.</p>"
+        '<p class="takedown">This page comes off the site when the review is done. To ask for removal, open an issue at '
+        f'<a href="{esc(REPO_URL)}">github.com/jaslam94/gojri-ai</a>.</p>'
+        "</div></footer>"
+    )
+
+
+OK_WRONG_JS = r"""
+(function () {
+  "use strict";
+  var STORE_KEY = "__STORE_KEY__";
+  var SLUG = "__SLUG__";
+  var marks = GR.getJSON(STORE_KEY, {});
+  if (!marks || typeof marks !== "object" || Array.isArray(marks)) marks = {};
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
+  var dirty = false;
+
+  function typesOf(c) {
+    return Array.prototype.slice.call(c.querySelectorAll("input[type=checkbox]:checked")).map(function (x) { return x.value; });
+  }
+  function setDirty(v) { dirty = !!v; GR.setUnsaved(dirty); }
+  function saveMarks() { GR.setJSON(STORE_KEY, marks); }
+  function count() {
+    GR.setProgress(cards.filter(function (c) { return !!marks[c.dataset.id]; }).length, cards.length);
+  }
+  function autoGrow(c) {
+    var ta = c.querySelector("textarea");
+    if (!ta) return;
+    var h = Math.max(118, ta.scrollHeight + 2);
+    ta.style.height = "auto";
+    ta.style.height = h + "px";
+  }
+  function paintStatus(c) {
+    var m = marks[c.dataset.id];
+    c.classList.toggle("done", !!m);
+    c.classList.remove("ok", "wrong", "unsure");
+    if (m && (m.m === "ok" || m.m === "wrong" || m.m === "unsure")) c.classList.add(m.m);
+    var st = c.querySelector(".state");
+    if (st) st.textContent = m ? "\u2713 " + GR.stateLabel(m.m) : "";
+    count();
+  }
+  function paint(c) {
+    var m = marks[c.dataset.id];
+    var ta = c.querySelector("textarea");
+    ta.value = m ? m.text : ta.defaultValue;
+    var types = m && Array.isArray(m.types) ? m.types : [];
+    c.querySelectorAll("input[type=checkbox]").forEach(function (x) {
+      x.checked = types.indexOf(x.value) >= 0;
+    });
+    paintStatus(c);
+    autoGrow(c);
+  }
+  cards.forEach(function (c) {
+    var id = c.dataset.id;
+    var ta = c.querySelector("textarea");
+    var original = ta.defaultValue;
+    c.querySelectorAll("button[data-m]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        marks[id] = { m: b.dataset.m, ocr: original, text: ta.value, types: typesOf(c) };
+        saveMarks();
+        setDirty(true);
+        paint(c);
+      });
+    });
+    var reset = c.querySelector("[data-reset]");
+    if (reset) {
+      reset.addEventListener("click", function () {
+        ta.value = original;
+        var cur = marks[id];
+        if (cur && cur.m === "wrong") {
+          delete marks[id];
+          saveMarks();
+          setDirty(true);
+        }
+        paint(c);
+        ta.focus();
+      });
+    }
+    GR.bindInsert(c, ta);
+    c.querySelectorAll("input[type=checkbox]").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        var cur = marks[id];
+        if (cur) {
+          cur.types = typesOf(c);
+          saveMarks();
+          setDirty(true);
+          paintStatus(c);
+        }
+      });
+    });
+    ta.addEventListener("input", function () {
+      autoGrow(c);
+      var v = ta.value;
+      var cur = marks[id];
+      var types = typesOf(c);
+      if (v !== original) {
+        if (!cur || cur.m !== "wrong" || cur.text !== v || JSON.stringify(cur.types || []) !== JSON.stringify(types)) {
+          marks[id] = { m: "wrong", ocr: original, text: v, types: types };
+          saveMarks();
+          setDirty(true);
+          paintStatus(c);
+        }
+      }
+    });
+    paint(c);
+  });
+  count();
+  GR.initLoad(function (obj) {
+    var err = GR.validateLoad(obj, cards, function (v) {
+      return !!v && typeof v === "object" && !Array.isArray(v) &&
+        (v.m === "ok" || v.m === "wrong" || v.m === "unsure") &&
+        typeof v.text === "string" && Array.isArray(v.types || []);
+    });
+    if (err) return err;
+    marks = obj;
+    saveMarks();
+    setDirty(false);
+    cards.forEach(paint);
+    count();
+    return "";
+  });
+  var saveBtn = document.getElementById("saveBtn");
+  if (saveBtn) {
+    saveBtn.addEventListener("click", function () {
+      GR.download(GR.fileName(SLUG), marks);
+      setDirty(false);
+    });
+  }
+  GR.warnOnLeave(function () { return dirty; });
+})();
+"""
+
+
+def ok_wrong_js(store_key: str, slug: str) -> str:
+    return OK_WRONG_JS.replace("__STORE_KEY__", store_key).replace("__SLUG__", slug)
+
+
+def task_page(
+    title: str,
+    slug: str,
+    title_ur: str,
+    source_html: str,
+    lead_html: str,
+    howto_html: str,
+    total: int,
+    cards_html: str,
+    credits_html: str,
+    task_js: str,
+    extra_css: str = "",
+    show_type_help: bool = True,
+    title_html: str | None = None,
+) -> str:
+    type_help = (
+        f'<p class="type-help">To type {ar("ݨ")} or {ar("ڵ")}, use the letter buttons above each text box. A tap puts the letter at the cursor.</p>'
+        if show_type_help else ""
+    )
+    body = (
+        site_header("../index.html", back=True)
+        + '<main class="wrap site-main">'
+        + '<div class="task-head">'
+        + f"<h1>{title_html if title_html is not None else esc(title)}</h1>"
+        + f'<p class="ur ur-title" lang="ur" dir="rtl">{esc(title_ur)}</p>'
+        + f'<p class="source"><b>Source:</b> {source_html}</p>'
+        + f'<p class="lead">{lead_html}</p>'
+        + "</div>"
+        + name_box()
+        + howto_box(slug, howto_html)
+        + f'<div class="toolbar">{toolbar(total)}</div>'
+        + type_help
+        + f'<div id="cards" class="cards">{cards_html}</div>'
+        + "</main>"
+        + footer(credits_html)
+        + bottom_bar(f"0 of {total} done")
+        + how_to_send(slug)
+        + zoom_box()
+    )
+    return page(title, "../", "task-page", body, (COMMON_JS, task_js), extra_css=extra_css)

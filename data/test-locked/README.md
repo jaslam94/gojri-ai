@@ -41,3 +41,4 @@ correct and mark each page Done, download `test_gold.json`, then `... build_test
 
 Page notes: T05 (*Kaash*, page 40) is an Urdu poem, not Gojri; it stays in the set as a Nastaliq page (rule 4).
 T11 mixes a Gojri quatrain, an Urdu footnote and an Arabic verse.
+T19 and T20 are two prints of the same book, Gojri ki Panjween Kitab (class 5), found from the title pages on 2026-12-27. Both stay in the set (rule 4).

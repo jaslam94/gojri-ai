@@ -6,13 +6,17 @@ doubts that those spaces were marked with care. Cards: the 195 lines that hold A
 Each card shows the printed line (embedded image) and the truth text in an edit box. Spaces follow meaning; the English part needs no check.
 The result file review_marks.json uses the same layout as the other review pages (OK, Wrong, Unsure; "ocr" = the old truth, "text" = the new one).
 
-Run: py -3 -X utf8 scripts/ocr_eval/build_dictionary_spacing_review.py
+Run: py -3 -X utf8 scripts/ocr_eval/build_dictionary_spacing_review.py [--site DIR]
 Output: data/ocr/dict-spacing/spacing_review.html (holds book crops: keep it local).
+With --site DIR: writes DIR/dictionary-spaces/index.html and DIR/dictionary-spaces/img/.
 """
+import argparse
 import base64
 import html
+import io
 import json
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -24,16 +28,169 @@ SRC = ROOT / "data/reviews/dictionary-200-lines"
 OUT = ROOT / "data/ocr/dict-spacing"
 AR = r"[؀-ۿݐ-ݿ]"
 
+SITE_SLUG = "dictionary-spaces"
+SITE_KEY = "dict_spacing_v1"
+SITE_TITLE = "Word spaces in dictionary lines"
+SITE_TITLE_UR = "لغت کی سطروں میں لفظوں کے بیچ فاصلہ"
+BOOK_PDF = "anjumshanasi/Gojri-English-Dictionary.pdf"
+EXAMPLE_PDF = "anjumshanasi/Kahawat-Kosh.pdf"
+EXAMPLE_ID = 3
+MARK_VALUES = ("ok", "wrong", "unsure")
+TYPE_VALUES = ("spaces", "letters", "marks")
+
 
 def n_arabic_words(t):
     runs = re.findall(AR + r"[؀-ۿݐ-ݿ\s،۔]*", t)
     return sum(len(re.findall(AR + "+", x)) for x in runs)
 
 
-def main():
+def _example_crop_png() -> bytes:
+    import fitz
+    import numpy as np
+    from PIL import Image
+    from scipy import ndimage
+    import ocrlib as O
+
+    sample = {e["id"]: e for e in json.loads((ROOT / "data/reviews/kahawat-spacing/sample.json").read_text(encoding="utf-8"))}
+    e = sample[EXAMPLE_ID]
+    dpi = 200
+    doc = fitz.open(ROOT / "pdfs/anjumshanasi/Kahawat-Kosh.pdf")
+    pix = doc[e["page"] - 1].get_pixmap(dpi=dpi, colorspace=fitz.csGRAY)
+    full = Image.fromarray(np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width))
+    spans = e["yr"]
+    top, bot = min(a for a, _ in spans) - 18, max(b for _, b in spans) + 7
+    piece = full.crop((max(0, e["xb"] - 4), max(0, top), int(0.80 * full.width), min(full.height, bot)))
+    own_top = min(a for a, _ in spans) - max(0, top)
+    row_h = float(np.median([b - a for a, b in spans]))
+    if own_top > 2:
+        a = np.asarray(piece).copy()
+        lab, n = ndimage.label(a < O.otsu(a), structure=np.ones((3, 3)))
+        for k, sl in enumerate(ndimage.find_objects(lab), 1):
+            h, w = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
+            if sl[0].start > 0 and h <= 0.45 * row_h and w <= 0.45 * row_h:
+                continue
+            zone = lab[sl[0].start:min(sl[0].stop, own_top), sl[1]] == k
+            if zone.any():
+                a[sl[0].start:min(sl[0].stop, own_top), sl[1]][zone] = 205
+        piece.paste(Image.fromarray(a))
+    buf = io.BytesIO()
+    piece.save(buf, "PNG", optimize=True)
+    return buf.getvalue()
+
+
+def write_site(site_dir: Path, rows: list[dict]) -> Path:
+    if str(ROOT / "scripts") not in sys.path:
+        sys.path.insert(0, str(ROOT / "scripts"))
+    from review_site import credits, shell
+    from review_site.assets import write_picture
+
+    task_dir = site_dir / SITE_SLUG
+    if task_dir.exists():
+        shutil.rmtree(task_dir)
+    img_dir = task_dir / "img"
+    img_dir.mkdir(parents=True, exist_ok=True)
+
+    cards = []
+    for i, r in enumerate(rows):
+        raw = (SRC / r["image"]).read_bytes()
+        name, w, h = write_picture(raw, img_dir, f"{i:03d}_{r['page_line'].replace(':', '_')}")
+        nw = n_arabic_words(r["text_fix"])
+        meta = (
+            f"Concise Gojri-English Dictionary &middot; {html.escape(r['page_line'])} &middot; "
+            f"{nw} Arabic word{'s' if nw != 1 else ''}"
+        )
+        cards.append(
+            f'<section class="card" data-id="{html.escape(r["page_line"], quote=True)}">'
+            '<div class="card-top">'
+            f'<div class="meta">{meta}</div>'
+            '<div class="state" aria-live="polite"></div>'
+            "</div>"
+            + shell.picture(f"img/{name}", w, h, f"Printed line {r['page_line']}")
+            + shell.keys_row()
+            + f'<textarea rows="2" spellcheck="false" dir="rtl" lang="ur" aria-label="Text for {html.escape(r["page_line"], quote=True)}">'
+            f'{html.escape(r["text_fix"])}</textarea>'
+            '<div class="card-actions">'
+            '<button type="button" class="btn" data-m="ok">Correct as shown</button>'
+            '<button type="button" class="btn" data-m="wrong">I fixed it</button>'
+            '<button type="button" class="btn" data-m="unsure">Not sure</button>'
+            '<button type="button" class="link-btn" data-reset>Reset text</button>'
+            "</div>"
+            '<div class="checks">'
+            '<label><input type="checkbox" value="spaces"> Spaces wrong</label>'
+            '<label><input type="checkbox" value="letters"> Letters wrong</label>'
+            '<label><input type="checkbox" value="marks"> Marks wrong</label>'
+            "</div></section>"
+        )
+
+    sample = {e["id"]: e for e in json.loads((ROOT / "data/reviews/kahawat-spacing/sample.json").read_text(encoding="utf-8"))}
+    marks = json.loads((ROOT / "data/reviews/kahawat-spacing/spacing_marks_20261121.json").read_text(encoding="utf-8"))
+    ex_marks = marks[str(EXAMPLE_ID)]
+    if ex_marks.get("m") != "fixed":
+        raise ValueError("spacing example is not a reviewed correction")
+    ex = sample[EXAMPLE_ID]
+    ex_name, ex_w, ex_h = write_picture(_example_crop_png(), img_dir, "example_kahawat_spacing_p011_e13")
+    example = (
+        '<div class="example">'
+        + shell.picture(f"img/{ex_name}", ex_w, ex_h, "Example idiom from Kahawat-Kosh, page 11, entry 13")
+        + "<div>"
+        f'<p class="meta">Example from Kahawat-Kosh, page {ex["page"]}, entry {ex["k"]}. Reviewed spacing card.</p>'
+        "<p>The reviewer added the missing spaces in the right answer.</p>"
+        '<div class="answer"><b>Right answer</b>'
+        f'<p class="ur" dir="rtl" lang="ur">{html.escape(ex_marks["text"])}</p></div>'
+        "</div></div>"
+    )
+
+    credits_section = (
+        '<h2 id="credits">Credits</h2><ul>'
+        f"<li>Source book: {credits.credit_html(BOOK_PDF)}</li>"
+        f"<li>Example: Kahawat-Kosh, page {ex['page']}, entry {ex['k']}. {credits.credit_html(EXAMPLE_PDF)}.</li>"
+        "</ul>" + credits.note_html()
+    )
+    lead = (
+        "Compare the picture with the box. Fix the word spaces of the Arabic-script parts. Spaces follow meaning. "
+        "Put a space after the comma and after the end sign. You may fix letters too. The English part needs no check. "
+        "Your work saves in this browser by itself."
+    )
+    howto = (
+        "<p>Start with one card. Compare the printed line with the text box. The first cards hold two or more Arabic words. "
+        "If the spaces are right, choose <b>Correct as shown</b>. If you change the text, <b>I fixed it</b> is chosen for you. "
+        "Keep the letters as the print shows them, but you may fix a wrong letter.</p>" + example
+    )
+    task_js = shell.ok_wrong_js(SITE_KEY, SITE_SLUG)
+    page_html = shell.task_page(
+        SITE_TITLE,
+        SITE_SLUG,
+        SITE_TITLE_UR,
+        credits.source_titles([BOOK_PDF, EXAMPLE_PDF]) + ", " + credits.source_link(),
+        lead,
+        howto,
+        len(cards),
+        "\n".join(cards),
+        credits_section,
+        task_js,
+    )
+    out = task_dir / "index.html"
+    out.write_text(page_html, encoding="utf-8")
+    return out
+
+
+def load_rows() -> list[dict]:
     rows = [json.loads(l) for l in (SRC / "labels_review_test.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
     rows = [r for r in rows if n_arabic_words(r["text_fix"]) > 0]
     rows.sort(key=lambda r: (n_arabic_words(r["text_fix"]) < 2, r["page_line"]))
+    return rows
+
+
+def card_ids() -> list[str]:
+    """Card ids from the builder's own dictionary review source."""
+    return [r["page_line"] for r in load_rows()]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--site", help="write the review site page to this folder")
+    a = ap.parse_args()
+    rows = load_rows()
     cards = []
     for r in rows:
         img = base64.b64encode((SRC / r["image"]).read_bytes()).decode()
@@ -60,6 +217,9 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "spacing_review.html").write_text(page, encoding="utf-8")
     print(len(cards), "cards ->", OUT / "spacing_review.html")
+    if a.site:
+        site_out = write_site(Path(a.site), rows)
+        print(len(cards), "cards ->", site_out)
 
 
 if __name__ == "__main__":

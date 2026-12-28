@@ -17,6 +17,23 @@ non-commercial. By contributing you agree that your contribution is shared under
    [Mozilla Common Voice](https://commonvoice.mozilla.org/).
 5. **Improve the code.** Pull requests are welcome. Say what you changed and how you tested it.
 
+## Review Gojri text on the review site
+
+Open the review site at [REVIEW_SITE_URL](REVIEW_SITE_URL). Pick a task, compare each card with its picture, and fix
+the text or choose a label. The site saves your work in the browser on your device. When you stop, press
+**Save my work**.
+
+Send the file in one of two ways:
+
+- Open the **How to send** box on the task page and use **Open the send form** (GitHub issue form; needs a free
+  GitHub account). Attach the file and fill in your name or nickname and the task.
+- Send the file to the person who gave you the link (WhatsApp or email).
+
+By sending labels, you agree that your labels are shared under CC BY-NC 4.0 as part of the Gojri AI project, with your
+name or nickname as credit. The speaker's labels in `data/reviews/` are the reference. Helper labels go to
+`data/reviews/contrib/`; they count as truth only after the speaker accepts them. Accepted helpers are named in
+`data/reviews/contrib/README.md` and in the card of any dataset release that uses their work.
+
 ## Rules for Gojri text corrections
 
 - Write letters and marks as printed.

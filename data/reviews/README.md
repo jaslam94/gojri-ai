@@ -103,6 +103,13 @@ biased OCR measure on these books. See `random-ocr-rows/README.md`.
 
 Read by: `scripts/ocr_eval/score_space_rule_random.py`.
 
+## contrib/
+
+Helper labels from the public review site, grouped by task slug. `scripts/review_site/intake.py` checks each file
+and copies it to `contrib/<slug>/<name>_<YYYYMMDD>.json`. The speaker's labels in the other folders are the reference.
+Helper labels count as truth only after the speaker accepts them. See `contrib/README.md` for the CC BY-NC 4.0
+agreement and credit.
+
 ## How to read the scores
 
 On an OK card the text that the page showed counts as the truth. A check by eye can miss a small error, so scores

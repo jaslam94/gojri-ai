@@ -1,0 +1,49 @@
+name: Review submission
+description: Send review work from the Gojri AI review site
+title: "Review work: <task>"
+labels:
+  - review-submission
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Name or nickname
+      description: Your name or nickname, as shown on the review site.
+    validations:
+      required: true
+  - type: dropdown
+    id: task
+    attributes:
+      label: Task
+      description: Pick the task that matches your file.
+      options:
+        - small-v
+        - ocr-rows
+        - kahawat-errors
+        - dictionary-spaces
+        - test-pages
+        - blog-language
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: The file
+      description: Drag the file here, or press the paper clip.
+      placeholder: Drag the file here, or press the paper clip.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Optional notes for the reviewer.
+    validations:
+      required: false
+  - type: checkboxes
+    id: agreement
+    attributes:
+      label: Agreement
+      options:
+        - label: "I agree that my labels are shared under CC BY-NC 4.0 as part of the Gojri AI project, with my name or nickname as credit."
+          required: true

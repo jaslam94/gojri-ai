@@ -21,6 +21,9 @@ Copyright of every book stays with its authors, editors and publishers. The proj
 ## Files here
 
 - `CREDITS.tsv`: one row per book: file name, page count, scope, credit line, notes and MD5 hash (of the private copy).
+- `TITLE-PAGES.tsv`: credits read from the title page of 34 books by Claude on 2026-12-27 and confirmed by the user.
+  Three dictionary files have no title page; their credit is from the page footer. The review site reads its book
+  credits from this file.
 - `LICENSE.md`: usage terms and copyright notice.
 
 ## Credits

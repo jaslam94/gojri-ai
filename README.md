@@ -31,7 +31,7 @@ and fine-tune the OCR. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Help us check Gojri text
 
-Gojri speakers can help check machine-read Gojri text on the review site: [REVIEW_SITE_URL](REVIEW_SITE_URL).
+Gojri speakers can help check machine-read Gojri text on the review site: [jaslam94.github.io/gojri-ai](https://jaslam94.github.io/gojri-ai/).
 No technical skill is needed. The site lists six tasks. Your work saves in the browser on your device, and you send a
 file when you stop. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 

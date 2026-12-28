@@ -3553,3 +3553,36 @@ Plan with success rule fixed before training: `plans/PLAN-utrnet-gojri-letters-f
   code archive. Kept: the BminN weights, the saved features, the run logs and the print crops in
   `local/inpage-test/show/v-evidence/`.
 
+
+## 2026-12-27 and 28: public review site on GitHub Pages
+A Gojri speaker offered to help with the reviews, so the open review pages go public. Plan:
+`plans/PLAN-review-site-github-pages-20261227.md`. OpenCode wrote the code in phases; Claude planned and checked each
+phase. Code: `scripts/review_site/`.
+- **Site:** https://jaslam94.github.io/gojri-ai/ (branch `gh-pages`, one commit, 413 files, 7.56 MB). Six tasks: small v
+  on ن and ل (44 cards), machine-read rows of Gojri-Afsana and Zanbeel (120), Kahawat-Kosh known errors (10), word spaces
+  in dictionary lines (195), text of the 20 locked test pages (20), Gojri or Urdu blog text (129).
+- **Off the site:** the two Common Voice audio pages (the Common Voice terms forbid re-hosting the clips) and the FLI
+  corpus page (the user did not decide; `datasets/README.md` says the project does not re-publish it).
+- **Same files as before.** Each of the six builders gets `--site`. Without it, every local page is byte-identical to
+  before (SHA-256 checked). For the same clicks, the site exports the same JSON as the old local page, so the existing
+  readers (`build_test_gold_page.py apply`, `score_blog_lang_review.py`) work unchanged.
+- **Send path.** A GitHub issue form (`.github/ISSUE_TEMPLATE/review-submission.yml`, label `review-submission`) or the
+  file to the person who sent the link. `intake.py` checks a file against the builder's own card ids and mark values and
+  copies it to `data/reviews/contrib/<slug>/`; `agree.py` compares two files of one task. The speaker's labels stay the
+  reference; a helper's labels count only after the speaker accepts them. Live test: a file exported from the live
+  site, pasted into issue #1, read back and passed `intake.py`; the issue is closed. Not tested: a file attached to a
+  new issue (GitHub's docs list `.json` for comments only) and the task pre-selected from the link (not documented for
+  dropdowns). An issue body holds at most 65,536 characters.
+- **Credits.** Claude read the title pages of all 34 books on the site: `data/pdf-corpus/TITLE-PAGES.tsv`, confirmed by
+  the user. The earlier generic credit lines were wrong for several books: `javaidrahi-blog/gojri-history.pdf` (test page
+  T07) is *Jadeed Gojri Musannifeen* by Dr. Rafiq Anjum, not by Dr. Javaid Rahi; many books name a poet, translator or
+  original author. Zanbeel gives the author as Muhammad Rafiq Anjum Awan, pen name Dr. Rafiq Anjum: the same person as
+  Dr. M. R. Anjum Awan of the dictionary.
+- **Locked test set.** T19 and T20 are two prints of one book (*Gojri ki Panjween Kitab*, class 5); both stay in the set
+  (rule 4, note added to `data/test-locked/README.md`). The 20 test pages and their gold text become public with the
+  site; the user accepted this.
+- **Checks before publish** (`build_site.py`, run again by `publish_site.py --push`): no local paths, secrets, hidden
+  answers, PDFs or audio; every picture loads; credits and the takedown notice on every page; no console error and no
+  outside request at 390 and 1280 px. Live check after publish: all seven pages pass at both widths.
+- **Take a task off:** `py -3 -X utf8 scripts/review_site/publish_site.py --remove <slug>`; the whole site:
+  `--takedown-all [--squash]`.

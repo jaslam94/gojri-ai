@@ -148,6 +148,10 @@ later correction is noted.
   Para 3 test pages falls from 3.50% to 2.30%; the random rows, Kahawat cards and dictionary stay within the limits.
   The gold texts lack the v that the print shows, so a 44-word check page waits for the speaker. New rule: every
   project file is made inside the repository.
+- **27 and 28 Dec (review site).** Six review tasks go public on GitHub Pages (jaslam94.github.io/gojri-ai), so that
+  other Gojri speakers can help. Work comes back as a file, through a GitHub issue form or to the person who sent the
+  link. Credits come from the title pages of the 34 source books. Common Voice audio and the FLI corpus stay off the
+  site. A task comes off the site when its review is done.
 
 ## Not started yet
 

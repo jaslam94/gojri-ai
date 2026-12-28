@@ -19,7 +19,7 @@ non-commercial. By contributing you agree that your contribution is shared under
 
 ## Review Gojri text on the review site
 
-Open the review site at [REVIEW_SITE_URL](REVIEW_SITE_URL). Pick a task, compare each card with its picture, and fix
+Open the review site at [jaslam94.github.io/gojri-ai](https://jaslam94.github.io/gojri-ai/). Pick a task, compare each card with its picture, and fix
 the text or choose a label. The site saves your work in the browser on your device. When you stop, press
 **Save my work**.
 

@@ -535,6 +535,21 @@ do not rebuild it blindly with `scripts/build_manifest.py`.
 ## Status
 Newest first. The dated history is in `docs/TIMELINE.md`; the plan is in `ROADMAP.md`.
 
+**Public review site (2026-12-27 and 28).**
+- **Live at https://jaslam94.github.io/gojri-ai/** (branch `gh-pages`), so that other Gojri speakers can help. Six tasks:
+  small v (44), rows of Gojri-Afsana and Zanbeel (120), Kahawat known errors (10), dictionary spaces (195), the 20 locked
+  test pages, blog language (129). Off the site: the Common Voice audio pages (terms forbid re-hosting) and the FLI page
+  (not decided). Code `scripts/review_site/`, plan `plans/PLAN-review-site-github-pages-20261227.md`, log `LOG.md`.
+- Each builder has `--site`; without it the local pages are byte-identical, and the site exports the same JSON.
+- Work comes back through the issue form (label `review-submission`) or to the person who sent the link. Run
+  `scripts/review_site/intake.py <file> --task <slug> --name <name>` (copies to `data/reviews/contrib/`), and `agree.py`
+  to compare two reviewers. The speaker's labels stay the reference; a helper's labels count only after the speaker
+  accepts them. Gold and locked-test text change only by the speaker's rulings.
+- Credits: `data/pdf-corpus/TITLE-PAGES.tsv` (title pages of 34 books, read by Claude, confirmed by the user). Dr. M. R.
+  Anjum Awan and Dr. Rafiq Anjum are the same person. `gojri-history.pdf` is by Dr. Rafiq Anjum.
+- Take a task off when its review is done: `publish_site.py --remove <slug>`. Not tested yet: a file attached to a new
+  issue, and the task pre-selected by the link.
+
 **InPage text and UTRNet with ڵ and ݨ (2026-12-25 and 26).**
 - **InPage source found.** The only Gojri `.inp` file that the search found online is `Para3.inp` (Tafsir, Para 3,
   archive.org, 2013, no license shown), with its printed PDF. Both stay local in `local/inpage-test/`; nothing from them

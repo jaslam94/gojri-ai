@@ -23,6 +23,10 @@ Open the review site at [jaslam94.github.io/gojri-ai](https://jaslam94.github.io
 the text or choose a label. The site saves your work in the browser on your device. When you stop, press
 **Save my work**.
 
+Some cards in each task are already checked by the speaker, except in the test-pages task. The page does not mark
+these cards and holds no answers. They show us how the work goes and help catch mistakes. Treat every card in the
+same way. Where possible, two people check the same cards, and the speaker compares their work.
+
 Send the file in one of two ways:
 
 - Open the **How to send** box on the task page and use **Open the send form** (GitHub issue form; needs a free

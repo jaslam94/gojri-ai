@@ -16,6 +16,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import threading
 import urllib.parse
@@ -29,7 +30,7 @@ if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
 from playwright.sync_api import sync_playwright  # noqa: E402
-from review_site import shell  # noqa: E402
+from review_site import check_cards, shell  # noqa: E402
 from review_site.config import TASKS  # noqa: E402
 
 TASK_BY_SLUG = {t["slug"]: t for t in TASKS}
@@ -73,57 +74,59 @@ def expected_done(slug: str) -> int:
     return 2 if slug == "test-pages" else 3
 
 
-def click_three_cards(page, slug: str, new_page: bool):
-    cards = page.locator(".card")
-    ids = [cards.nth(i).get_attribute("data-id") for i in range(3)]
+def click_three_cards(page, slug: str, new_page: bool, ids=None):
+    if ids is None:
+        all_cards = page.locator(".card")
+        ids = [all_cards.nth(i).get_attribute("data-id") for i in range(3)]
+    cards = [page.locator(f'.card[data-id="{cid}"]') for cid in ids]
     if slug == "small-v":
-        cards.nth(0).locator('button[data-m="yes"]').click()
-        c1 = cards.nth(1)
+        cards[0].locator('button[data-m="yes"]').click()
+        c1 = cards[1]
         ta = c1.locator("textarea")
         original = ta.input_value()
         ta.fill(original + " ز")
         c1.locator('button[data-m="no"]').click()
-        cards.nth(2).locator('button[data-m="unsure"]').click()
+        cards[2].locator('button[data-m="unsure"]').click()
     elif slug == "ocr-rows":
-        cards.nth(0).locator('button[data-m="ok"]').click()
-        c1 = cards.nth(1)
+        cards[0].locator('button[data-m="ok"]').click()
+        c1 = cards[1]
         ta = c1.locator("textarea")
         original = ta.input_value()
         ta.fill(original + " ز")
         c1.locator('input[type="checkbox"][value="crop"]').check()
         c1.locator('button[data-m="wrong"]').click()
-        cards.nth(2).locator('button[data-m="unsure"]').click()
+        cards[2].locator('button[data-m="unsure"]').click()
     elif slug == "kahawat-errors":
-        cards.nth(0).locator('button[data-m="ok"]').click()
-        c1 = cards.nth(1)
+        cards[0].locator('button[data-m="ok"]').click()
+        c1 = cards[1]
         ta = c1.locator("textarea")
         original = ta.input_value()
         ta.fill(original + " ز")
         c1.locator('button[data-m="wrong"]').click()
-        cards.nth(2).locator('button[data-m="unsure"]').click()
+        cards[2].locator('button[data-m="unsure"]').click()
     elif slug == "dictionary-spaces":
-        cards.nth(0).locator('button[data-m="ok"]').click()
-        c1 = cards.nth(1)
+        cards[0].locator('button[data-m="ok"]').click()
+        c1 = cards[1]
         ta = c1.locator("textarea")
         original = ta.input_value()
         ta.fill(original + " ز")
         c1.locator('input[type="checkbox"][value="spaces"]').check()
         c1.locator('button[data-m="wrong"]').click()
-        cards.nth(2).locator('button[data-m="unsure"]').click()
+        cards[2].locator('button[data-m="unsure"]').click()
     elif slug == "test-pages":
         done_btn = "button[data-done]" if new_page else "button"
-        cards.nth(0).locator(done_btn).click()
-        c1 = cards.nth(1)
+        cards[0].locator(done_btn).click()
+        c1 = cards[1]
         ta1 = c1.locator("textarea")
         ta1.fill(ta1.input_value() + " ز")
         c1.locator(done_btn).click()
-        c2 = cards.nth(2)
+        c2 = cards[2]
         ta2 = c2.locator("textarea")
         ta2.fill(ta2.input_value() + " ز")
     elif slug == "blog-language":
-        cards.nth(0).locator('button[data-m="gju"]').click()
-        cards.nth(1).locator('button[data-m="urd"]').click()
-        cards.nth(2).locator('button[data-m="same"]').click()
+        cards[0].locator('button[data-m="gju"]').click()
+        cards[1].locator('button[data-m="urd"]').click()
+        cards[2].locator('button[data-m="same"]').click()
     else:
         raise ValueError("unknown task slug: " + slug)
     return ids
@@ -144,6 +147,9 @@ def same_types(a, b) -> bool:
 def run_export_check(browser, old_base: str, site_base: str, work: Path, task: dict) -> dict:
     slug = task["slug"]
     total = task["total"]
+    check_records = check_cards.load_check_cards()["tasks"].get(slug, [])
+    check_ids = {rec["id"] for rec in check_records}
+    site_total = total + len(check_ids)
     done_expected = expected_done(slug)
     work_dir = work / slug
     if work_dir.exists():
@@ -182,7 +188,7 @@ def run_export_check(browser, old_base: str, site_base: str, work: Path, task: d
     page.wait_for_selector(".card")
     howto_after_reload_closed = not bool(page.evaluate("document.getElementById('howto').open"))
     today = page.evaluate("GR.today()")
-    new_ids = click_three_cards(page, slug, True)
+    new_ids = click_three_cards(page, slug, True, old_ids)
     task_progress = page.locator("#topCount").inner_text()
     with page.expect_download() as di:
         page.click("#saveBtn")
@@ -191,19 +197,21 @@ def run_export_check(browser, old_base: str, site_base: str, work: Path, task: d
     d.save_as(str(new_file))
     new_ls = page.evaluate("Object.keys(localStorage)")
     new_obj = json.loads(new_file.read_text(encoding="utf-8"))
+    task_new_obj = {k: v for k, v in new_obj.items() if k not in check_ids}
+    check_exported = {k: v for k, v in new_obj.items() if k in check_ids}
     page.goto(site_base + "/index.html", wait_until="networkidle")
     start_progress = page.locator(f'.task-card[data-slug="{slug}"] .progress-text').inner_text()
     ctx.close()
 
     expected_filename = f"{slug}_helper_{today}.json"
     expected_store_key = shell.PREFIX + task["store_key"]
-    expected_task_progress = f"{done_expected} of {total} done"
-    expected_start_progress = f"on this device: {done_expected} of {total} done"
+    expected_task_progress = f"{done_expected} of {site_total} done"
+    expected_start_progress = f"on this device: {done_expected} of {site_total} done"
     export_ok = (
         old_ids == new_ids
-        and old_obj == new_obj
-        and set(old_obj) == set(new_obj)
-        and same_types(old_obj, new_obj)
+        and old_obj == task_new_obj
+        and set(old_obj) == set(task_new_obj)
+        and same_types(old_obj, task_new_obj)
         and all(isinstance(k, str) and k.startswith(shell.PREFIX) for k in new_ls)
         and expected_store_key in new_ls
         and new_name == expected_filename
@@ -249,11 +257,14 @@ def run_export_check(browser, old_base: str, site_base: str, work: Path, task: d
         "ids": old_ids,
         "ids_match": old_ids == new_ids,
         "ok": export_ok,
-        "equal": old_obj == new_obj,
-        "same_keys": set(old_obj) == set(new_obj),
-        "same_types": same_types(old_obj, new_obj),
+        "equal": old_obj == task_new_obj,
+        "same_keys": set(old_obj) == set(task_new_obj),
+        "same_types": same_types(old_obj, task_new_obj),
         "old_keys": sorted(old_obj),
-        "new_keys": sorted(new_obj),
+        "new_keys": sorted(task_new_obj),
+        "all_new_keys": sorted(new_obj),
+        "check_ids": sorted(check_ids),
+        "check_exported": sorted(check_exported),
         "old_filename": old_name,
         "new_filename": new_name,
         "expected_filename": expected_filename,
@@ -567,6 +578,9 @@ def _start_layout(page):
     return page.evaluate(
         """() => Array.from(document.querySelectorAll('.task-card')).map(function (c) {
             const cr = c.getBoundingClientRect();
+            const a = c.querySelector('.task-row-link');
+            const ar = a.getBoundingClientRect();
+            const acs = getComputedStyle(a);
             const en = c.querySelector('.task-row-title').getBoundingClientRect();
             const ur = c.querySelector('.task-row-ur').getBoundingClientRect();
             const meta = c.querySelector('.task-row-meta').getBoundingClientRect();
@@ -579,7 +593,8 @@ def _start_layout(page):
                 urX: ur.x, urY: ur.y, urRight: ur.right, urBottom: ur.bottom,
                 metaX: meta.x, metaY: meta.y, metaBottom: meta.bottom,
                 progX: prog.x, progY: prog.y, progBottom: prog.bottom,
-                cardRight: cr.right
+                cardRight: cr.right,
+                contentRight: ar.right - parseFloat(acs.paddingRight)
             };
         })"""
     )
@@ -600,10 +615,13 @@ def run_redesign_check(browser, site_base: str) -> dict:
             const naskh = document.querySelector('.rule-en .naskh');
             const naskhUr = document.querySelector('.rule-ur .naskh');
             return {
+                page: cs.getPropertyValue('--page').trim(),
                 paper: cs.getPropertyValue('--paper').trim(), ink: cs.getPropertyValue('--ink').trim(),
                 muted: cs.getPropertyValue('--muted').trim(), rule: cs.getPropertyValue('--rule').trim(),
                 accent: cs.getPropertyValue('--accent').trim(), bar: cs.getPropertyValue('--bar').trim(),
-                serif: cs.getPropertyValue('--serif').trim(), nastaliq: cs.getPropertyValue('--nastaliq').trim(),
+                focus: cs.getPropertyValue('--focus').trim(),
+                sans: cs.getPropertyValue('--sans').trim(), serif: cs.getPropertyValue('--serif').trim(),
+                nastaliq: cs.getPropertyValue('--nastaliq').trim(),
                 bodyBg: body.backgroundColor, bodyColor: body.color, rulesOpen: !!(rules && rules.open),
                 urFont: getComputedStyle(document.querySelector('.rule-ur')).fontFamily,
                 enFont: getComputedStyle(document.body).fontFamily,
@@ -616,13 +634,12 @@ def run_redesign_check(browser, site_base: str) -> dict:
     )
     rows1280 = _rule_rows(page)
     desk_ok = len(rows1280) == 10 and light["rulesOpen"] and all(
-        r["borderBottom"] == "1px"
-        and r["en"]["right"] <= r["ur"]["x"] + 1
+        r["en"]["right"] <= r["ur"]["x"] + 1
         and r["ur"]["x"] > r["en"]["x"]
         and r["en"]["y"] < r["ur"]["bottom"]
         and r["ur"]["y"] < r["en"]["bottom"]
         for r in rows1280
-    )
+    ) and all(r["borderBottom"] == "1px" for r in rows1280[:-1])
     naskh_ok = (
         light["naskhCount"] == 4
         and "Noto Naskh Arabic" in light["naskhFont"]
@@ -641,7 +658,7 @@ def run_redesign_check(browser, site_base: str) -> dict:
             return {
                 slug: c.getAttribute('data-slug'), store: c.getAttribute('data-store-key'),
                 total: c.getAttribute('data-total'),
-                ok: ar.width >= cr.width - 1 && ar.height >= cr.height - 1.5
+                ok: ar.width >= cr.width - 2.5 && ar.height >= cr.height - 2.5
                     && (a.getAttribute('href') || '').endsWith('/index.html')
                     && !!p && /^on this device: 0 of \\d+ done$/.test(p.textContent)
                     && c.querySelectorAll('.progress-bar,.tag').length === 0
@@ -669,7 +686,7 @@ def run_redesign_check(browser, site_base: str) -> dict:
         return len(rows) == len(TASKS) and all(
             not r["leaderShown"]
             and r["urY"] >= r["enBottom"] - 1
-            and abs(r["urRight"] - r["cardRight"]) <= 1.5
+            and abs(r["urRight"] - r["contentRight"]) <= 1.5
             and r["metaY"] >= r["urBottom"] - 1
             and r["progY"] >= r["metaBottom"] - 1
             and abs(r["progX"] - r["metaX"]) <= 1.5
@@ -681,7 +698,7 @@ def run_redesign_check(browser, site_base: str) -> dict:
     page.wait_for_timeout(60)
     start600 = _start_layout(page)
     start_wide_ok = len(start600) == len(TASKS) and all(
-        r["leaderShown"]
+        not r["leaderShown"]
         and r["urX"] >= r["enRight"] - 1
         and r["enY"] < r["urBottom"] and r["urY"] < r["enBottom"]
         and r["metaY"] < r["progBottom"] and r["progY"] < r["metaBottom"]
@@ -731,14 +748,14 @@ def run_redesign_check(browser, site_base: str) -> dict:
     )
     done_ok = (
         done["pressed"] == "true"
-        and done["btnBg"] == "rgb(26, 26, 26)"
+        and done["btnBg"] == "rgb(14, 90, 67)"
         and done["btnColor"] == "rgb(255, 255, 255)"
         and done["state"] == "done"
-        and done["stateColor"] == "rgb(138, 28, 28)"
+        and done["stateColor"] == "rgb(14, 90, 67)"
         and done["inMargin"]
-        and done["cardBg"] == "rgba(0, 0, 0, 0)"
-        and done["cardShadow"] == "none"
-        and done["cardRadius"] == "0px"
+        and done["cardBg"] == "rgb(255, 255, 255)"
+        and "inset" in done["cardShadow"] and "rgb(14, 90, 67)" in done["cardShadow"]
+        and done["cardRadius"] == "10px"
     )
     page.goto(site_base + "/blog-language/index.html", wait_until="networkidle")
     page.wait_for_selector(".card")
@@ -770,8 +787,10 @@ def run_redesign_check(browser, site_base: str) -> dict:
             const bar = getComputedStyle(document.getElementById('saveBtn'));
             const foot = getComputedStyle(document.querySelector('.bottom-bar'));
             return {
+                page: cs.getPropertyValue('--page').trim(),
                 paper: cs.getPropertyValue('--paper').trim(), ink: cs.getPropertyValue('--ink').trim(),
-                accent: cs.getPropertyValue('--accent').trim(),
+                muted: cs.getPropertyValue('--muted').trim(), rule: cs.getPropertyValue('--rule').trim(),
+                accent: cs.getPropertyValue('--accent').trim(), focus: cs.getPropertyValue('--focus').trim(),
                 btnBg: b.backgroundColor, btnColor: b.color,
                 saveBg: bar.backgroundColor, barBg: foot.backgroundColor
             };
@@ -779,15 +798,20 @@ def run_redesign_check(browser, site_base: str) -> dict:
     )
     ctx.close()
     palette_ok = (
-        light["paper"] == "#fbfaf6" and light["ink"] == "#1a1a1a" and light["muted"] == "#5a5650"
-        and light["rule"] == "#cfc8bb" and light["accent"] == "#8a1c1c" and light["bar"] == "#ffffff"
-        and light["serif"] == '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif'
+        light["page"] == "#eef2f0" and light["paper"] == "#ffffff" and light["ink"] == "#16201c"
+        and light["muted"] == "#56635d" and light["rule"] == "#d5ddd9" and light["accent"] == "#0e5a43"
+        and light["bar"] == "#ffffff" and light["focus"] == "#d99a00"
+        and light["sans"] == 'system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif'
+        and light["serif"] == light["sans"]
         and light["nastaliq"] == '"Noto Nastaliq Urdu", serif'
-        and light["bodyBg"] == "rgb(251, 250, 246)" and light["bodyColor"] == "rgb(26, 26, 26)"
-        and "Noto Nastaliq Urdu" in light["urFont"] and "Iowan Old Style" in light["enFont"]
-        and dark["paper"] == "#161513" and dark["ink"] == "#ece8df" and dark["accent"] == "#e08a7a"
-        and dark["btnBg"] == "rgb(236, 232, 223)" and dark["btnColor"] == "rgb(22, 21, 19)"
-        and dark["saveBg"] == "rgb(236, 232, 223)" and dark["barBg"] == "rgb(28, 26, 22)"
+        and light["bodyBg"] == "rgb(238, 242, 240)" and light["bodyColor"] == "rgb(22, 32, 28)"
+        and "Noto Nastaliq Urdu" in light["urFont"] and "Segoe UI" in light["enFont"]
+        and "Palatino" not in light["enFont"] and "Iowan" not in light["enFont"]
+        and dark["page"] == "#0d1311" and dark["paper"] == "#151d1a" and dark["ink"] == "#e6ece9"
+        and dark["muted"] == "#a3b2ab" and dark["rule"] == "#28342f" and dark["accent"] == "#5cc79f"
+        and dark["focus"] == "#e5b53a"
+        and dark["btnBg"] == "rgb(92, 199, 159)" and dark["btnColor"] == "rgb(6, 20, 15)"
+        and dark["saveBg"] == "rgb(92, 199, 159)" and dark["barBg"] == "rgb(21, 29, 26)"
     )
     ok = (
         desk_ok and stacked_ok and naskh_ok and start_ok and start_mobile_ok and start_wide_ok
@@ -819,56 +843,165 @@ def run_redesign_check(browser, site_base: str) -> dict:
     }
 
 
+def run_check_card_check(browser, site_base: str, work: Path) -> dict:
+    slug = "ocr-rows"
+    errors = []
+    records = check_cards.load_check_cards()["tasks"][slug]
+    rec = records[0]
+    cid = rec["id"]
+    answer = rec["answer"]
+    check_ids = {r["id"] for r in records}
+    out_dir = work / "check-card-flow"
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    out_dir.mkdir(parents=True)
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, accept_downloads=True)
+    page = ctx.new_page()
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    page.goto(site_base + f"/{slug}/index.html", wait_until="networkidle")
+    page.wait_for_selector(".card")
+    all_ids = page.locator(".card").evaluate_all("els => els.map(e => e.dataset.id)")
+    task_ids = [x for x in all_ids if x not in check_ids]
+    task_id = task_ids[0]
+    card = page.locator(f'.card[data-id="{cid}"]')
+    ta = card.locator("textarea")
+    if answer["m"] == "wrong":
+        ta.fill(answer["text"])
+    card.locator(f'button[data-m="{answer["m"]}"]').click()
+    page.locator(f'.card[data-id="{task_id}"] button[data-m="ok"]').click()
+    today = page.evaluate("GR.today()")
+    with page.expect_download() as di:
+        page.click("#saveBtn")
+    export_path = out_dir / "check-export.json"
+    di.value.save_as(str(export_path))
+    obj = json.loads(export_path.read_text(encoding="utf-8"))
+    export_ok = (
+        cid in obj
+        and task_id in obj
+        and obj[cid].get("m") == answer["m"]
+        and (answer["m"] != "wrong" or obj[cid].get("text") == answer["text"])
+    )
+    contrib = out_dir / "contrib"
+    cmd = [
+        sys.executable, "-X", "utf8", str(ROOT / "scripts/review_site/intake.py"),
+        str(export_path), "--task", slug, "--name", "checktest", "--contrib-dir", str(contrib),
+    ]
+    cp = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, timeout=120)
+    task_file = contrib / slug / f"checktest_{today}.json"
+    check_file = contrib / slug / f"checktest_{today}.check.json"
+    split_ok = False
+    task_saved = {}
+    check_saved = {}
+    if cp.returncode == 0 and task_file.exists() and check_file.exists():
+        task_saved = json.loads(task_file.read_text(encoding="utf-8"))
+        check_saved = json.loads(check_file.read_text(encoding="utf-8"))
+        split_ok = (
+            task_id in task_saved
+            and cid not in task_saved
+            and check_saved.get("check_cards") == len(records)
+            and check_saved.get("cards", {}).get(cid, {}).get("answered") is True
+            and check_saved.get("cards", {}).get(cid, {}).get("right") is True
+        )
+    big_ctx = browser.new_context(viewport={"width": 390, "height": 844})
+    big_page = big_ctx.new_page()
+    big_page.on("pageerror", lambda err: errors.append(str(err)))
+    big_page.goto(site_base + f"/{slug}/index.html", wait_until="networkidle")
+    big_page.wait_for_selector(".card")
+    big_page.set_input_files(
+        "#loadFile",
+        files=[{"name": "big.json", "mimeType": "application/json", "buffer": b"x" * (2 * 1024 * 1024 + 1)}],
+    )
+    big_page.wait_for_function(
+        "() => { const m = document.getElementById('loadMsg'); return m && !m.hidden && m.textContent.length > 0; }"
+    )
+    big_msg = big_page.locator("#loadMsg").inner_text()
+    big_ok = "larger than 2 MB" in big_msg
+    big_ctx.close()
+    ctx.close()
+    ok = export_ok and split_ok and big_ok and not errors
+    return {
+        "ok": ok,
+        "task": slug,
+        "card_id": cid,
+        "task_id": task_id,
+        "export_ok": export_ok,
+        "split_ok": split_ok,
+        "intake_returncode": cp.returncode,
+        "intake_stdout": cp.stdout,
+        "intake_stderr": cp.stderr,
+        "task_keys": sorted(task_saved),
+        "check_answered": check_saved.get("answered"),
+        "check_right": check_saved.get("right"),
+        "trusted": check_saved.get("trusted"),
+        "big_load_message": big_msg,
+        "big_ok": big_ok,
+        "errors": errors,
+    }
+
+
 def run_console_check(browser, site_base: str, shots: Path) -> dict:
     if shots.exists():
         shutil.rmtree(shots)
     shots.mkdir(parents=True, exist_ok=True)
     checks = []
     screenshots = []
+    check_data = check_cards.load_check_cards()["tasks"]
+    expected_cards = {t["slug"]: t["total"] + len(check_data.get(t["slug"], [])) for t in TASKS}
+    expected_cards["start"] = len(TASKS)
+    pages = [("start", "/index.html")] + [(t["slug"], f"/{t['slug']}/index.html") for t in TASKS]
     for width, height in ((390, 844), (1280, 900)):
-        ctx = browser.new_context(viewport={"width": width, "height": height})
-        page = ctx.new_page()
-        errors = []
-        outside = []
-        bad_responses = []
-        page.on("console", lambda msg, errors=errors: errors.append(f"console {msg.type}: {msg.text}") if msg.type == "error" else None)
-        page.on("pageerror", lambda err, errors=errors: errors.append("pageerror: " + str(err)))
-        page.on("request", lambda req, outside=outside, base=site_base: outside.append(req.url) if not req.url.startswith(base) and not req.url.startswith("data:") else None)
-        page.on("response", lambda res, bad_responses=bad_responses: bad_responses.append(f"{res.status} {res.url}") if res.status >= 400 else None)
+        for scheme in ("light", "dark"):
+            ctx = browser.new_context(viewport={"width": width, "height": height}, color_scheme=scheme)
+            page = ctx.new_page()
+            errors = []
+            outside = []
+            bad_responses = []
+            page.on("console", lambda msg, errors=errors: errors.append(f"console {msg.type}: {msg.text}") if msg.type == "error" else None)
+            page.on("pageerror", lambda err, errors=errors: errors.append("pageerror: " + str(err)))
+            page.on("request", lambda req, outside=outside, base=site_base: outside.append(req.url) if not req.url.startswith(base) and not req.url.startswith("data:") else None)
+            page.on("response", lambda res, bad_responses=bad_responses: bad_responses.append(f"{res.status} {res.url}") if res.status >= 400 else None)
 
-        font_ok = {}
-        pages = [("start", "/index.html")] + [(t["slug"], f"/{t['slug']}/index.html") for t in TASKS]
-        for name, path in pages:
-            page.goto(site_base + path, wait_until="networkidle")
-            font_ok[name] = bool(page.evaluate("document.fonts.ready.then(function(){ return document.fonts.check('16px \"Noto Nastaliq Urdu\"'); })"))
-            if name == "start":
-                shot = shots / f"start-{width}.png"
-                page.screenshot(path=str(shot), full_page=True)
-                screenshots.append(str(shot.relative_to(ROOT)))
-            else:
-                shot = shots / f"{name}-{width}.png"
-                page.screenshot(path=str(shot))
-                screenshots.append(str(shot.relative_to(ROOT)))
-                first = page.locator(".card").first
-                first.scroll_into_view_if_needed()
-                first.evaluate("el => { const r = el.getBoundingClientRect(); window.scrollBy(0, r.top - 64); }")
-                if first.locator("img").count() > 0:
-                    wait_image(first.locator("img"))
-                page.wait_for_timeout(150)
-                shot_card = shots / f"{name}-card-{width}.png"
-                page.screenshot(path=str(shot_card))
-                screenshots.append(str(shot_card.relative_to(ROOT)))
-        checks.append({
-            "width": width,
-            "errors": errors,
-            "outside_requests": sorted(set(outside)),
-            "bad_responses": sorted(set(bad_responses)),
-            "font_loaded": font_ok,
-        })
-        ctx.close()
+            font_ok = {}
+            card_counts = {}
+            for name, path in pages:
+                page.goto(site_base + path, wait_until="networkidle")
+                font_ok[name] = bool(page.evaluate("document.fonts.ready.then(function(){ return document.fonts.check('16px \"Noto Nastaliq Urdu\"'); })"))
+                card_counts[name] = page.locator(".task-card" if name == "start" else ".card").count()
+                if scheme != "light":
+                    continue
+                if name == "start":
+                    shot = shots / f"start-{width}.png"
+                    page.screenshot(path=str(shot), full_page=True)
+                    screenshots.append(str(shot.relative_to(ROOT)))
+                else:
+                    shot = shots / f"{name}-{width}.png"
+                    page.screenshot(path=str(shot))
+                    screenshots.append(str(shot.relative_to(ROOT)))
+                    first = page.locator(".card").first
+                    first.scroll_into_view_if_needed()
+                    first.evaluate("el => { const r = el.getBoundingClientRect(); window.scrollBy(0, r.top - 64); }")
+                    if first.locator("img").count() > 0:
+                        wait_image(first.locator("img"))
+                    page.wait_for_timeout(150)
+                    shot_card = shots / f"{name}-card-{width}.png"
+                    page.screenshot(path=str(shot_card))
+                    screenshots.append(str(shot_card.relative_to(ROOT)))
+            card_counts_ok = all(card_counts.get(k) == v for k, v in expected_cards.items())
+            checks.append({
+                "width": width,
+                "scheme": scheme,
+                "errors": errors,
+                "outside_requests": sorted(set(outside)),
+                "bad_responses": sorted(set(bad_responses)),
+                "font_loaded": font_ok,
+                "card_counts": card_counts,
+                "card_counts_ok": card_counts_ok,
+            })
+            ctx.close()
     return {
         "ok": all(
-            not c["errors"] and not c["outside_requests"] and not c["bad_responses"] and all(c["font_loaded"].values())
+            not c["errors"] and not c["outside_requests"] and not c["bad_responses"]
+            and all(c["font_loaded"].values()) and c["card_counts_ok"]
             for c in checks
         ),
         "checks": checks,
@@ -906,6 +1039,7 @@ def main() -> int:
             ui = run_ui_check(browser, site_server.base, shots)
             layout = run_layout_check(browser, site_server.base, shots)
             redesign = run_redesign_check(browser, site_server.base)
+            check_card_check = run_check_card_check(browser, site_server.base, work)
             browser.close()
     finally:
         old_server.close()
@@ -918,6 +1052,7 @@ def main() -> int:
         "ui": ui,
         "layout": layout,
         "redesign": redesign,
+        "check_card_check": check_card_check,
         "console": console,
     }
     print(json.dumps(result, ensure_ascii=False))
@@ -927,6 +1062,7 @@ def main() -> int:
         and ui.get("ok")
         and layout.get("ok")
         and redesign.get("ok")
+        and check_card_check.get("ok")
         and console.get("ok")
         and all(t.get("ok") and t.get("howto_ok") and t.get("load_ok") for t in exports.values())
     )

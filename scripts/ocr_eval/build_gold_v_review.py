@@ -420,10 +420,10 @@ def _gold_line_html(c: dict) -> str:
     )
 
 
-def write_site(site_dir: Path, site_rows: list[dict], pages: dict) -> Path:
+def write_site(site_dir: Path, site_rows: list[dict], pages: dict, align_utr=None, align_cache: dict | None = None) -> Path:
     if str(ROOT / "scripts") not in sys.path:
         sys.path.insert(0, str(ROOT / "scripts"))
-    from review_site import credits, shell
+    from review_site import check_cards, credits, shell
     from review_site.assets import write_picture
 
     task_dir = site_dir / SITE_SLUG
@@ -465,6 +465,83 @@ def write_site(site_dir: Path, site_rows: list[dict], pages: dict) -> Path:
             "</div></section>"
         )
 
+    check_records = check_cards.load_check_cards()["tasks"]["small-v"]
+    check_html = []
+    if check_records:
+        gold_lines = (GOLD / "transcriptions/gojri_ghazal/gojri_ghazal_gold.txt").read_text(encoding="utf-8").splitlines()
+        gz_info = pages["gojri_ghazal"]
+        gz_title, gz_page_label = _book_parts("gojri_ghazal", gz_info)
+        crop = Image.open(GOLD / "images_cropped" / "gojri_ghazal.png").convert("RGB")
+        full = Image.open(GOLD / "images" / "gojri_ghazal.png").convert("RGB")
+        gray = np.asarray(crop.convert("L"))
+        rows_g = O.split_rows(gray < O.otsu(gray))
+        ox, oy = find_offset(crop, full)
+        gdoc = fitz.open(ROOT / "pdfs" / gz_info["source_pdf"])
+        pg = gdoc[int(gz_info["page_1idx"]) - 1]
+        rect = pg.rect
+        z = full.height / rect.height
+        x_base = rect.x0
+        row_line_map = {line_no: idx for idx, line_no in enumerate([2] + list(range(4, 23)))}
+        if align_cache is None:
+            align_cache = {}
+        for j, rec in enumerate(check_records):
+            cid = rec["id"]
+            pid, line_s, wi_s = cid.split("|")
+            line_no, wi = int(line_s), int(wi_s)
+            line_text = gold_lines[line_no]
+            tokens = line_text.split()
+            shown_word = rec["shown"]
+            display_word = shown_word.replace("ڵ", "ل").replace("ݨ", "ن")
+            shown_tokens = list(tokens)
+            shown_tokens[wi] = display_word
+            before = " ".join(shown_tokens[:wi])
+            after = " ".join(shown_tokens[wi + 1:])
+            shown_line_html = (
+                (html.escape(before) + " " if before else "")
+                + f"<mark>{html.escape(display_word)}</mark>"
+                + (" " + html.escape(after) if after else "")
+            )
+            ridx = row_line_map[line_no]
+            ra, rb = rows_g[ridx]
+            y0, y1 = oy + ra - 8, oy + rb + 8
+            clip = fitz.Rect(x_base + ox / z, rect.y0 + y0 / z, x_base + (ox + crop.width) / z, rect.y0 + y1 / z)
+            pix = pg.get_pixmap(clip=clip, matrix=fitz.Matrix(400 / 72, 400 / 72), colorspace=fitz.csGRAY)
+            img_png = pix.tobytes("png")
+            box = None
+            if align_utr is not None:
+                box = find_word_box(align_utr, img_png, line_text, wi, align_cache, (pid, ridx))
+            if box is not None:
+                img_png = draw_word_box(img_png, box[0], box[1])
+                wpx = Image.open(io.BytesIO(img_png)).size[0]
+                focus = ((box[0] + box[1]) / 2.0) / wpx
+                fit = False
+            else:
+                focus, fit = None, True
+            name, w, h = write_picture(img_png, img_dir, f"{len(site_rows) + j:03d}_{cid.replace('|', '_')}")
+            picture = shell.picture(
+                f"img/{name}", w, h, f"Printed row from {gz_title}, page {gz_page_label}",
+                fit=fit, focus=focus,
+            )
+            meta = f'{html.escape(gz_title)} &middot; page {html.escape(gz_page_label)} &middot; printed line {line_no + 1}'
+            check_html.append(
+                f'<section class="card" data-id="{html.escape(cid, quote=True)}">'
+                + shell.card_top(0, 0, meta)
+                + picture
+                + f'<div class="ctx" dir="rtl" lang="ur">{shown_line_html}</div>'
+                + f'<div class="meta">Our text now: {shell.ar(display_word)}. The box holds the word with the small v. Fix it if needed.</div>'
+                + shell.keys_row()
+                + f'<textarea rows="1" spellcheck="false" dir="rtl" lang="ur" aria-label="Word with the small v">'
+                + f'{html.escape(shown_word)}</textarea>'
+                + '<div class="card-actions">'
+                + '<button type="button" class="btn" data-m="yes">Yes, add the v</button>'
+                + '<button type="button" class="btn" data-m="no">No v here</button>'
+                + '<button type="button" class="btn" data-m="unsure">Not sure</button>'
+                + "</div></section>"
+            )
+        gdoc.close()
+    all_cards = check_cards.merge_cards(cards, check_html)
+    total = len(all_cards)
+
     review = json.loads((ROOT / "data/reviews/prose-banjara-dildarya/review_marks.json").read_text(encoding="utf-8"))
     ex = review[EXAMPLE_KEY]
     if ex.get("m") != "wrong" or not ex.get("text"):
@@ -490,7 +567,7 @@ def write_site(site_dir: Path, site_rows: list[dict], pages: dict) -> Path:
         "</div></div>"
     )
 
-    card_pages = {r["page"] for r in site_rows}
+    card_pages = {r["page"] for r in site_rows} | {rec["id"].split("|")[0] for rec in check_records}
     card_pdfs = [info["source_pdf"] for pid, info in pages.items() if pid in card_pages]
     credit_items = []
     for pid, info in pages.items():
@@ -530,8 +607,8 @@ def write_site(site_dir: Path, site_rows: list[dict], pages: dict) -> Path:
         source_html,
         lead,
         howto,
-        len(cards),
-        "\n".join(cards),
+        total,
+        "\n".join(all_cards),
         credits_section,
         task_js,
         title_html=SITE_TITLE_HTML,
@@ -650,7 +727,7 @@ document.getElementById("dl").onclick=()=>{const blob=new Blob([JSON.stringify(m
     (out / "gold_v_review.html").write_text(page, encoding="utf-8")
     print(len(cards), "cards ->", out / "gold_v_review.html")
     if a.site:
-        site_out = write_site(Path(a.site), site_rows, pages)
+        site_out = write_site(Path(a.site), site_rows, pages, align_utr, align_cache)
         print(box_n, "of", len(site_rows), "cards got a word box ->", site_out)
 
 

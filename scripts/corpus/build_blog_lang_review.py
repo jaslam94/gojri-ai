@@ -105,7 +105,7 @@ SITE_JS = r"""
 def write_site(site_dir: Path, items: list[dict], key: str) -> Path:
     if str(ROOT / "scripts") not in sys.path:
         sys.path.insert(0, str(ROOT / "scripts"))
-    from review_site import credits, shell
+    from review_site import check_cards, credits, shell
 
     if key != SITE_KEY:
         raise ValueError("unexpected site storage key: " + key)
@@ -137,6 +137,33 @@ def write_site(site_dir: Path, items: list[dict], key: str) -> Path:
             "</div></section>"
         )
 
+    check_records = check_cards.load_check_cards()["tasks"]["blog-language"]
+    book_pdf = {"Banjara": "anjumshanasi/Banjara.pdf", "Dil-Darya": "anjumshanasi/Dil-Darya.pdf"}
+    check_html = []
+    for idx, rec in enumerate(check_records, 1):
+        parts = rec["id"].split("|")
+        book = parts[0]
+        book_title = credits.get_book(book_pdf[book]).get("title_urdu") or book
+        meta = f"#{idx} &middot; {html.escape(book)}"
+        body = "".join(f'<div class="l">{html.escape(t)}</div>' for t in rec["shown"].split("\n"))
+        check_html.append(
+            f'<section class="card" data-id="{html.escape(rec["id"], quote=True)}">'
+            + shell.card_top(0, 0, meta)
+            + f'<p class="post-title ur" lang="ur" dir="rtl">'
+            f'<a href="#credits" target="_blank" rel="noopener">{html.escape(book_title)}</a></p>'
+            f'<p class="post-link"><a href="#credits" target="_blank" rel="noopener">Open the source credits</a></p>'
+            + f'<div class="txt" dir="rtl" lang="ur">{body}</div>'
+            '<div class="btns">'
+            '<button type="button" class="btn" data-m="gju">Gojri</button>'
+            '<button type="button" class="btn" data-m="urd">Urdu</button>'
+            '<button type="button" class="btn" data-m="same">Same in both</button>'
+            '<button type="button" class="btn" data-m="mixed">Mixed</button>'
+            '<button type="button" class="btn" data-m="unsure">Not sure</button>'
+            "</div></section>"
+        )
+    all_cards = check_cards.merge_cards(cards, check_html)
+    total = len(all_cards)
+
     review = json.loads(
         (ROOT / "data/reviews/prose-language/lang_tags_final_20261124.json").read_text(encoding="utf-8")
     )
@@ -155,14 +182,19 @@ def write_site(site_dir: Path, items: list[dict], key: str) -> Path:
         "</div></div>"
     )
 
-    credits_section = (
-        '<h2 id="credits">Credits</h2><ul>'
+    check_books = sorted({rec["id"].split("|")[0] for rec in check_records})
+    check_pdfs = [book_pdf[b] for b in check_books if b in book_pdf]
+    credit_items = (
         f"<li><b>Source blogs:</b> {html.escape(SITE_SOURCE)} Each card links to its blog post.</li>"
         f"<li>Example row: {EXAMPLE_BOOK}, page {EXAMPLE_PAGE}, row {EXAMPLE_ROW}. "
         f"{credits.credit_html('anjumshanasi/Banjara.pdf')}. "
         "The example is a reviewed prose row, not one of the task cards.</li>"
-        "</ul>" + credits.note_html()
     )
+    for pdf in check_pdfs:
+        ch = credits.credit_html(pdf)
+        if ch not in credit_items:
+            credit_items += f"<li>{ch}</li>"
+    credits_section = '<h2 id="credits">Credits</h2><ul>' + credit_items + "</ul>" + credits.note_html()
     lead = "Read each block of text and choose the tag that matches it. Your work saves in this browser by itself."
     howto = (
         "<p>Read each block of text. Choose <b>Gojri</b> when the text is Gojri, <b>Urdu</b> when it is Urdu, "
@@ -179,7 +211,7 @@ def write_site(site_dir: Path, items: list[dict], key: str) -> Path:
     task_js = SITE_JS.replace("__STORE_KEY__", SITE_KEY).replace("__SLUG__", SITE_SLUG)
     source_html = (
         "Gojri Zuban o Adab, Rang-e-Watan, "
-        + credits.source_titles(["anjumshanasi/Banjara.pdf"])
+        + credits.source_titles(["anjumshanasi/Banjara.pdf"] + check_pdfs)
         + ", " + credits.source_link()
     )
     page_html = shell.task_page(
@@ -189,8 +221,8 @@ def write_site(site_dir: Path, items: list[dict], key: str) -> Path:
         source_html,
         lead,
         howto,
-        len(cards),
-        "\n".join(cards),
+        total,
+        "\n".join(all_cards),
         credits_section,
         task_js,
         extra_css=extra_css,

@@ -23,8 +23,10 @@ HERE = Path(__file__).resolve().parent
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
+from review_site import check_cards  # noqa: E402
 from review_site import credits as site_credits  # noqa: E402
 from review_site import shell  # noqa: E402
+from review_site import task_specs  # noqa: E402
 from review_site.config import TASKS  # noqa: E402
 
 DEFAULT_OUT = ROOT / "local/review-site"
@@ -160,7 +162,32 @@ def audit_html(text: str) -> TextAudit:
     return a
 
 
-def render_start(tasks: list[dict]) -> str:
+class CardShape(HTMLParser):
+    """Tags, attributes and classes in one card fragment."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.tags = set()
+        self.attr_names = set()
+        self.tag_attrs = set()
+        self.classes = set()
+
+    def handle_starttag(self, tag, attrs):
+        tag = tag.lower()
+        self.tags.add(tag)
+        for key, value in attrs:
+            key = key.lower()
+            self.attr_names.add(key)
+            self.tag_attrs.add((tag, key))
+            if key == "class":
+                for cls in (value or "").split():
+                    self.classes.add(cls)
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+
+
+def render_start(tasks: list[dict], totals: dict[str, int] | None = None) -> str:
     steps = [
         ("1", "Pick a task.", "ایک کام چنیں۔"),
         (
@@ -183,11 +210,13 @@ def render_start(tasks: list[dict]) -> str:
     for t in tasks:
         href = f'{t["slug"]}/index.html'
         mode = t.get("count_mode", "marks")
+        total = (totals or {}).get(t["slug"], t["total"])
+        items_label = re.sub(r"^\d+", str(total), t["items_en"], count=1)
         title_html = t.get("title_en_html", shell.esc(t["title_en"]))
-        meta = f'{shell.esc(t["items_en"])} &middot; {shell.esc(t["time_en"])}'
+        meta = f'{shell.esc(items_label)} &middot; {shell.esc(t["time_en"])}'
         cards.append(
             f'<article class="task-card" data-slug="{shell.esc(t["slug"])}" '
-            f'data-store-key="{shell.esc(t["store_key"])}" data-total="{t["total"]}" '
+            f'data-store-key="{shell.esc(t["store_key"])}" data-total="{total}" '
             f'data-count-mode="{shell.esc(mode)}">'
             f'<a class="task-row-link" href="{shell.esc(href)}">'
             '<div class="task-row-head">'
@@ -197,7 +226,7 @@ def render_start(tasks: list[dict]) -> str:
             "</div>"
             '<div class="task-row-sub">'
             f'<span class="task-row-meta">{meta}</span>'
-            f'<span class="progress-text">on this device: 0 of {t["total"]} done</span>'
+            f'<span class="progress-text">on this device: 0 of {total} done</span>'
             "</div>"
             "</a></article>"
         )
@@ -227,6 +256,9 @@ def build(out: Path) -> Path:
     local_root = (ROOT / "local").resolve()
     if not out.is_relative_to(local_root):
         raise SystemExit(f"site folder must be inside {local_root}")
+    task_ids_by_slug = {t["slug"]: set(task_specs.get_spec(t["slug"])["ids"]) for t in TASKS}
+    check_cards.validate_saved(task_ids_by_slug)
+    check_cards.write_check_cards(task_ids_by_slug)
     if out.exists():
         shutil.rmtree(out)
     (out / "fonts").mkdir(parents=True)
@@ -238,7 +270,9 @@ def build(out: Path) -> Path:
     for t in TASKS:
         cmd = [sys.executable, "-X", "utf8", str(t["builder"]), *t["builder_args"], "--site", str(out)]
         subprocess.run(cmd, cwd=str(ROOT), check=True)
-    (out / "index.html").write_text(render_start(TASKS), encoding="utf-8")
+    check_data = check_cards.load_check_cards()["tasks"]
+    totals = {t["slug"]: t["total"] + len(check_data.get(t["slug"], [])) for t in TASKS}
+    (out / "index.html").write_text(render_start(TASKS, totals), encoding="utf-8")
     return out
 
 
@@ -287,6 +321,8 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
     files = text_files(out)
     all_files = sorted(p for p in out.rglob("*") if p.is_file())
     text = {p: p.read_text(encoding="utf-8", errors="replace") for p in files}
+    check_data = check_cards.load_check_cards()["tasks"]
+    check_counts = {slug: len(check_data.get(slug, [])) for slug in (t["slug"] for t in TASKS)}
     checks = []
 
     def add(n, name, ok, detail):
@@ -326,8 +362,9 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
         h = (out / slug / "index.html").read_text(encoding="utf-8")
         ids = re.findall(r'<section class="card(?:\s[^"]*)?" data-id="([^"]+)"', h)
         counts[slug] = len(ids)
-        if len(ids) != t["total"] or len(set(ids)) != len(ids):
-            hidden_bad.append(f"{slug}: {len(ids)} card ids, expected {t['total']} unique")
+        expected_cards = t["total"] + check_counts[slug]
+        if len(ids) != expected_cards or len(set(ids)) != len(ids):
+            hidden_bad.append(f"{slug}: {len(ids)} card ids, expected {expected_cards} unique")
         for marker in ("review_marks", "text_fix", "data-answer", "_gold.txt"):
             if marker in h:
                 hidden_bad.append(f"{slug}: marker {marker}")
@@ -494,11 +531,11 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
             )
             if not ex.get("ok"):
                 parts.append("  details: " + json.dumps(ex, ensure_ascii=False)[:600])
-        detail8 = "; ".join(parts) + ". intake.py is tested separately on these exports."
+        detail8 = "; ".join(parts) + ". Exports without check cards equal the old local export. intake.py is tested separately on these exports."
     else:
         ok8 = False
         detail8 = browser.get("error", "browser check failed")
-    add(8, "Headless export test: structure equals the old local export for every task", ok8, detail8)
+    add(8, "Headless export test: structure without check cards equals the old local export for every task", ok8, detail8)
 
     # 9. Console errors and screenshots
     if browser_ok:
@@ -507,8 +544,10 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
         parts = []
         for c in co.get("checks", []):
             parts.append(
-                f"{c['width']}px: console errors {len(c['errors'])}, outside requests {len(c['outside_requests'])}, "
-                f"bad responses {len(c['bad_responses'])}, font loaded on {sum(bool(v) for v in c['font_loaded'].values())}/{len(c['font_loaded'])} pages"
+                f"{c['width']}px {c.get('scheme', '')}: console errors {len(c['errors'])}, "
+                f"outside requests {len(c['outside_requests'])}, bad responses {len(c['bad_responses'])}, "
+                f"font loaded on {sum(bool(v) for v in c['font_loaded'].values())}/{len(c['font_loaded'])} pages, "
+                f"card counts {'correct' if c.get('card_counts_ok') else 'wrong'}"
             )
         detail9 = "; ".join(parts)
         if not ok9:
@@ -517,7 +556,7 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
         co = {}
         ok9 = False
         detail9 = browser.get("error", "browser check failed")
-    add(9, "No console error at 390 px and 1280 px; no outside requests", ok9, detail9)
+    add(9, "No console error at 390 px and 1280 px, light and dark; no outside requests", ok9, detail9)
 
     # 10. No em dash in any text file
     dash_bad = []
@@ -699,14 +738,15 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
         f"narrow stacked {split_browser.get('narrow_ok')}; sizes {split_browser.get('desktop', {}).get('pic')} / "
         f"{split_browser.get('desktop', {}).get('ta')}; screenshot {split_browser.get('screenshot')}")
     box_count = t1.count('data-focus="')
+    t1_total = next(t["total"] for t in TASKS if t["slug"] == "small-v") + check_counts["small-v"]
     box_bad = []
-    if box_count != 44 or 'class="pic-scroll pic-fit"' in t1:
-        box_bad.append(f"data-focus cards {box_count}, fallback picture present")
+    if box_count != t1_total or 'class="pic-scroll pic-fit"' in t1:
+        box_bad.append(f"data-focus cards {box_count}, expected {t1_total}, fallback picture present")
     if not bool(ui.get("spotlight_ok")):
         box_bad.append("browser spotlight check failed")
     f9_ok = not box_bad
     add("F9", "Fix 1: task 1 word boxes and centering for the cards", f9_ok,
-        f"{box_count} of 44 cards have a word box and focus; browser spotlight {ui.get('spotlight_ok')}"
+        f"{box_count} of {t1_total} cards have a word box and focus; browser spotlight {ui.get('spotlight_ok')}"
         if f9_ok else "; ".join(box_bad))
 
     phase3_bad = []
@@ -779,27 +819,32 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
         "all six task pages have title-only Source lines with link, full credits in Credits, exact note under list, 0 generic lines"
         if f11_ok else "; ".join(credit_bad[:10]))
 
-    # Redesign: printed book styles, contents start page, bilingual rules, palette.
+    # Redesign: green band design, contents start page, bilingual rules, palette.
     design_bad = []
     style_text = "\n".join(re.findall(r"<style>(.*?)</style>", css_all, flags=re.S))
-    if "box-shadow" in style_text:
-        design_bad.append("box-shadow present")
-    radii = sorted(set(m.group(1).strip() for m in re.finditer(r"border-radius\s*:\s*([^;}]+)", style_text)))
-    if radii != ["0", "2px"]:
-        design_bad.append("border-radius values: " + ", ".join(radii))
-    if not re.search(r"\.zoom-close\{[^}]*border-radius:2px", style_text):
-        design_bad.append("2px radius is not only on zoom close")
-    for token in ("accent-soft", "ok-bg", ".progress-bar", ".tag{"):
+    for old in ("#fbfaf6", "Palatino", "Iowan Old Style", "#8a1c1c", "#e08a7a", "border-bottom:1px dotted"):
+        if old in style_text:
+            design_bad.append("old style value " + old)
+    for token in ("ok-bg", ".progress-bar", ".tag{"):
         if token in style_text:
             design_bad.append("old style token " + token)
     for need in (
-        "--paper:#fbfaf6", "--ink:#1a1a1a", "--muted:#5a5650", "--rule:#cfc8bb", "--accent:#8a1c1c",
-        "--paper:#161513", "--ink:#ece8df", "--accent:#e08a7a", "--bar:#ffffff",
-        '--serif:"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;',
+        "--page:#eef2f0", "--paper:#ffffff", "--ink:#16201c", "--muted:#56635d", "--rule:#d5ddd9", "--rule-strong:#b9c5bf",
+        "--accent:#0e5a43", "--accent-strong:#0a4635", "--accent-soft:#e3f1ea", "--on-accent:#ffffff",
+        "--hi:#fff1c7", "--hi-line:#d99a00", "--band:#0e4a39", "--on-band:#ffffff", "--on-band-muted:#bfe0d2",
+        "--bar:#ffffff", "--focus:#d99a00",
+        "--page:#0d1311", "--paper:#151d1a", "--ink:#e6ece9", "--muted:#a3b2ab", "--rule:#28342f", "--rule-strong:#3a4a43",
+        "--accent:#5cc79f", "--accent-strong:#7ad6b2", "--accent-soft:#16302a", "--on-accent:#06140f",
+        "--hi:#3a3010", "--hi-line:#e5b53a", "--band:#0b2a21", "--on-band-muted:#a9cfc0",
+        "--bar:#151d1a", "--focus:#e5b53a",
+        '--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;',
+        "--serif:var(--sans);", "--radius:10px;",
         '--nastaliq:"Noto Nastaliq Urdu", serif;',
         '.naskh{font-family:"Noto Naskh Arabic", "Segoe UI", Tahoma, Arial, sans-serif;font-style:normal}',
         "outline:3px solid var(--focus)", "min-height:44px",
-        ".pic-scroll{margin:14px 0 0;background:#fff;border:1px solid var(--rule)",
+        ".task-row-leader{display:none}",
+        ".card.done{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}",
+        ".pic-scroll{margin:12px 0 0;background:#fff;border:1px solid var(--rule);border-radius:8px",
     ):
         if need not in style_text:
             design_bad.append("missing style " + need)
@@ -819,7 +864,8 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
         design_bad.append("start page has filled primary button")
     for t in TASKS:
         h = text[out / t["slug"] / "index.html"]
-        if h.count('class="card-count"') != t["total"] or h.count('class="card-margin"') != t["total"]:
+        expected_labels = t["total"] + check_counts[t["slug"]]
+        if h.count('class="card-count"') != expected_labels or h.count('class="card-margin"') != expected_labels:
             design_bad.append(t["slug"] + ": margin labels")
         if h.count('class="btn primary"') != 1 or 'id="saveBtn" class="btn primary">Save my work' not in h:
             design_bad.append(t["slug"] + ": only Save my work is filled")
@@ -829,10 +875,10 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
     f12_ok = not design_bad
     add(
         "F12",
-        "Redesign: printed book styles, contents start page, bilingual rules, palette and targets",
+        "Redesign: green band design, contents start page, bilingual rules, palette and targets",
         f12_ok,
-        "no box-shadow, radius 0 except zoom close 2px, palette light and dark, serif and Nastaliq stacks, "
-        "6 contents rows with whole-row links and no progress bars, margin labels, plain white bottom bar; "
+        "green band and accent palette light and dark, sans and Nastaliq stacks, rounded paper cards, no leader dots, "
+        "6 contents rows with whole-row links and no progress bars, margin labels, white bottom bar; "
         f"rules row at 1280 and stacked at 900/390 {red.get('desk_ok')}/{red.get('stacked_ok')}; "
         f"Arabic forms Naskh distinct {red.get('naskh_ok')}; "
         f"start rows {red.get('start_ok')}; start mobile stacked below 600 {red.get('start_mobile_ok')}; "
@@ -840,6 +886,171 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
         f"choice buttons one row {red.get('buttons_ok')}; done mark in margin {red.get('done_ok')}; "
         f"palette/fonts {red.get('palette_ok')}"
         if f12_ok else "; ".join(design_bad[:10]),
+    )
+
+    # Phase 7: check cards and their answer leak checks.
+    check_bad = []
+    task_ids_by_slug = {t["slug"]: set(task_specs.get_spec(t["slug"])["ids"]) for t in TASKS}
+    for t in TASKS:
+        slug = t["slug"]
+        records = check_data.get(slug, [])
+        expected = max(3, (t["total"] + 9) // 10) if slug != "test-pages" else 0
+        if expected != check_cards.EXPECTED_COUNTS[slug] or len(records) != expected:
+            check_bad.append(f"{slug}: {len(records)} check cards, expected {expected}")
+        ids = [r["id"] for r in records]
+        if len(set(ids)) != len(ids):
+            check_bad.append(slug + ": duplicate check id")
+        overlap = sorted(set(ids) & task_ids_by_slug[slug])
+        if overlap:
+            check_bad.append(slug + ": check id equals task id: " + overlap[0])
+        example = check_cards.EXAMPLE_KEYS.get(slug)
+        if example and example in ids:
+            check_bad.append(slug + ": check id equals worked example: " + example)
+        page_html = text[out / slug / "index.html"]
+        for cid in ids:
+            if page_html.count(f'data-id="{html_lib.escape(cid, quote=True)}"') != 1:
+                check_bad.append(f"{slug}: check card id count wrong on page: {cid}")
+        # Answer text from sources must not appear on the site where it differs from the shown text.
+        answer_text = None
+        for rec in records:
+            ans = rec["answer"]
+            if isinstance(ans, dict) and isinstance(ans.get("text"), str):
+                answer_text = ans["text"]
+            elif slug == "dictionary-spaces" and isinstance(ans, str):
+                answer_text = ans
+            else:
+                answer_text = None
+            if answer_text is not None and answer_text != rec.get("shown"):
+                for p, body in text.items():
+                    if answer_text in body or answer_text in html_lib.unescape(body):
+                        check_bad.append(f"{slug} {rec['id']}: answer text in {rel(p)}")
+            # Every check card book is in the Source line and Credits section.
+            if slug == "small-v":
+                pdf = "anjumshanasi/Gojri-Ghazal.pdf"
+            elif slug in ("ocr-rows", "blog-language"):
+                book = rec["id"].split("|")[0]
+                pdf = {"Banjara": "anjumshanasi/Banjara.pdf",
+                       "Dil-Darya": "anjumshanasi/Dil-Darya.pdf"}.get(book)
+            elif slug in ("kahawat-errors", "dictionary-spaces"):
+                pdf = "anjumshanasi/Kahawat-Kosh.pdf"
+            else:
+                pdf = None
+            if pdf is not None:
+                if site_credits.credit_html(pdf) not in page_html:
+                    check_bad.append(f"{slug}: check card book credit missing: {pdf}")
+                if site_credits.source_titles([pdf]) not in page_html:
+                    check_bad.append(f"{slug}: check card book source missing: {pdf}")
+    split = json.loads((ROOT / "data/reviews/kahawat-spacing/split_20261123.json").read_text(encoding="utf-8"))
+    dev_ids = {str(x) for x in split["dev"]}
+    locked_ids = {str(x) for x in split["test"]}
+    for rec in check_data.get("dictionary-spaces", []):
+        if rec["id"] not in dev_ids or rec["id"] in locked_ids:
+            check_bad.append("dictionary-spaces: check card not in dev half: " + rec["id"])
+    answer_bad = []
+    for p, t in text.items():
+        if "check_cards.json" in t:
+            answer_bad.append(rel(p) + ": check_cards.json name")
+        if re.search(r"check\s+card", t, flags=re.I):
+            answer_bad.append(rel(p) + ": words check card")
+    for p in all_files:
+        if p.name == "check_cards.json":
+            answer_bad.append(rel(p) + ": check_cards.json file")
+    check_bad.extend(answer_bad)
+    f13_ok = not check_bad
+    add(
+        "F13",
+        "Phase 7: check card counts, ids, source books, dev-only, no answers or check_cards.json on site",
+        f13_ok,
+        "counts: " + ", ".join(f"{slug} {len(check_data.get(slug, []))}" for slug in check_cards.SLUGS)
+        + "; all check ids differ from task ids and worked examples; no answer text on site where it differs from shown; "
+        "no check_cards.json and no words check card on site; dictionary-spaces dev only; check card books in Source and Credits"
+        if f13_ok else "; ".join(check_bad[:12]),
+    )
+
+    ccheck = browser.get("check_card_check", {}) if browser_ok else {}
+    f14_ok = bool(ccheck.get("ok"))
+    add(
+        "F14",
+        "Phase 7 browser: marked check card in export, intake split and score, 2 MB load refusal",
+        f14_ok,
+        f"{ccheck.get('task')} check card {ccheck.get('card_id')}: export {ccheck.get('export_ok')}; "
+        f"intake split {ccheck.get('split_ok')} (return {ccheck.get('intake_returncode')}); "
+        f"check answered {ccheck.get('check_answered')}, right {ccheck.get('check_right')}; "
+        f"load refusal: {ccheck.get('big_load_message')!r}"
+        if f14_ok else json.dumps(ccheck, ensure_ascii=False)[:1000],
+    )
+
+    # Phase 7 follow-up: small-v check cards show the no-v word in visible fields.
+    small_bad = []
+    t1_page = text[out / "small-v" / "index.html"]
+    for mark_text in re.findall(r"<mark>(.*?)</mark>", t1_page, flags=re.S):
+        if "ڵ" in mark_text or "ݨ" in mark_text:
+            small_bad.append("mark holds small v: " + html_lib.unescape(mark_text)[:40])
+    for seg in re.findall(r"Our text now:.*?</div>", t1_page, flags=re.S):
+        if "ڵ" in seg or "ݨ" in seg:
+            small_bad.append("Our text now holds small v: " + html_lib.unescape(seg)[:80])
+    t1_full = {cid: full for full, cid in re.findall(
+        r'(<section class="card[^"]*" data-id="([^"]+)">.*?</section>)', t1_page, flags=re.S,
+    )}
+    for rec in check_data.get("small-v", []):
+        cid = rec["id"]
+        card = t1_full.get(cid, "")
+        if not card:
+            small_bad.append("missing check card: " + cid)
+            continue
+        ta = re.search(r"<textarea[^>]*>(.*?)</textarea>", card, flags=re.S)
+        if not ta or html_lib.unescape(ta.group(1)) != rec["shown"]:
+            small_bad.append("textarea does not hold the shown word with the v: " + cid)
+        stripped = rec["shown"].replace("ڵ", "ل").replace("ݨ", "ن")
+        mark = re.search(r"<mark>(.*?)</mark>", card, flags=re.S)
+        if not mark or html_lib.unescape(mark.group(1)) != stripped:
+            small_bad.append("mark does not hold the word without the v: " + cid)
+        our = re.search(r"Our text now:.*?</div>", card, flags=re.S)
+        if not our or stripped not in html_lib.unescape(our.group(0)):
+            small_bad.append("Our text now does not hold the word without the v: " + cid)
+    add(
+        "F15",
+        "Small-v check cards: no small v in Our text now or mark; textarea holds shown word",
+        not small_bad,
+        "no Our text now or mark holds ڵ or ݨ; check card visible word equals stripped gold word; textarea holds shown word"
+        if not small_bad else "; ".join(small_bad[:8]),
+    )
+
+    # Phase 7 follow-up: check cards and task cards use the same attributes and classes.
+    parity_bad = []
+    for t in TASKS:
+        slug = t["slug"]
+        records = check_data.get(slug, [])
+        if not records:
+            continue
+        check_ids = {r["id"] for r in records}
+        h = text[out / slug / "index.html"]
+        cards = re.findall(
+            r'(<section class="card[^"]*" data-id="([^"]+)">.*?</section>)', h, flags=re.S
+        )
+        task_shapes, check_shapes = [], []
+        for full, cid in cards:
+            shape = CardShape()
+            shape.feed(full)
+            shape.close()
+            (check_shapes if cid in check_ids else task_shapes).append(shape)
+        if not task_shapes or not check_shapes:
+            parity_bad.append(slug + ": missing task or check card")
+            continue
+        for label, field in (("attributes", "attr_names"), ("classes", "classes"),
+                             ("tag attributes", "tag_attrs"), ("tags", "tags")):
+            task_set = set().union(*(getattr(s, field) for s in task_shapes))
+            check_set = set().union(*(getattr(s, field) for s in check_shapes))
+            if task_set != check_set:
+                parity_bad.append(
+                    f"{slug} {label}: only task {sorted(task_set - check_set)}, only check {sorted(check_set - task_set)}"
+                )
+    add(
+        "F16",
+        "Check cards and task cards have the same HTML attributes and classes for every task",
+        not parity_bad,
+        "small-v, ocr-rows, kahawat-errors, dictionary-spaces, blog-language: attribute names, tag attributes, tags and classes equal"
+        if not parity_bad else "; ".join(parity_bad[:8]),
     )
 
     stats = {

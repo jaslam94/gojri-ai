@@ -44,17 +44,16 @@ def n_arabic_words(t):
     return sum(len(re.findall(AR + "+", x)) for x in runs)
 
 
-def _example_crop_png() -> bytes:
+def _sample_crop_png(e: dict, doc=None) -> bytes:
     import fitz
     import numpy as np
     from PIL import Image
     from scipy import ndimage
     import ocrlib as O
 
-    sample = {e["id"]: e for e in json.loads((ROOT / "data/reviews/kahawat-spacing/sample.json").read_text(encoding="utf-8"))}
-    e = sample[EXAMPLE_ID]
     dpi = 200
-    doc = fitz.open(ROOT / "pdfs/anjumshanasi/Kahawat-Kosh.pdf")
+    if doc is None:
+        doc = fitz.open(ROOT / "pdfs/anjumshanasi/Kahawat-Kosh.pdf")
     pix = doc[e["page"] - 1].get_pixmap(dpi=dpi, colorspace=fitz.csGRAY)
     full = Image.fromarray(np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width))
     spans = e["yr"]
@@ -78,10 +77,15 @@ def _example_crop_png() -> bytes:
     return buf.getvalue()
 
 
+def _example_crop_png() -> bytes:
+    sample = {e["id"]: e for e in json.loads((ROOT / "data/reviews/kahawat-spacing/sample.json").read_text(encoding="utf-8"))}
+    return _sample_crop_png(sample[EXAMPLE_ID])
+
+
 def write_site(site_dir: Path, rows: list[dict]) -> Path:
     if str(ROOT / "scripts") not in sys.path:
         sys.path.insert(0, str(ROOT / "scripts"))
-    from review_site import credits, shell
+    from review_site import check_cards, credits, shell
     from review_site.assets import write_picture
 
     task_dir = site_dir / SITE_SLUG
@@ -118,6 +122,43 @@ def write_site(site_dir: Path, rows: list[dict]) -> Path:
             '<label><input type="checkbox" value="marks"> Marks wrong</label>'
             "</div></section>"
         )
+
+    check_records = check_cards.load_check_cards()["tasks"]["dictionary-spaces"]
+    sample = {str(e["id"]): e for e in json.loads((ROOT / "data/reviews/kahawat-spacing/sample.json").read_text(encoding="utf-8"))}
+    import fitz
+    kdoc = fitz.open(ROOT / "pdfs/anjumshanasi/Kahawat-Kosh.pdf")
+    check_html = []
+    for j, rec in enumerate(check_records):
+        e = sample[rec["id"]]
+        png = _sample_crop_png(e, kdoc)
+        name, w, h = write_picture(png, img_dir, f"{len(rows) + j:03d}_kahawat_{rec['id']}")
+        nw = n_arabic_words(rec["shown"])
+        meta = (
+            f"Kahawat-Kosh &middot; page {e['page']}, entry {e['k']} &middot; "
+            f"{nw} Arabic word{'s' if nw != 1 else ''}"
+        )
+        check_html.append(
+            f'<section class="card" data-id="{html.escape(rec["id"], quote=True)}">'
+            + shell.card_top(0, 0, meta)
+            + shell.picture(f"img/{name}", w, h, f"Printed line {rec['id']}")
+            + shell.keys_row()
+            + f'<textarea rows="2" spellcheck="false" dir="rtl" lang="ur" aria-label="Text for {rec["id"]}">'
+            f'{html.escape(rec["shown"])}</textarea>'
+            '<div class="card-actions">'
+            '<button type="button" class="btn" data-m="ok">Correct as shown</button>'
+            '<button type="button" class="btn" data-m="wrong">I fixed it</button>'
+            '<button type="button" class="btn" data-m="unsure">Not sure</button>'
+            '<button type="button" class="link-btn" data-reset>Reset text</button>'
+            "</div>"
+            '<div class="checks">'
+            '<label><input type="checkbox" value="spaces"> Spaces wrong</label>'
+            '<label><input type="checkbox" value="letters"> Letters wrong</label>'
+            '<label><input type="checkbox" value="marks"> Marks wrong</label>'
+            "</div></section>"
+        )
+    kdoc.close()
+    all_cards = check_cards.merge_cards(cards, check_html)
+    total = len(all_cards)
 
     sample = {e["id"]: e for e in json.loads((ROOT / "data/reviews/kahawat-spacing/sample.json").read_text(encoding="utf-8"))}
     marks = json.loads((ROOT / "data/reviews/kahawat-spacing/spacing_marks_20261121.json").read_text(encoding="utf-8"))
@@ -161,8 +202,8 @@ def write_site(site_dir: Path, rows: list[dict]) -> Path:
         credits.source_titles([BOOK_PDF, EXAMPLE_PDF]) + ", " + credits.source_link(),
         lead,
         howto,
-        len(cards),
-        "\n".join(cards),
+        total,
+        "\n".join(all_cards),
         credits_section,
         task_js,
     )

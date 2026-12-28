@@ -254,7 +254,7 @@ def _example_html(img_name: str, w: int, h: int, truth: str, shell) -> str:
 def write_site(site_dir: Path, sample: list[dict], seed: int, n: int) -> Path:
     if str(ROOT / "scripts") not in sys.path:
         sys.path.insert(0, str(ROOT / "scripts"))
-    from review_site import credits, shell
+    from review_site import check_cards, credits, shell
 
     task_dir = site_dir / SITE_SLUG
     if task_dir.exists():
@@ -272,6 +272,21 @@ def write_site(site_dir: Path, sample: list[dict], seed: int, n: int) -> Path:
         img_name, w, h = _image_for_site(src, img_dir, base)
         meta = f"{r['book']} page {r['page']} row {r['row']}"
         cards.append(_card_html(i + 1, len(sample), r["key"], meta, img_name, w, h, r["text"], shell, show_gap))
+
+    check_records = check_cards.load_check_cards()["tasks"]["ocr-rows"]
+    check_cards_html = []
+    for j, rec in enumerate(check_records):
+        book, page_s, row_s = rec["id"].split("|")
+        page, row = int(page_s), int(row_s)
+        src = ROOT / "data/ocr/prose-aws-full2" / book / "crops" / f"p{page:03d}" / f"L{row:02d}.png"
+        if not src.exists():
+            raise FileNotFoundError(src)
+        base = f"{len(sample) + j:03d}_{book}_p{page:03d}_L{row:02d}"
+        img_name, w, h = _image_for_site(src, img_dir, base)
+        meta = f"{book} page {page} row {row}"
+        check_cards_html.append(_card_html(0, 0, rec["id"], meta, img_name, w, h, rec["shown"], shell, show_gap))
+    all_cards = check_cards.merge_cards(cards, check_cards_html)
+    total = len(all_cards)
 
     review_path = ROOT / "data/reviews/random-ocr-rows/review_marks_20261126.json"
     review = json.loads(review_path.read_text(encoding="utf-8"))
@@ -293,16 +308,22 @@ def write_site(site_dir: Path, sample: list[dict], seed: int, n: int) -> Path:
     store_key = f"random_ocr_batch2_{seed}_{n}"
     task_js = TASK_JS.replace("__STORE_KEY__", store_key).replace("__SLUG__", SITE_SLUG)
 
-    credits_section = (
-        '<h2 id="credits">Credits</h2><ul>'
-        + "".join(f"<li>{credits.credit_html(k)}</li>" for k in SITE_BOOKS)
-        + f"<li>Example row: {EXAMPLE_BOOK}, page {EXAMPLE_PAGE}, row {EXAMPLE_ROW}. "
+    check_books = sorted({rec["id"].split("|")[0] for rec in check_records})
+    book_pdf = {"Banjara": "anjumshanasi/Banjara.pdf", "Dil-Darya": "anjumshanasi/Dil-Darya.pdf"}
+    check_pdfs = [book_pdf[b] for b in check_books if b in book_pdf]
+    credit_items = "".join(f"<li>{credits.credit_html(k)}</li>" for k in SITE_BOOKS)
+    credit_items += (
+        f"<li>Example row: {EXAMPLE_BOOK}, page {EXAMPLE_PAGE}, row {EXAMPLE_ROW}. "
         + credits.credit_html("anjumshanasi/Banjara.pdf")
-        + ".</li></ul>"
-        + credits.note_html()
+        + ".</li>"
     )
+    for pdf in check_pdfs:
+        ch = credits.credit_html(pdf)
+        if ch not in credit_items:
+            credit_items += f"<li>{ch}</li>"
+    credits_section = '<h2 id="credits">Credits</h2><ul>' + credit_items + "</ul>" + credits.note_html()
     source_html = (
-        credits.source_titles(list(SITE_BOOKS) + ["anjumshanasi/Banjara.pdf"])
+        credits.source_titles(list(SITE_BOOKS) + ["anjumshanasi/Banjara.pdf"] + check_pdfs)
         + ", " + credits.source_link()
     )
 
@@ -326,8 +347,8 @@ def write_site(site_dir: Path, sample: list[dict], seed: int, n: int) -> Path:
         source_html,
         lead,
         howto,
-        len(cards),
-        "\n".join(cards),
+        total,
+        "\n".join(all_cards),
         credits_section,
         task_js,
     )

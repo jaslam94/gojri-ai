@@ -68,7 +68,7 @@ def field_images(doc, run: Path, key: str) -> list[bytes]:
 def write_site(site_dir: Path, run: Path, doc, rows: list[dict]) -> Path:
     if str(ROOT / "scripts") not in sys.path:
         sys.path.insert(0, str(ROOT / "scripts"))
-    from review_site import credits, shell
+    from review_site import check_cards, credits, shell
     from review_site.assets import write_picture
 
     task_dir = site_dir / SITE_SLUG
@@ -101,6 +101,37 @@ def write_site(site_dir: Path, run: Path, doc, rows: list[dict]) -> Path:
             '<button type="button" class="link-btn" data-reset>Reset text</button>'
             "</div></section>"
         )
+
+    check_records = check_cards.load_check_cards()["tasks"]["kahawat-errors"]
+    check_html = []
+    for j, rec in enumerate(check_records):
+        key = rec["id"]
+        p_s, ei_s, field = key.split("|")
+        p, ei = int(p_s), int(ei_s)
+        pics = []
+        for k, png in enumerate(field_images(doc, run, key)):
+            name, w, h = write_picture(png, img_dir, f"{len(rows) + j:02d}_{key.replace('|', '_')}_{k}")
+            pics.append(shell.picture(f"img/{name}", w, h, f"Row crop for {key}"))
+        meta = (
+            f'Kahawat-Kosh &middot; PDF page {p}, entry {ei + 1}, {html.escape(field)} '
+            f'&middot; {shell.bidi("Read the picture and check the text.")}'
+        )
+        check_html.append(
+            f'<section class="card" data-id="{html.escape(key, quote=True)}">'
+            + shell.card_top(0, 0, meta)
+            + "".join(pics)
+            + shell.keys_row()
+            + f'<textarea rows="2" spellcheck="false" dir="rtl" lang="ur" aria-label="Text for PDF page {p} entry {ei + 1}">'
+            f'{html.escape(rec["shown"])}</textarea>'
+            '<div class="card-actions">'
+            '<button type="button" class="btn" data-m="ok">Correct as shown</button>'
+            '<button type="button" class="btn" data-m="wrong">I fixed it</button>'
+            '<button type="button" class="btn" data-m="unsure">Not sure</button>'
+            '<button type="button" class="link-btn" data-reset>Reset text</button>'
+            "</div></section>"
+        )
+    all_cards = check_cards.merge_cards(cards, check_html)
+    total = len(all_cards)
 
     review = json.loads((ROOT / "data/reviews/kahawat-allah/review_marks_20261126.json").read_text(encoding="utf-8"))
     ex = review[EXAMPLE_KEY]
@@ -147,8 +178,8 @@ def write_site(site_dir: Path, run: Path, doc, rows: list[dict]) -> Path:
         credits.source_titles([BOOK_PDF]) + ", " + credits.source_link(),
         lead,
         howto,
-        len(cards),
-        "\n".join(cards),
+        total,
+        "\n".join(all_cards),
         credits_section,
         task_js,
     )

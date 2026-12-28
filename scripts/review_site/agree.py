@@ -1,7 +1,7 @@
 """Compare two helper review files of one task for the speaker.
 
 Run: py -3 -X utf8 scripts/review_site/agree.py <file A> <file B> --task <slug>
-The text comparison uses the fold of scripts/ocr_eval/ocrlib.py (ک/ك and ہ/ه)
+The text comparison uses the fold of scripts/ocr_eval/ocrlib.py (ک/ك, ہ/ه and legacy ݨ to ݩ)
 and the scorer split: letters, marks and spaces are compared apart.
 """
 from __future__ import annotations
@@ -109,7 +109,7 @@ def main() -> int:
     print(f"B: {a.file_b} ({len(obj_b)} cards)")
     print(f"common cards: {len(common)}; marks agree: {marks_same}, differ: {marks_diff}; "
           f"texts agree: {texts_same}, differ: {texts_diff}; only A: {len(only_a)}, only B: {len(only_b)}")
-    print("fold: ocrlib.FOLD (ک/ك, ہ/ه)")
+    print("fold: ocrlib.FOLD (ک/ك, ہ/ه, legacy ݨ to ݩ)")
     print("Differences:")
     for cid in sorted(only_a, key=lambda x: (order.get(x, 10**9), x)):
         print(f"  {cid}: only in A (mark {mark_label(spec['mark'](obj_a[cid]))})")

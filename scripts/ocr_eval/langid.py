@@ -4,8 +4,8 @@ Why: the space model and the corpus must know the language of each line (plans/R
 No public language-ID model has a Gojri label, so we train our own. Method (the research: char n-grams win on close languages with
 little data): one character n-gram model per class (the CharLM of spacing_lm.py), score = log P(line | gju) - log P(line | urd),
 per letter. Spaces are removed from the text on purpose: OCR spacing differs from the FLI spacing, and the model must not learn
-"spacing style" as language. Marks and punctuation are removed. The small-v letters (ݨ U+0768, ݩ U+0769, ڵ U+06B5) and the FLI
-placeholder U+FFFF (a lost ݨ or ڵ) are folded to one symbol, and a flag says whether a line holds one.
+"spacing style" as language. Marks and punctuation are removed. The small-v letters (ݩ U+0769, legacy ݨ U+0768, ڵ U+06B5) and the FLI
+placeholder U+FFFF (a lost ݩ or ڵ) are folded to one symbol, and a flag says whether a line holds one.
 
 Free labels (no speaker work):
   gju: FLI stories and books (files 01-09, 11), the gju parts of file 10, the Kahawat-Kosh idioms.
@@ -30,9 +30,9 @@ import spacing_lm as L  # noqa: E402
 
 FLI = ROOT / "datasets/Gojri Language Corpus"
 KAHAWAT = ROOT / "data/ocr/kahawat-final2"
-V_CHARS = set("ݨݩڵ￿")      # small-v noon (U+0768, U+0769), lam with v (U+06B5), FLI placeholder of a lost one
+V_CHARS = set("ݨݩڵ￿")      # small-v noon (U+0769; legacy U+0768), lam with v (U+06B5), FLI placeholder of a lost one
 V = "ݩ"                          # the one symbol they fold to
-FOLD = str.maketrans({"ك": "ک", "ه": "ہ", "ۃ": "ہ", "ي": "ی", "ى": "ی", "ݨ": V, "ڵ": V, "￿": V})
+FOLD = str.maketrans({"ك": "ک", "ه": "ہ", "ۃ": "ہ", "ي": "ی", "ى": "ی", "ݨ": V, "ݩ": V, "ڵ": V, "￿": V})
 MIN_LETTERS = 8
 
 

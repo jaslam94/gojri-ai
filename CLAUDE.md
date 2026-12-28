@@ -540,7 +540,12 @@ Newest first. The dated history is in `docs/TIMELINE.md`; the plan is in `ROADMA
   small v (44), rows of Gojri-Afsana and Zanbeel (120), Kahawat known errors (10), dictionary spaces (195), the 20 locked
   test pages, blog language (129). Off the site: the Common Voice audio pages (terms forbid re-hosting) and the FLI page
   (not decided). Code `scripts/review_site/`, plan `plans/PLAN-review-site-github-pages-20261227.md`, log `LOG.md`.
-- Each builder has `--site`; without it the local pages are byte-identical, and the site exports the same JSON.
+- Builders run with or without `--site`; the local page and the site page export the same JSON.
+- **Noon with small v (speaker ruling, 2026-12-28).** ݨ (U+0768) is not a Gojri letter. The printed small v over ن is ݩ
+  (U+0769). Data, site pages, check cards and exports use ݩ. Scorers fold U+0768 to U+0769; `intake.py` does the same.
+  `scripts/swap_noon_v.py` swapped 2,803 characters in 399 files. The small-v card asks the question in English and Urdu,
+  shows the with-v and no-v words on two choice buttons plus Not sure, and hides the word editor under "The word is
+  different? Type it". Task cards and check cards share one render path. Checks F15 and F17 cover these rules.
 - Work comes back through the issue form (label `review-submission`) or to the person who sent the link. Run
   `scripts/review_site/intake.py <file> --task <slug> --name <name>` (copies to `data/reviews/contrib/`), and `agree.py`
   to compare two reviewers. The speaker's labels stay the reference; a helper's labels count only after the speaker
@@ -554,26 +559,26 @@ Newest first. The dated history is in `docs/TIMELINE.md`; the plan is in `ROADMA
   at 5 or more check cards and 90% or more right. Size limit 2 MB. Known limit: check cards come from other books, so a
   determined cheat can find them. Design: green band, white cards on light grey.
 
-**InPage text and UTRNet with ڵ and ݨ (2026-12-25 and 26).**
+**InPage text and UTRNet with ڵ and ݩ (2026-12-25 and 26).**
 - **InPage source found.** The only Gojri `.inp` file that the search found online is `Para3.inp` (Tafsir, Para 3,
   archive.org, 2013, no license shown), with its printed PDF. Both stay local in `local/inpage-test/`; nothing from them
   is published. 17 PDFs of our collection name InPage source paths in their metadata, but we have none of those files.
   `scripts/ocr_eval/inpage/inp_decode.py` decodes `.inp` (code table read from a local copy of KamalAbdali's
   `InpToUni.c`; no license found, so not in the repo).
 - **First full-text Gojri score.** Plain UTRNet against the InPage text of Para 3: 1,394 of 1,838 rows matched (90.9% of
-  the letters), letter error 3.25% with the v folded, 4.28% with it. UTRNet has no ڵ or ݨ; ڵ read as ن is the main error.
-- **Output layer with ڵ and ݨ** (plan `plans/PLAN-utrnet-gojri-letters-finetune-20261226.md`, code
+  the letters), letter error 3.25% with the v folded, 4.28% with it. UTRNet has no ڵ or ݩ; ڵ read as ن is the main error.
+- **Output layer with ڵ and ݩ** (plan `plans/PLAN-utrnet-gojri-letters-finetune-20261226.md`, code
   `scripts/ocr_eval/inpage/`). Training all output rows (B) broke digits and گ on other books. Training only the two new
   rows on Para 3 (Bmin) made them fire on other print. **BminN** (two new rows; Para 3 plus 1,105 rows of six other books
   without a v; features from one GPU job): Para 3 test pages 3.50% to 2.30%, ڵ 97 of 109 right; random rows 1.09% to
   1.15%, Kahawat cards 1.51% to 1.59%, dictionary 2.1% unchanged. Gold pages 3.7% to 4.1% with the v counted, 3.6% to
   3.5% with it folded. Local weights: `local/ocr-tools/weights/large_gojri_BminN.pth` with `.chars.txt` (private,
   non-commercial). `ocrlib.UTRNet` uses a `<weights stem>.chars.txt` next to the weights as the character list.
-- **The gold texts lack the v.** Only Gojri-Ghazal's gold text has ڵ and ݨ. The print of the Adbiyaat and Kulyate gold
+- **The gold texts lack the v.** Only Gojri-Ghazal's gold text has ڵ and ݩ. The print of the Adbiyaat and Kulyate gold
   pages shows the v on words where BminN writes it. **Waits for the speaker:** 44 words in
   `local/gold-v-review/gold_v_review.html` (`scripts/ocr_eval/build_gold_v_review.py`). Then the gold texts get the
   speaker's v and both models are scored again. The plain model stays in use until then.
-- **PDF marks miss the v in Gojri-Afsana.** The print shows `دیکھݨ`, `دیݨ`, `جھوڵی` where the OCR text of 2026-12-21 has ن
+- **PDF marks miss the v in Gojri-Afsana.** The print shows `دیکھݩ`, `دیݩ`, `جھوڵی` where the OCR text of 2026-12-21 has ن
   and ل, so that book's text lacks many v letters.
 - **Rule:** every file and folder of this project is made inside the repository (temp work in `local/tmp/`). See
   Resources.
@@ -710,7 +715,7 @@ Whisper-small fine-tuned on 9,041 Common Voice clips (3 speakers), 22.7% word er
 **Repository audit (2026-11-20).** The speaker's review labels are tracked in `data/reviews/` (README there); the
 scripts read them from there, and `labels_review_test.jsonl` there holds one later hand fix (`page-0125:L26`).
 Third-party datasets (FLI corpus, Common Voice) are no longer tracked. Code is PolyForm Noncommercial 1.0.0 (`LICENSE`; MIT for a few hours on 2026-11-20); project data is CC BY-NC 4.0;
-terms in `DATA-NOTICE.md`. Nothing may be used commercially. Index of all scripts: `scripts/README.md`. Scorers now count ݨ (U+0768, Arabic Supplement) as an
+terms in `DATA-NOTICE.md`. Nothing may be used commercially. Index of all scripts: `scripts/README.md`. Scorers fold legacy ݨ (U+0768) to ݩ (U+0769, Arabic Supplement) as an
 Arabic letter. UTRNet keeps its temporal dropout on at inference, so `scripts/utrnet_arabic_eval.py` takes `--seed`
 (default 0), and `ocrlib.UTRNet` resets the seed before every read; report UTRNet numbers with the seed. 18 duplicate PDFs (8 byte-identical, 10 same
 book in another file) were deleted from `pdfs/` after a page-image comparison; the workload is now 14,060 pages.
@@ -723,7 +728,7 @@ book in another file) were deleted from `pdfs/` after a page-image comparison; t
 - Full local runs (gitignored `data/ocr/`): Kahawat-Kosh (169 pages, `kahawat-pdfmarks-v2`), Banjara and Dil-Darya
   (716 pages, `prose-aws-full2`). On the 10 reviewed prose pages (`data/reviews/prose-banjara-dildarya/`): letters
   0.8%, marks 12.0%.
-- Speaker rulings: ݨ over ن and ڵ over ل where the print shows the small "v"; a space after ۔ and ،; word spaces
+- Speaker rulings: ݩ over ن and ڵ over ل where the print shows the small "v"; a space after ۔ and ،; word spaces
   follow meaning, not the print.
 - Spacing review (2026-11-21): 200 Kahawat-Kosh cards written as words by the speaker, in `data/reviews/kahawat-spacing/`.
   The OCR text misses 232 of 759 spaces (205 after a non-joining letter); `space_fix.py` adds 101 spaces at margin 4,
@@ -899,7 +904,7 @@ Pushed 2026-11-05 as tag `v2.0` (commit `c21814b`); `v1.0` is the October text.
 
 **OCR gold set published (Sep 2026):** cropped images, gold text, and bake-off
 results (Gemini 3.6 Flash 17.1% pooled WER vs Sonnet 4.6 22.0%; Composer chat
-12.6% as a non-API baseline). After the gold fixes of Nov 2026 (heh forms, Ghazal ڵ and ݨ): Gemini 17.8%,
+12.6% as a non-API baseline). After the gold fixes of Nov 2026 (heh forms, Ghazal ڵ and ݩ): Gemini 17.8%,
 Sonnet 22.6%, Composer 13.0%.
 `https://huggingface.co/datasets/junaidaslam/gojri-nastaliq-ocr-gold`.
 See `data/gold/README.md` and `data/gold/bakeoff_results.csv`.

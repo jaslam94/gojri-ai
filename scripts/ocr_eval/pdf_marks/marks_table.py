@@ -9,7 +9,7 @@ hash the outline of every glyph of every NOORI* font it uses, look the hash up i
 
 The seed was found in Kahawat-Kosh.pdf (2026-11-11, see LOG.md): standalone `NOORIC,Bold` gid 49 (pesh) and 47 (zer), and
 letter+mark glyphs of `NOORIN01,Bold` (pesh: 47 105 106 111 159 171, zer: 49 92 100 101 131 134 147 153).
-The "v" over ن (type nun, `NOORIC02,Bold` 27) is written as ݨ (U+0768) by marks_insert.py.
+The "v" over ن (type nun, `NOORIC02,Bold` 27) is written as ݩ (U+0769) by marks_insert.py.
 Added from other books with the `add` command: NOORIN01,Bold 48 = alef with zabar (Gojri-Ghazal p. 40, the word اَج).
 """
 import hashlib
@@ -28,7 +28,7 @@ KNOWN = {  # (font name, gid): (type, kind)
     **{("NOORIC,Bold", 49): ("pesh", "standalone"), ("NOORIC,Bold", 47): ("zer", "standalone")},
     **{("NOORIN01,Bold", g): ("pesh", "baked") for g in (47, 105, 106, 111, 159, 171)},
     **{("NOORIN01,Bold", g): ("zer", "baked") for g in (49, 92, 100, 101, 131, 134, 147, 153)},
-    ("NOORIC02,Bold", 27): ("nun", "standalone"),  # the small "v" over ن: the retroflex nun ݨ (speaker's ruling 2026-11-15)
+    ("NOORIC02,Bold", 27): ("nun", "standalone"),  # the small "v" over ن: the retroflex nun ݩ (speaker's ruling 2026-11-15; code point U+0769, speaker's ruling 2026-12-28)
 }
 
 

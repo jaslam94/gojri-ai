@@ -125,9 +125,10 @@ In `ocr_eval/`. Full results: `ocr_eval/README.md`.
 | `ocr_eval/kahawat_release.py`, `ocr_eval/build_release_outliers.py` | Kahawat-Kosh release table with added idiom spaces, and the check page for fields that look wrong. |
 | `ocr_eval/apply_allah_fixes.py`, `ocr_eval/apply_outlier_fixes.py`, `ocr_eval/apply_spacing_review.py`, `ocr_eval/build_known_errors.py` | Put the speaker's fixes (and the PDF's English text, and the 200 retyped idioms of the spacing review) into the Kahawat-Kosh run before the release; the last script makes the page for 10 known errors. The card is `data/kahawat-kosh/`. For `build_known_errors.py`, `--site DIR` writes the review site page for slug `kahawat-errors`. |
 | `ocr_eval/inpage/inp_decode.py`, `ocr_eval/inpage/layout_split.py`, `ocr_eval/inpage/score_inp.py` | InPage `.inp` to Unicode (the code table is read from a local copy of KamalAbdali/InpageToUnicode's `InpToUni.c`, not in the repo), single-column blocks of a PDF page, and UTRNet scored against the InPage text (Para 3 test, 2026-12-25). |
-| `ocr_eval/inpage/build_labels.py`, `ocr_eval/inpage/cache_features.py`, `ocr_eval/inpage/train_head.py`, `ocr_eval/inpage/make_weights.py` | UTRNet output layer trained on the Para 3 pairs, with ڵ and ݨ as new letters: labels, saved features, training, weight file. Plan: `plans/PLAN-utrnet-gojri-letters-finetune-20261226.md`. |
+| `ocr_eval/inpage/build_labels.py`, `ocr_eval/inpage/cache_features.py`, `ocr_eval/inpage/train_head.py`, `ocr_eval/inpage/make_weights.py` | UTRNet output layer trained on the Para 3 pairs, with ڵ and ݩ as new letters: labels, saved features, training, weight file. Plan: `plans/PLAN-utrnet-gojri-letters-finetune-20261226.md`. |
 | `ocr_eval/inpage/other_rows.py`, `ocr_eval/inpage/launch_cache.py`, `ocr_eval/inpage/sm_cache_entry.py`, `ocr_eval/inpage/check_other_books.py` | Training rows from other books, the feature cache as a SageMaker job, and the no-harm checks on the random rows and the Kahawat cards. |
-| `ocr_eval/build_gold_v_review.py` | Check page for the small v (ڵ, ݨ) on the gold pages (waits for the speaker). With `--site DIR`, writes the review site page for slug `small-v`. |
+| `ocr_eval/build_gold_v_review.py` | Check page for the small v (ڵ, ݩ) on the gold pages (waits for the speaker). With `--site DIR`, writes the review site page for slug `small-v`. |
+| `swap_noon_v.py` | **Current.** Swaps noon with small tah U+0768 to noon with small v U+0769 in the listed project data paths. Dry run by default; `--apply` writes and verifies 0 U+0768 left. |
 
 ## 9. Speech recognition (Nov 2026, current)
 
@@ -153,7 +154,7 @@ In `review_site/`. The local site is `local/review-site/` (gitignored). Build it
 | Script | What it does |
 |---|---|
 | `review_site/shell.py` | Shared page layout, CSS, header, help box, name box, toolbar, bottom bar, send box, picture wrapper, zoom, and common page JavaScript. |
-| `review_site/build_site.py` | Writes `review_site/check_cards.json`, builds `local/review-site/` from the six `--site` builders, writes the start page, copies the font, and runs section 7 checks and F1 to F14 checks. |
+| `review_site/build_site.py` | Writes `review_site/check_cards.json`, builds `local/review-site/` from the six `--site` builders, writes the start page, copies the font, and runs section 7 checks and F1 to F17 checks. |
 | `review_site/browser_check.py` | Headless browser checks: export equality without check cards against old local pages, check card export and intake split, 2 MB load refusal, load-file round trip, help-box state, tab, zoom, filename rules, task 5 layout, console errors and screenshots. |
 | `review_site/config.py` | Shared task list: slugs, storage keys, totals, titles, builder paths and download names metadata. |
 | `review_site/assets.py` | Writes site pictures as PNG, or lossless WebP when at least 30% smaller and pixel-equal. |

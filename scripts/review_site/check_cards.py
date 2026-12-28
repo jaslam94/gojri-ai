@@ -1,8 +1,8 @@
 """Build the hidden check cards for the review site.
 
 The answer list is scripts/review_site/check_cards.json (tracked, never copied to the site).
-Selection and placement use the fixed seed 20261228. Only the site builders add these cards;
-the local pages without --site stay byte-identical.
+Selection and placement use the fixed seed 20261228. Only the site builders add these cards; the
+local pages without --site carry no check cards.
 """
 from __future__ import annotations
 
@@ -54,9 +54,9 @@ def _small_v_records(task_ids: set[str], rng: random.Random) -> list[dict]:
     for line_no in _SMALL_V_ROW_LINES:
         if line_no in used_lines:
             continue
-        line = lines[line_no]
+        line = lines[line_no].replace("\u0768", "\u0769")
         for wi, word in enumerate(line.split()):
-            if not re.search("[نلݨڵ]", word):
+            if not re.search("[نلݩڵ]", word):
                 continue
             cid = f"gojri_ghazal|{line_no}|{wi}"
             if cid in task_ids:
@@ -64,7 +64,7 @@ def _small_v_records(task_ids: set[str], rng: random.Random) -> list[dict]:
             candidates.append({
                 "id": cid,
                 "word": word,
-                "has_v": bool(re.search("[ݨڵ]", word)),
+                "has_v": bool(re.search("[ݩڵ]", word)),
             })
     with_v = sorted((c for c in candidates if c["has_v"]), key=lambda c: c["id"])
     without_v = sorted((c for c in candidates if not c["has_v"]), key=lambda c: c["id"])
@@ -84,7 +84,7 @@ def _small_v_records(task_ids: set[str], rng: random.Random) -> list[dict]:
             shown = None
             for i, ch in enumerate(word):
                 if ch == "ن":
-                    shown = word[:i] + "ݨ" + word[i + 1:]
+                    shown = word[:i] + "ݩ" + word[i + 1:]
                     break
                 if ch == "ل":
                     shown = word[:i] + "ڵ" + word[i + 1:]

@@ -2,7 +2,7 @@
 Output rows are grouped by whichever of model / image / decode / variant they contain.
 
 Same metric as scripts/utrnet_arabic_eval.py: NFC, short-vowel marks removed, only Arabic and Arabic
-Supplement characters kept, ك=ک, ه=ہ and ݩ=ݨ folded (ھ separate); Levenshtein distance summed over lines / reference letters.
+Supplement characters kept, ك=ک, ه=ہ and ݨ=ݩ folded (ھ separate); Levenshtein distance summed over lines / reference letters.
 The crops of one line are joined left to right (idx order), as in the UTRNet test. The UTRNet column comes
 from data/utrnet-test/results.tsv, so both systems are scored on identical references.
 
@@ -18,8 +18,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MARKS = re.compile(r"[ً-ٰٟۖ-ۭؐ-ؚ]")
-ARAB = re.compile(r"[؀-ۿݐ-ݿ]")  # Arabic and Arabic Supplement (the supplement holds ݨ, Gojri retroflex noon)
-FOLD = str.maketrans({"ك": "ک", "ه": "ہ", "ݩ": "ݨ"})
+ARAB = re.compile(r"[؀-ۿݐ-ݿ]")  # Arabic and Arabic Supplement (the supplement holds ݩ, Gojri noon with small v)
+FOLD = str.maketrans({"ك": "ک", "ه": "ہ", "ݨ": "ݩ"})
 
 
 def arabic(s):

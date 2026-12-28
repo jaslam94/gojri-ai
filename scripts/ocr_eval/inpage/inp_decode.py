@@ -6,9 +6,11 @@ cases of writeUnicode); that file is read at run time and is not copied into thi
 Code c maps to U+0600 + unicodebyte[c], except the special cases below. Other bytes are style and layout records: a run of
 0x04 pairs is one text run; byte 0x0D is a paragraph end.
 
-Known features of the output (handled by the truth fixes in score_inp.py, not here): the Gojri small v is its own code
-(U+063B after the letter), digit runs are stored reversed, medial yeh is stored as ے, the Allah ligature is U+FDF2,
-alef madda is alef + U+0653. Pictures (here: the Arabic verses) are separate streams and give no text.
+Known features of the output: the Gojri small v is its own code (U+063B after the letter); decode() turns ن+U+063B
+into ݩ (U+0769) and ل+U+063B into ڵ (U+06B5), so the text already uses ݩ (U+0769) and expects U+0769 in later fixes.
+Other U+063B codes stay for the truth fixes in score_inp.py to drop. Digit runs are stored reversed, medial yeh is
+stored as ے, the Allah ligature is U+FDF2, alef madda is alef + U+0653. Pictures (here: the Arabic verses) are
+separate streams and give no text.
 Run: py -3 -X utf8 scripts/ocr_eval/inpage/inp_decode.py <file.inp> <InpToUni.c> <out.txt>
 """
 import re
@@ -45,7 +47,8 @@ def decode(stream, ub):
                 out.append("\x00")  # a break between text runs
             i += 1
     runs = [r for r in "".join(out).split("\x00") if len(r.strip()) > 1]
-    return "\n".join(runs)
+    text = "\n".join(runs)
+    return text.replace("ن\u063B", "\u0769").replace("ل\u063B", "ڵ")
 
 
 def main():

@@ -2,8 +2,8 @@
 
 Plan: plans/PLAN-utrnet-gojri-letters-finetune-20261226.md. Inputs: labels.jsonl (build_labels.py) and the feature
 shards (cache_features.py). Two options:
-  A (control): the character list stays; labels are folded (ڵ = ل, ݨ = ن); the small v must come from the PDF marks.
-  B: ڵ and ݨ are added as new classes; their weights start as copies of ل and ن, with the bias 2 lower, so the new
+  A (control): the character list stays; labels are folded (ڵ = ل, ݩ = ن; legacy ݨ = ن); the small v must come from the PDF marks.
+  B: ڵ and ݩ are added as new classes; their weights start as copies of ل and ن, with the bias 2 lower, so the new
      layer at step 0 reads like the old one.
   Bmin: as B, but only the two new rows learn; the 182 old rows keep their values exactly (B damaged digits and گ on
      other books, see local/inpage-test/README.md).
@@ -13,7 +13,7 @@ CTC loss, Adam, constant lr, random batches. Validation every --eval-every steps
 validation letter error (v counted) is kept. --test also scores the kept layer on the test pages: use it once per final
 setting (the success rule of the plan is checked on these numbers).
 Scores: letter error with the v and with the v folded (score_inp.letters, same letter rules as score_prose_review);
-for ڵ and ݨ: right, missed, extra (from an edit alignment of the letters).
+for ڵ and ݩ: right, missed, extra (from an edit alignment of the letters).
 Output: <out>/head.pth (weight, bias), <out>/chars.txt (the character list without the blank), <out>/result.json.
 Run: py -3 -X utf8 scripts/ocr_eval/inpage/train_head.py --weights local/ocr-tools/weights/large.pth
      --glyphs local/ocr-tools/utrnet/UrduGlyphs.txt --labels local/inpage-test/ft/labels.jsonl --feat local/inpage-test/ft/feat
@@ -34,8 +34,8 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import score_inp as S  # noqa: E402
 
-NEW = ["ڵ", "ݨ"]
-FOLD = str.maketrans({"ڵ": "ل", "ݨ": "ن"})
+NEW = ["ڵ", "ݩ"]
+FOLD = str.maketrans({"ڵ": "ل", "ݨ": "ن", "ݩ": "ن"})
 
 
 def align(t, h):
@@ -71,11 +71,11 @@ def greedy(logits, chars):
 
 
 def score(rows, texts):
-    """Letter error with v, with v folded; ڵ and ݨ counts. Truth letters use the label as it is (v kept)."""
+    """Letter error with v, with v folded; ڵ and ݩ counts. Truth letters use the label as it is (v kept)."""
     e_v = e_f = n = 0
     v = {c: {"right": 0, "missed": 0, "extra": 0} for c in ("ڵ", "ݩ")}
     for r, h in zip(rows, texts):
-        tl, hl = S.letters(r["label"]), S.letters(h)   # SAME maps ݨ to ݩ on both sides
+        tl, hl = S.letters(r["label"]), S.letters(h)   # SAME folds legacy ݨ (U+0768) to ݩ (U+0769) on both sides
         pairs = align(tl, hl)
         e_v += sum(a != b for a, b in pairs)
         e_f += sum(a.translate(S.FOLD_V) != b.translate(S.FOLD_V) for a, b in pairs)

@@ -54,9 +54,20 @@ def _check_text_limits(slug: str, obj: dict) -> None:
                     raise ValueError(f"card {cid}: control character in {field} value: U+{ord(ch):04X}")
 
 
+def _fold_noon(value):
+    if isinstance(value, str):
+        return value.replace("\u0768", "\u0769")
+    if isinstance(value, list):
+        return [_fold_noon(v) for v in value]
+    if isinstance(value, dict):
+        return {k: _fold_noon(v) for k, v in value.items()}
+    return value
+
+
 def _fold(text: str) -> str:
     import ocrlib as O
 
+    text = text.replace("\u0768", "\u0769")
     return unicodedata.normalize("NFC", text).translate(O.FOLD)
 
 
@@ -165,8 +176,8 @@ def main() -> int:
             if err:
                 raise ValueError(f"card {cid}: {err}")
         _check_text_limits(a.task, obj)
-        task_obj = {k: v for k, v in obj.items() if k in task_ids}
-        check_obj = {k: v for k, v in obj.items() if k in check_by_id}
+        task_obj = {k: _fold_noon(v) for k, v in obj.items() if k in task_ids}
+        check_obj = {k: _fold_noon(v) for k, v in obj.items() if k in check_by_id}
         scored = {}
         for cid, rec in ((r["id"], r) for r in check_records):
             if cid in check_obj:

@@ -22,7 +22,7 @@ of a page are a header row. The books are not in this repository. Get each one f
 Made by `scripts/ocr_eval/export_ocr_output.py` from the local run folders.
 
 How the text was made: UTRNet-Large reads each line from the page image; the short vowel marks, the takhallus sign and
-the small "v" of ݨ and ڵ come from the PDF's own mark glyphs (`scripts/ocr_eval/pdf_marks/`).
+the small "v" of ݩ and ڵ come from the PDF's own mark glyphs (`scripts/ocr_eval/pdf_marks/`).
 
 ## How good it is (measured on checked samples only)
 

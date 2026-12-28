@@ -15,7 +15,7 @@ from kraken_compare import base
 ROOT = A.ROOT
 ASPIRATE_RULE = True
 PUNCT = ":۔،()-."
-V_LETTER = {"nun_n": "ݨ", "nun_l": "ڵ"}  # ݨ (U+0768) for ن+v and ڵ (U+06B5) for ل+v: the speaker's letters (ruling B, 2026-11-15; ڵ ruled by the speaker 2026-11-15, replacing ڶ U+06B6)
+V_LETTER = {"nun_n": "ݩ", "nun_l": "ڵ"}  # ݩ (U+0769) for ن+v and ڵ (U+06B5) for ل+v: the speaker's letters (ruling B, 2026-11-15; speaker ruling 2026-12-28 fixed the noon code point from U+0768 to U+0769; ڵ ruled by the speaker 2026-11-15, replacing ڶ U+06B6)
 HOST_STATS = collections.Counter()   # (OCR letter, glyph letter) of every baked mark that sat on an OCR letter
 HOST_FIX = set()   # (OCR letter, glyph letter) pairs that are corrected; set in main from --host-fix, empty = only count
 MARK_CH = {"pesh": "ُ", "zer": "ِ", "zabar": "َ", "ulta_pesh": "ٗ", "takhallus": "ؔ"}  # ulta_pesh = inverted damma U+0657 (NOORIC,Bold 61 in Banjara; user truth 2026-11-16)
@@ -61,7 +61,7 @@ def insert_marks(text, chars, idx, pm, keep_ocr_marks):
     add = collections.defaultdict(list)  # text letter number -> [mark chars]
     vdrop = set()  # text letter numbers dropped: UTRNet read one ل with a v as two letters, ل then ن (نالن for ناڵ)
     hostfix = {}  # text letter number -> the letter of the baked glyph that replaces the OCR letter
-    vmark = {}   # text letter number -> the letter with the small v (ݨ or ڵ) that replaces ن or ل
+    vmark = {}   # text letter number -> the letter with the small v (ݩ or ڵ) that replaces ن or ل
     for t, xpx, ri in pm:
         t, _, host = t.partition("|")  # host: the letter of a baked glyph (letter and mark in one glyph), or ""
         cand = sorted((abs(chars[i][1] - xpx), j) for j, i in enumerate(idx) if chars[i][2] == ri)
@@ -69,7 +69,7 @@ def insert_marks(text, chars, idx, pm, keep_ocr_marks):
             continue
         j = cand[0][1]
         if t in ("nun_n", "nun_l"):
-            # the "v" sits over the letter. Over ن it makes ݨ; over ل it makes ڵ. UTRNet reads ل+v as ن, so for ل either letter is taken.
+            # the "v" sits over the letter. Over ن it makes ݩ; over ل it makes ڵ. UTRNet reads ل+v as ن, so for ل either letter is taken.
             ok = ("ن",) if t == "nun_n" else ("ن", "ل")
             for jj in [j] + [k for k in (j - 1, j + 1) if 0 <= k < len(idx)]:
                 if chars[idx[jj]][0] in ok and chars[idx[jj]][2] == ri and jj in o2t:

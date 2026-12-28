@@ -32,7 +32,7 @@ Order (all paths are under `data/ocr/pdfmarks-work`, local only):
 The gold-page check is `scripts/ocr_eval/pdf_marks/score_prose.py <page json>` (run from the repo root).
 
 ## The small "v" (2026-11-15)
-Print draws a small v over ن (ݨ) and over ل (ڵ) in Gojri-Ghazal (6 and 6 on p. 40); Kahawat-Kosh has one in the whole book. The v is `NOORIC02,Bold` 27 (type `nun`).
+Print draws a small v over ن (ݩ) and over ل (ڵ) in Gojri-Ghazal (6 and 6 on p. 40); Kahawat-Kosh has one in the whole book. The v is `NOORIC02,Bold` 27 (type `nun`).
 The letter under it comes from the letter glyph (table type `vhost` with a `letter` field):
 `marks_table.py add pdfs/anjumshanasi/Gojri-Ghazal.pdf 39 NOORIC01,Bold 175 vhost standalone ل` (also 108 = ن, and `NOORIC,Bold` 168 = ل).
 `build` keeps glyphs added with `add`. New books may have other host glyphs: a v over an unknown glyph is not converted. Check with the gold page.

@@ -585,7 +585,7 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
             "لفظوں کے بیچ فاصلہ معنی کے مطابق رکھیں۔ اگر چھپائی میں دو لفظ جڑے ہوں، تب بھی ان کے بیچ فاصلہ دیں۔",
         ),
         (f"Put a space after {bdi}۔</bdi> and after {bdi}،</bdi>.", "۔ اور ، کے بعد ایک فاصلہ دیں۔"),
-        (f"{bdi}ن</bdi> with a small v on top is written {bdi}ݨ</bdi>.", "جس ن کے اوپر چھوٹا وی ہو، اسے ݨ لکھیں۔"),
+        (f"{bdi}ن</bdi> with a small v on top is written {bdi}ݩ</bdi>.", "جس ن کے اوپر چھوٹا وی ہو، اسے ݩ لکھیں۔"),
         (f"{bdi}ل</bdi> with a small v on top is written {bdi}ڵ</bdi>.", "جس ل کے اوپر چھوٹا وی ہو، اسے ڵ لکھیں۔"),
         (
             f"{bdi}ھ</bdi> (do-chashmi he) is a different letter from {bdi}ہ</bdi>. Keep the one the print shows.",
@@ -626,7 +626,7 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
         all(s in start_html for s in rule_snips)
         and start_html.count('class="rule-row"') == 10
         and rules_css_ok
-        and f'<p class="note">To type {bdi}ݨ</bdi> or {bdi}ڵ</bdi>, use the letter buttons above each text box. A tap puts the letter at the cursor.</p>' in start_html
+        and f'<p class="note">To type {bdi}ݩ</bdi> or {bdi}ڵ</bdi>, use the letter buttons above each text box. A tap puts the letter at the cursor.</p>' in start_html
     )
     title_bad = []
     type_bad = []
@@ -638,14 +638,17 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
         h = text[out / t["slug"] / "index.html"]
         if f'<p class="ur ur-title" lang="ur" dir="rtl">{shell.esc(t["title_ur"])}</p>' not in h:
             title_bad.append(t["slug"] + ": Urdu title")
-        expected_type = f'<p class="type-help">To type {bdi}ݨ</bdi> or {bdi}ڵ</bdi>, use the letter buttons above each text box. A tap puts the letter at the cursor.</p>'
-        if expected_type not in h:
+        expected_type = f'<p class="type-help">To type {bdi}ݩ</bdi> or {bdi}ڵ</bdi>, use the letter buttons above each text box. A tap puts the letter at the cursor.</p>'
+        if t["slug"] == "small-v":
+            if expected_type in h:
+                type_bad.append("small-v: To type line present")
+        elif expected_type not in h:
             type_bad.append(t["slug"] + ": To type line")
     f1_ok = not audit_bad and rules_ok and not title_bad and not type_bad
     f1_detail = (
         "no Arabic outside bdi/RTL, no Latin in Urdu UI lines; 10 rules have exact English and Urdu lines, "
         "Arabic-form ك and ه use class naskh with Naskh face and (Arabic form)/(عربی شکل) words, "
-        "row at 900 px and stacked below; To type line on every task page; Urdu titles clean, no OCR in task 2 title"
+        "row at 900 px and stacked below; To type line on every task page except small-v; Urdu titles clean, no OCR in task 2 title"
         if f1_ok else "; ".join(audit_bad[:4] + title_bad[:4] + type_bad[:4] + ([] if rules_ok else ["rules: exact bilingual lines/layout"]))
     )
     add("F1", "Fix 1 and 3: bdi around Arabic, Urdu lines, rules, To type lines", f1_ok, f1_detail)
@@ -724,10 +727,10 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
         and '<h3 class="task-row-title">Small v on <bdi dir="rtl" lang="ur">ن</bdi> and <bdi dir="rtl" lang="ur">ل</bdi></h3>' in start_html
     )
     title1_ok = 'Small v on <bdi dir="rtl" lang="ur">ن</bdi> and <bdi dir="rtl" lang="ur">ل</bdi></h1>' in t1
-    our_text_ok = "Our text now:" in t1 and "Gold word now:" not in t1
+    our_text_ok = "Our text now:" not in t1 and "Gold word now:" not in t1
     f7_ok = not plain_bad and start_t1_ok and title1_ok and our_text_ok
-    add("F7", "Phase 2 fix 2: plain words, task 1 title, Our text now", f7_ok,
-        "0 forbidden words in visible text; title markup; Our text now"
+    add("F7", "Phase 2 fix 2: plain words, task 1 title, old Our text line gone", f7_ok,
+        "0 forbidden words in visible text; title markup; Our text now removed"
         if f7_ok else "; ".join(plain_bad[:6] + [f"start title {start_t1_ok}", f"task title {title1_ok}", f"our text {our_text_ok}"]))
 
     # Phase 2 review fix 4: task 5 split layout; Phase 2 review fix 1: word boxes.
@@ -980,39 +983,46 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
         if f14_ok else json.dumps(ccheck, ensure_ascii=False)[:1000],
     )
 
-    # Phase 7 follow-up: small-v check cards show the no-v word in visible fields.
+    # Small-v card: no Our text now, and the choice buttons hold both word forms.
     small_bad = []
     t1_page = text[out / "small-v" / "index.html"]
+    if "Our text now" in t1_page:
+        small_bad.append("Our text now still present")
     for mark_text in re.findall(r"<mark>(.*?)</mark>", t1_page, flags=re.S):
-        if "ڵ" in mark_text or "ݨ" in mark_text:
+        if "\u0769" in mark_text or "\u0768" in mark_text or "ڵ" in mark_text:
             small_bad.append("mark holds small v: " + html_lib.unescape(mark_text)[:40])
-    for seg in re.findall(r"Our text now:.*?</div>", t1_page, flags=re.S):
-        if "ڵ" in seg or "ݨ" in seg:
-            small_bad.append("Our text now holds small v: " + html_lib.unescape(seg)[:80])
-    t1_full = {cid: full for full, cid in re.findall(
-        r'(<section class="card[^"]*" data-id="([^"]+)">.*?</section>)', t1_page, flags=re.S,
-    )}
-    for rec in check_data.get("small-v", []):
-        cid = rec["id"]
-        card = t1_full.get(cid, "")
-        if not card:
-            small_bad.append("missing check card: " + cid)
+    t1_cards = re.findall(
+        r'(<section class="card[^"]*" data-id="([^"]+)">.*?</section>)', t1_page, flags=re.S
+    )
+    if len(t1_cards) != 44 + check_counts["small-v"]:
+        small_bad.append(f"small-v card count {len(t1_cards)}")
+    for full, cid in t1_cards:
+        ta = re.search(r"<textarea[^>]*>(.*?)</textarea>", full, flags=re.S)
+        if not ta:
+            small_bad.append("missing textarea: " + cid)
             continue
-        ta = re.search(r"<textarea[^>]*>(.*?)</textarea>", card, flags=re.S)
-        if not ta or html_lib.unescape(ta.group(1)) != rec["shown"]:
-            small_bad.append("textarea does not hold the shown word with the v: " + cid)
-        stripped = rec["shown"].replace("ڵ", "ل").replace("ݨ", "ن")
-        mark = re.search(r"<mark>(.*?)</mark>", card, flags=re.S)
-        if not mark or html_lib.unescape(mark.group(1)) != stripped:
-            small_bad.append("mark does not hold the word without the v: " + cid)
-        our = re.search(r"Our text now:.*?</div>", card, flags=re.S)
-        if not our or stripped not in html_lib.unescape(our.group(0)):
-            small_bad.append("Our text now does not hold the word without the v: " + cid)
+        with_v = html_lib.unescape(ta.group(1))
+        without_v = with_v.replace("\u0769", "ن").replace("\u0768", "ن").replace("ڵ", "ل")
+        def button_parts(mark):
+            b = re.search(r'<button[^>]*data-m="' + mark + r'"[^>]*>(.*?)</button>', full, flags=re.S)
+            if not b:
+                return None, ""
+            w = re.search(r'<span class="sv-word[^"]*"[^>]*>(.*?)</span>', b.group(1), flags=re.S)
+            return (html_lib.unescape(w.group(1)) if w else None), html_lib.unescape(b.group(1))
+        yes_word, yes_text = button_parts("yes")
+        no_word, no_text = button_parts("no")
+        _, unsure_text = button_parts("unsure")
+        if yes_word != with_v:
+            small_bad.append(f"yes word differs from with-v word: {cid}")
+        if no_word != without_v:
+            small_bad.append(f"no word differs from without-v word: {cid}")
+        if "With v" not in yes_text or "No v" not in no_text or "Not sure" not in unsure_text:
+            small_bad.append("button label missing: " + cid)
     add(
         "F15",
-        "Small-v check cards: no small v in Our text now or mark; textarea holds shown word",
+        "Small-v card: no Our text now; choice buttons hold the without-v and with-v words",
         not small_bad,
-        "no Our text now or mark holds ڵ or ݨ; check card visible word equals stripped gold word; textarea holds shown word"
+        f"{len(t1_cards)} cards: no Our text now, no small v in mark, yes/no buttons hold the with-v/without-v words"
         if not small_bad else "; ".join(small_bad[:8]),
     )
 
@@ -1051,6 +1061,44 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
         not parity_bad,
         "small-v, ocr-rows, kahawat-errors, dictionary-spaces, blog-language: attribute names, tag attributes, tags and classes equal"
         if not parity_bad else "; ".join(parity_bad[:8]),
+    )
+
+    # Noon with small v: U+0769 in project data, site pages, check cards and exports; no U+0768 remains.
+    noon_bad = []
+    for p, body in text.items():
+        if "\u0768" in body:
+            noon_bad.append(rel(p) + ": holds U+0768")
+    check_json_text = (HERE / "check_cards.json").read_text(encoding="utf-8")
+    if "\u0768" in check_json_text:
+        noon_bad.append("check_cards.json holds U+0768")
+    if "\u0768" in json.dumps(check_data, ensure_ascii=False):
+        noon_bad.append("check card records hold U+0768")
+    if "\u0769" not in t1_page:
+        noon_bad.append("small-v page holds no U+0769")
+    if not browser_ok:
+        noon_bad.append("browser export check unavailable")
+    else:
+        export_data = browser.get("exports", {})
+        if not export_data:
+            noon_bad.append("no exports recorded")
+        for slug, ex in export_data.items():
+            if not ex.get("no_legacy_noon"):
+                noon_bad.append(f"{slug}: export holds U+0768")
+        ccheck = browser.get("check_card_check", {})
+        if not ccheck.get("no_legacy_noon"):
+            noon_bad.append("check card export holds U+0768")
+        if not browser.get("small_v_card", {}).get("no_legacy_noon"):
+            noon_bad.append("small-v card browser export holds U+0768")
+    small_v_card = browser.get("small_v_card", {}) if browser_ok else {}
+    if browser_ok and not small_v_card.get("ok"):
+        noon_bad.append("small-v card browser test failed")
+    add(
+        "F17",
+        "Noon-v: no U+0768 in any site page, check card or export; small-v browser test passes",
+        not noon_bad,
+        "0 site text files, check_cards.json and check card records hold U+0768; all six exports, one check card "
+        "export and the small-v card export hold no U+0768; small-v card test at 390/1280 equals old export and passes intake"
+        if not noon_bad else "; ".join(noon_bad[:8]),
     )
 
     stats = {

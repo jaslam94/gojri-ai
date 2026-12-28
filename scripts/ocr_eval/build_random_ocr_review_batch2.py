@@ -41,7 +41,7 @@ EXAMPLE_ROW = 15
 EXAMPLE_NOTE = (
     "The reviewer saw that two words were joined, added a space and chose I fixed it."
 )
-KEY_CHARS = ("ݨ", "ڵ", "ھ", "۔", "،")
+KEY_CHARS = ("ݩ", "ڵ", "ھ", "۔", "،")
 
 TASK_JS = r"""
 (function () {

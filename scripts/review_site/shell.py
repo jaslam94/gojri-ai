@@ -197,6 +197,19 @@ textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px var(--a
 .card-actions .btn:nth-last-child(1 of .btn){border-radius:0 8px 8px 0}
 .card-actions .btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);position:relative;z-index:1}
 .card-actions .link-btn{margin-left:12px}
+.sv-question{margin:12px 0 0;font-weight:600;line-height:1.4}
+.sv-question .ur{display:block;font-weight:400;color:var(--muted);margin-top:2px;line-height:2;text-align:right}
+.lead .sv-lead-ur{display:block;font-size:1.05rem;line-height:2;text-align:right;margin-top:4px}
+.sv-choice{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;padding:8px 14px;text-align:center;line-height:1.2}
+.card-actions.sv-choices .sv-choice{min-width:140px;gap:4px;padding:10px 16px;line-height:1.25}
+.card-actions.sv-choices .sv-choice .sv-word{display:block;font-size:34px;line-height:1.55}
+.card-actions.sv-choices .sv-choice .sv-label{display:block;font-size:15px;font-weight:600;line-height:1.25;color:inherit}
+.card-actions.sv-choices .sv-choice .sv-label-ur{display:block;font-size:15px;font-weight:400;line-height:1.85;color:inherit}
+.sv-edit-toggle{display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;min-height:44px;width:auto;max-width:100%;margin-top:8px;padding:10px 0;background:none;border:0;color:var(--muted);font:inherit;font-size:.82rem;line-height:1.5;white-space:nowrap;text-align:left;cursor:pointer}
+.sv-edit-toggle span{text-decoration:underline;text-underline-offset:2px}
+.sv-edit-toggle .ur{display:inline;font-size:15px;line-height:1.7;color:inherit;text-decoration:underline;text-underline-offset:2px}
+.sv-edit{margin-top:10px}
+.sv-edit[hidden]{display:none}
 .checks{display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:10px}
 .checks label{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:.92rem;color:var(--muted)}
 .checks input{width:20px;height:20px;accent-color:var(--accent)}
@@ -258,6 +271,10 @@ textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px var(--a
   .task-row-sub{display:block}
   .task-row-meta,.task-row-link .progress-text{display:block}
   .task-row-link .progress-text{margin-top:2px}
+  .card-actions.sv-choices{flex-direction:column;align-items:stretch}
+  .card-actions.sv-choices .sv-choice{width:100%;margin-left:0;margin-top:-1px;border-radius:8px;white-space:normal}
+  .card-actions.sv-choices .sv-choice:first-child{margin-top:0;border-radius:8px}
+  .card-actions.sv-choices .sv-choice:nth-last-child(1 of .btn){border-radius:8px}
 }
 @media (max-width:560px){
   .bottom-in{gap:6px 8px}
@@ -343,8 +360,8 @@ COMMON_JS = r"""
     if (m === "ok") return "Correct as shown";
     if (m === "wrong") return "I fixed it";
     if (m === "unsure") return "Not sure";
-    if (m === "yes") return "Yes, add the v";
-    if (m === "no") return "No v here";
+    if (m === "yes") return "With v";
+    if (m === "no") return "No v";
     if (m === "fixed") return "I fixed it";
     if (m === "gju") return "Gojri";
     if (m === "urd") return "Urdu";
@@ -658,7 +675,7 @@ RULES = (
         "لفظوں کے بیچ فاصلہ معنی کے مطابق رکھیں۔ اگر چھپائی میں دو لفظ جڑے ہوں، تب بھی ان کے بیچ فاصلہ دیں۔",
     ),
     (f"Put a space after {ar('۔')} and after {ar('،')}.", "۔ اور ، کے بعد ایک فاصلہ دیں۔"),
-    (f"{ar('ن')} with a small v on top is written {ar('ݨ')}.", "جس ن کے اوپر چھوٹا وی ہو، اسے ݨ لکھیں۔"),
+    (f"{ar('ن')} with a small v on top is written {ar('ݩ')}.", "جس ن کے اوپر چھوٹا وی ہو، اسے ݩ لکھیں۔"),
     (f"{ar('ل')} with a small v on top is written {ar('ڵ')}.", "جس ل کے اوپر چھوٹا وی ہو، اسے ڵ لکھیں۔"),
     (
         f"{ar('ھ')} (do-chashmi he) is a different letter from {ar('ہ')}. Keep the one the print shows.",
@@ -691,7 +708,7 @@ def rules_box() -> str:
         '<details id="rules" class="box rules">'
         '<summary>Spelling rules <span class="ur" lang="ur" dir="rtl">ہجے کے قواعد</span></summary>'
         f'<ol class="rules-list">{rows}</ol>'
-        f'<p class="note">To type {ar("ݨ")} or {ar("ڵ")}, use the letter buttons above each text box. A tap puts the letter at the cursor.</p>'
+        f'<p class="note">To type {ar("ݩ")} or {ar("ڵ")}, use the letter buttons above each text box. A tap puts the letter at the cursor.</p>'
         "</details>"
     )
 
@@ -705,7 +722,7 @@ def howto_box(slug: str, inner: str) -> str:
 
 
 KEY_CHARS = (
-    ("ݨ", "Insert noon with small v"),
+    ("ݩ", "Insert noon with small v"),
     ("ڵ", "Insert lam with small v"),
     ("ھ", "Insert do-chashmi he"),
     ("۔", "Insert full stop"),
@@ -950,7 +967,7 @@ def task_page(
     title_html: str | None = None,
 ) -> str:
     type_help = (
-        f'<p class="type-help">To type {ar("ݨ")} or {ar("ڵ")}, use the letter buttons above each text box. A tap puts the letter at the cursor.</p>'
+        f'<p class="type-help">To type {ar("ݩ")} or {ar("ڵ")}, use the letter buttons above each text box. A tap puts the letter at the cursor.</p>'
         if show_type_help else ""
     )
     body = (

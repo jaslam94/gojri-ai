@@ -4,7 +4,7 @@
   py -3 -X utf8 scripts/review/summarize_review.py marks.json --out data/review/summary.md
 
 Writes Markdown. The console cannot print Arabic script, so use --out and read the file.
-Letter changes treat ݨ (U+0768) and ݩ (U+0769) as one letter. Spelling is not normalised.
+Letter changes fold ݨ (U+0768) into ݩ (U+0769). Spelling is not normalised.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-SAME_LETTER = {"ݩ": "ݨ"}
+SAME_LETTER = {"ݨ": "ݩ"}
 
 
 def norm(s: str) -> str:

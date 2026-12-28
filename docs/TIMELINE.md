@@ -57,7 +57,7 @@ later correction is noted.
   found by outline hash and placed on the nearest letter. Mark error on 30 checked cards falls from 67% to 14%. The
   same glyphs appear in about 30 books of the collection. Gojri-Ghazal gold page: 11 of 11 readable marks right.
 - **15 Nov.** The speaker checks 30 more cards (33 of 34 marks right on the wrong cards). Ruling: write the small "v"
-  of the print, ݨ over ن and ڵ over ل. The Ghazal gold page is corrected to match the print. Test: the PDF text layer
+  of the print, ݩ over ن and ڵ over ل. The Ghazal gold page is corrected to match the print. Test: the PDF text layer
   holds no word spaces.
 - **16 Nov.** Word spacing rule: spaces follow meaning, not the print. A space follows ۔ and ،.
 - **17 Nov.** Research note on how the FLI literature corpus was made: no method and no error rate are published.
@@ -73,7 +73,7 @@ later correction is noted.
   - The machine OCR text of four full books is published in `data/ocr-output/` for Gojri speakers to review, with
     an accuracy and AI-use notice in every public document.
   - Third-party datasets are no longer tracked.
-  - Scorer fix: ݨ now counts as an Arabic letter.
+  - Scorer fix: ݩ now counts as an Arabic letter.
   - The UTRNet test now takes a fixed seed, because UTRNet's dropout stays on at inference.
   - Re-scored numbers: bake-off 17.8%, 22.6% and 13.0%; pipeline 3.7%; UTRNet 2.1% (2.0% to 2.2% over five seeds).
   - Duplicate PDFs removed. Every page of every PDF was compared by image, not only by file hash. Besides the 8
@@ -143,8 +143,8 @@ later correction is noted.
   speaker.
 - **25 Dec (InPage text).** The only Gojri InPage file that the search found online (Tafsir, Para 3, no license, kept local) is decoded
   and aligned with its printed PDF. Plain UTRNet: 4.28% letter error with the small v, 3.25% without; it cannot write
-  ڵ or ݨ.
-- **26 Dec (ڵ and ݨ).** UTRNet's output layer gets ڵ and ݨ, trained on Para 3 plus six other books. Letter error on the
+  ڵ or ݩ.
+- **26 Dec (ڵ and ݩ).** UTRNet's output layer gets ڵ and ݩ, trained on Para 3 plus six other books. Letter error on the
   Para 3 test pages falls from 3.50% to 2.30%; the random rows, Kahawat cards and dictionary stay within the limits.
   The gold texts lack the v that the print shows, so a 44-word check page waits for the speaker. New rule: every
   project file is made inside the repository.
@@ -153,6 +153,9 @@ later correction is noted.
   link. Credits come from the title pages of the 34 source books. Common Voice audio and the FLI corpus stay off the
   site. A task comes off the site when its review is done. Later on 28 Dec: hidden check cards with known answers, a
   size limit on returned files, and a new green and white design.
+- **28 Dec (noon with small v is U+0769).** The speaker ruled that ݨ (U+0768) is not a Gojri letter. A ن with the printed
+  small v is ݩ (U+0769), like ڵ for ل. Project data, site pages and exports use ݩ; scorers and `intake.py` fold U+0768
+  to U+0769. FLI corpus: ݩ 1,436, ݨ 0. `scripts/swap_noon_v.py` swapped 2,803 characters in 399 files.
 
 ## Not started yet
 

@@ -1,11 +1,11 @@
 """Training labels for the UTRNet output-layer fine-tune from the Para 3 InPage pairs.
 
 Input: the rows of score_inp.py --out (matched rows: block, row, tstart and the truth letters t) and the InPage text.
-For each matched row the label is the stretch of the fixed InPage text (fix_truth with same=False: ݨ and ڵ kept) from the
+For each matched row the label is the stretch of the fixed InPage text (fix_truth with same=False: ݩ and ڵ kept) from the
 first to the last aligned letter, widened to whole words (at most 3 letters), with the marks after the last letter and the punctuation at an end where the OCR
 row also has punctuation, whitespace made one space. Digits become the
 Persian forms that UTRNet has (۰ to ۹). A row is left out when its label holds a character that UTRNet does not have
-(with ڵ and ݨ added), for example the ﷺ sign, or when the OCR row has 4 or more letters beyond the label at one end. Small signs are mapped or removed first (MAP, DROP).
+(with ڵ and ݩ added), for example the ﷺ sign, or when the OCR row has 4 or more letters beyond the label at one end. Small signs are mapped or removed first (MAP, DROP).
 
 Page split, fixed before any training (plans/PLAN-utrnet-gojri-letters-finetune-20261226.md):
 test pages 3 6 11 14 19 22 27 30, validation pages 1 8 17 24, training the other 20 pages.
@@ -26,7 +26,7 @@ import score_inp as S  # noqa: E402
 
 TEST = {3, 6, 11, 14, 19, 22, 27, 30}
 VAL = {1, 8, 17, 24}
-NEW = "ڵݨ"
+NEW = "ڵݩ"
 DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "۰۱۲۳۴۵۶۷۸۹")
 # Signs UTRNet does not have. Mapped to its own form, or removed from the label (the model then writes a blank there).
 MAP = {"\u06E1": "\u0652", "\u2212": "-", "\u2026": "..."}  # small high dotless head of khah = sukun; minus; ellipsis
@@ -129,7 +129,7 @@ def main():
     print("rows kept", len(kept), dict(cnt), "letters", dict(lt))
     print("dropped", dict(dropped), "unknown characters", dict(bad))
     v = collections.Counter(c for k in kept for c in k["label"] if c in NEW)
-    print("ڵ and ݨ in labels:", dict(v))
+    print("ڵ and ݩ in labels:", dict(v))
 
 
 if __name__ == "__main__":

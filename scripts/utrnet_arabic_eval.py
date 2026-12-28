@@ -8,7 +8,7 @@ is read by UTRNet-Large (CPU, no training) and the outputs are joined.
 
 Score: Arabic-letter error against the user's fix (`text_fix`). Both sides are
 NFC-normalised, short-vowel marks removed, only Arabic and Arabic Supplement
-characters kept (spaces and Latin dropped), then ك=ک, ه=ہ and ݩ=ݨ are folded
+characters kept (spaces and Latin dropped), then ك=ک, ه=ہ and ݨ=ݩ are folded
 (ھ stays separate). Error
 is the Levenshtein distance (insert, delete, substitute) summed over the lines,
 divided by the number of reference letters.
@@ -108,8 +108,8 @@ def utrnet_read(img):
 
 
 MARKS = re.compile(r"[ً-ٰٟۖ-ۭؐ-ؚ]")
-ARAB = re.compile(r"[؀-ۿݐ-ݿ]")  # Arabic and Arabic Supplement (the supplement holds ݨ, Gojri retroflex noon)
-FOLD = str.maketrans({"ك": "ک", "ه": "ہ", "ݩ": "ݨ"})
+ARAB = re.compile(r"[؀-ۿݐ-ݿ]")  # Arabic and Arabic Supplement (the supplement holds ݩ, Gojri noon with small v)
+FOLD = str.maketrans({"ك": "ک", "ه": "ہ", "ݨ": "ݩ"})
 
 
 def arabic(s):

@@ -49,7 +49,7 @@ STRICT RULES & GOJRI ORTHOGRAPHY GUIDELINES:
 1. GOJRI SPELLING & LETTER PRESERVATION (DO NOT NORMALISE TO URDU):
    - Keep Gojri word endings (-و like آپنو, آٹو, آتھرنو, ابھارو). Do NOT convert -و to -ا or -ے۔
    - Keep Gojri vocabulary intact (e.g., مُنہ, هنڄو, دھُپ, ھُدرو, پوهچنو, پڑکل, نکیڑنی).
-   - Preserve retroflexes (ٹ, ڈ, ڑ, ݨ).
+   - Preserve retroflexes (ٹ, ڈ, ڑ, ݩ).
    - Keep the correct heh forms as printed:
      * goal heh (ہ)
      * do-chashmi heh (ھ) in aspirated sounds (دھ, بھ, تھ, کھ, پھ, جھ, چھ, گھ)

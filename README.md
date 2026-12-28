@@ -56,7 +56,8 @@ The dated history is in [`docs/TIMELINE.md`](docs/TIMELINE.md). The full experim
 ## Main results
 
 All OCR scores below are **Arabic-letter error**: Levenshtein distance over the Arabic-script letters only, with
-short vowel marks, spaces and Latin text left out, and ك=ک, ه=ہ, ݩ=ݨ treated as equal (ھ stays separate). We do not
+short vowel marks, spaces and Latin text left out, and ك=ک, ه=ہ treated as equal, with the old noon small-v code
+point folded to ݩ (U+0769) (ھ stays separate). We do not
 report whole-line character error for the dictionary, because English is 87% of its characters and hides the Nastaliq
 errors.
 
@@ -68,7 +69,7 @@ errors.
 | Short vowel marks from the PDF's own mark glyphs, 30 Kahawat-Kosh cards | Mark error 67% (UTRNet alone) to 8% (3 of 36) | 36 marks checked by the speaker. | `LOG.md`, 2026-11-11 |
 | Line-by-line OCR sheet, Kahawat-Kosh page 50 | 0.9% character error, 17.5% word error | 20 gold lines; nearly all word errors are spaces. | `LOG.md`, 2026-10-24 |
 | Word spacing: character n-gram space inserter, 100 locked Kahawat-Kosh cards | Space errors **116 to 52**; precision 90.9%, recall 95.0%; 45 of 79 scored cards exact (24 before) | Short Gojri idioms. Settings chosen by cross-validation on the other 100 cards; scored once. Prose check: of 67 added spaces on 55 Banjara and Dil-Darya cards, 32 right and 35 wrong. | `LOG.md`, 2026-11-23; `data/reviews/kahawat-spacing/test_log.tsv` |
-| Language ID, Gojri or Urdu lines: character n-gram, group cross-validation | 78.4% accuracy, macro F1 76.5; Gojri precision 91%, recall 77% | Labels come free from the sources. Short idioms 51.1% right; lines of 61 or more letters 97.5%. The marker letters ݨ ݩ ڵ alone: Gojri precision 100%, recall 12.6%. | `LOG.md`, 2026-11-23; `plans/RESEARCH-urdu-gojri-language-id-and-mixed-spacing.md` |
+| Language ID, Gojri or Urdu lines: character n-gram, group cross-validation | 78.4% accuracy, macro F1 76.5; Gojri precision 91%, recall 77% | Labels come free from the sources. Short idioms 51.1% right; lines of 61 or more letters 97.5%. The marker letters ݩ and ڵ alone: Gojri precision 100%, recall 12.6%. | `LOG.md`, 2026-11-23; `plans/RESEARCH-urdu-gojri-language-id-and-mixed-spacing.md` |
 | OCR of random rows (Banjara, Dil-Darya) against the speaker's check | Letters **0.60%** (31 of 5,142), short vowel marks 5.6% (7 of 126); 173 of 1,314 spaces missing and 9 extra; 42 of 120 rows with no difference | 120 random rows from all pages of two born-digital books. These books were used in design work. Rows marked OK count the OCR text as truth. Run before the گ fix. | [`data/reviews/random-ocr-rows/`](data/reviews/random-ocr-rows/README.md) |
 | Language ID on those books: the same tagger against the speaker's tags | 76.1% accuracy; Urdu precision 13.6% ("always Gojri": 88.6%) | 255 prose rows tagged Gojri or Urdu; 142 of the 262 tagged rows come from a few pages. | `LOG.md`, 2026-11-24 |
 | Speech recognition: Whisper-small, fine-tuned | **22.7% word error**, 8.3% character error (no fine-tune: 73.8%, 33.2%); unseen speakers 21.6% | Common Voice Gujari, official test set (623 clips; no identical sentence in training; after normalisation 4 of 623 test clips (0.6%) have the same text as a training clip, 3 of them from speaker S6, who is not in training); 9,041 training clips from 3 speakers; Urdu language token; marks and punctuation removed before scoring; one run. | [`scripts/asr/`](scripts/asr/README.md) |

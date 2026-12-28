@@ -43,7 +43,7 @@ name or nickname as credit. The speaker's labels in `data/reviews/` are the refe
 - Write letters and marks as printed.
 - Put word spaces where the meaning has a word break, even where the print runs words together.
 - ك and ک, and ه and ہ, count as the same letter. ھ is a separate letter.
-- Write ݨ and ڵ where the print shows a small "v" over ن or ل.
+- Write ݩ and ڵ where the print shows a small "v" over ن or ل.
 - Put a space after ۔ and ،.
 - Keep one printed line per row; a TAB separates the two halves of a verse line.
 - Use `[...]` to describe a picture or ornament, and `[[...]]` only for a word you cannot read.

@@ -1,4 +1,4 @@
-"""Training rows from other books for the ڵ and ݨ output rows (second Bmin try, 2026-12-26).
+"""Training rows from other books for the ڵ and ݩ output rows (second Bmin try, 2026-12-26).
 
 Bmin trained on Para 3 only, and the new rows fired on other print with no small v (local/inpage-test/README.md). These
 rows give the layer other print, mostly without a v (negatives), some with one (Gojri-Afsana, from the PDF marks).
@@ -12,7 +12,7 @@ Kahawat rows that touch one of the 200 spacing cards, the whole Gojri-Ghazal boo
 Split by page: val = page number % 7 == 0, rest train. Kahawat rows are cut at 200 DPI from the column line + 2 px to
 80% of the page width, as check_other_books.py cuts the cards; the crop is saved as PNG.
 Gojri-Afsana turned out unusable as a label source: the PDF marks miss many v glyphs of that book (the print shows
-`دیکھݨ`, `دیݨ`, `جھوڵی` where the run text has ن and ل), so its rows teach the layer to suppress real v letters. The
+`دیکھݩ`, `دیݩ`, `جھوڵی` where the run text has ن and ل), so its rows teach the layer to suppress real v letters. The
 BminN layer was trained on the file without it: grep -v '"book": "Gojri-Afsana"' -> labels_other_noafsana.jsonl.
 Output: <out>/labels_other.jsonl (id, book, page, split, crop, label, src), the same fields as build_labels.py writes.
 Run: py -3 -X utf8 scripts/ocr_eval/inpage/other_rows.py --glyphs local/ocr-tools/utrnet/UrduGlyphs.txt --out local/inpage-test/ft/other
@@ -34,12 +34,12 @@ PROSE = {"Banjara": ("prose-aws-full2", 250), "Dil-Darya": ("prose-aws-full2", 1
 N_KAHAWAT = 300
 GOLD_KAHAWAT_PAGE = 50
 LATIN = re.compile(r"[A-Za-z0-9\t]")
-BAD_V = re.compile(r"(^|[ لن])[ڵݨ]")   # the run put the v as an extra letter (نالڵ) or alone: label not safe
+BAD_V = re.compile(r"(^|[ لن])[ڵݩ]")   # the run put the v as an extra letter (نالڵ) or alone: label not safe
 KAHAWAT_FIRST_BODY_PAGE = 10           # pages before it are title and front matter
 
 
 def ok_text(t, charset):
-    t = " ".join(t.split())
+    t = " ".join(t.split()).replace("\u0768", "\u0769")
     if LATIN.search(t) or sum(ch.isalpha() for ch in t) < 10 or BAD_V.search(t):
         return None
     return t if all(ch in charset for ch in t) else None
@@ -52,7 +52,7 @@ def main():
     ap.add_argument("--seed", type=int, default=20261226)
     a = ap.parse_args()
     rnd = random.Random(a.seed)
-    charset = set("".join(s.strip("\n") for s in open(a.glyphs, encoding="utf-8")) + " ") | {"ڵ", "ݨ"}
+    charset = set("".join(s.strip("\n") for s in open(a.glyphs, encoding="utf-8")) + " ") | {"ڵ", "ݩ"}
     out = Path(a.out).resolve()
     (out / "crops").mkdir(parents=True, exist_ok=True)
 
@@ -70,10 +70,10 @@ def main():
     def add(book, page, row, crop, label, src):
         rows.append({"id": f"{book}|{page}|{row}", "book": book, "page": page,
                      "split": "val" if page % 7 == 0 else "train", "crop": str(crop), "label": label, "src": src})
-        stats.setdefault(book, {"rows": 0, "ڵ": 0, "ݨ": 0})
+        stats.setdefault(book, {"rows": 0, "ڵ": 0, "ݩ": 0})
         stats[book]["rows"] += 1
         stats[book]["ڵ"] += label.count("ڵ")
-        stats[book]["ݨ"] += label.count("ݨ")
+        stats[book]["ݩ"] += label.count("ݩ")
 
     # 1. speaker-checked review rows (their pages are not in the random-row set: checked below)
     for k, v in review.items():

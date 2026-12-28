@@ -61,7 +61,7 @@ Heh forms count as different letters in the scorer: a plain heh (ہ), the Arabic
 
 - `v1.0`: the first release (September 2026).
 - `v2.0` (November 2026): five words in three gold files change from ه to ھ after checking the printed pages: `dict_alif` (ھور, ھوا, مھارو), `gojri_adbiyaat` (برھنوسیال) and `nazir_spread_b_left` (بَھلا). Gemini 3.6 Flash pooled word error moves from 17.1% to 17.3%, and its `dict_alif` score from 23.5% to 26.1%. Composer `dict_alif` moves from 10.1% to 9.2%. Other scores do not change.
-- Ghazal correction (15 November 2026): eleven words in `gojri_ghazal` now follow the small "v" that the print draws over ل and ن. Six words take ڵ (for example نال to ناڵ) and five take ݨ (for example کرن to کرݨ). The models wrote the plain letters, so every page score on `gojri_ghazal` rises: Gemini 12.4% to 14.7%, Sonnet 13.3% to 16.5%, Composer 14.2% to 16.5%. Pooled: Gemini 17.3% to 17.8%, Sonnet 22.0% to 22.6%, Composer 12.6% to 13.0%.
+- Ghazal correction (15 November 2026): eleven words in `gojri_ghazal` now follow the small "v" that the print draws over ل and ن. Six words take ڵ (for example نال to ناڵ) and five take ݩ (for example کرن to کرݩ). The models wrote the plain letters, so every page score on `gojri_ghazal` rises: Gemini 12.4% to 14.7%, Sonnet 13.3% to 16.5%, Composer 14.2% to 16.5%. Pooled: Gemini 17.3% to 17.8%, Sonnet 22.0% to 22.6%, Composer 12.6% to 13.0%.
 
 Bulk vision OCR remains paused because an error rate of 17% without human verification introduces too many errors into corpus text.
 

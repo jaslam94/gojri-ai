@@ -1,7 +1,7 @@
-"""Build a local page where the speaker checks the small v (ڵ, ݨ) on the 12 OCR gold pages.
+"""Build a local page where the speaker checks the small v (ڵ, ݩ) on the 12 OCR gold pages.
 
-Why: the gold texts were written before the ڵ/ݨ rule (only Gojri-Ghazal was corrected later). The UTRNet output layer
-trained on the Para 3 InPage pairs (local weights large_gojri_BminN.pth) reads ڵ and ݨ, and on two pages the print shows
+Why: the gold texts were written before the ڵ/ݩ rule (only Gojri-Ghazal was corrected later). The UTRNet output layer
+trained on the Para 3 InPage pairs (local weights large_gojri_BminN.pth) reads ڵ and ݩ, and on two pages the print shows
 the v where the gold text has plain ل or ن (local/inpage-test/README.md, 2026-12-26). The gold text is the speaker's, so
 only the speaker adds the v.
 Cards: every gold word that the model reads with a v the gold word lacks. Word match: difflib over the page word lists
@@ -85,6 +85,13 @@ SITE_JS = r"""
     var n = cards.filter(function (c) { return !!marks[c.dataset.id]; }).length;
     GR.setProgress(n, cards.length);
   }
+  function setEdit(c, open) {
+    var edit = c.querySelector(".sv-edit");
+    var toggle = c.querySelector(".sv-edit-toggle");
+    if (!edit) return;
+    edit.hidden = !open;
+    if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
+  }
   function paint(c) {
     var id = c.dataset.id;
     var ta = c.querySelector("textarea");
@@ -97,13 +104,25 @@ SITE_JS = r"""
     c.querySelectorAll("button[data-m]").forEach(function (b) {
       b.setAttribute("aria-pressed", m && b.dataset.m === m.m ? "true" : "false");
     });
-    ta.value = m ? m.text : ta.defaultValue;
+    var proposed = ta.defaultValue;
+    var text = m ? m.text : proposed;
+    ta.value = text;
+    if (m && text !== proposed) setEdit(c, true);
     count();
   }
   cards.forEach(function (c) {
     var id = c.dataset.id;
     var ta = c.querySelector("textarea");
     var proposed = ta.defaultValue;
+    var toggle = c.querySelector(".sv-edit-toggle");
+    if (toggle) {
+      toggle.addEventListener("click", function () {
+        var edit = c.querySelector(".sv-edit");
+        var opening = edit ? edit.hidden : false;
+        setEdit(c, opening);
+        if (opening) ta.focus();
+      });
+    }
     c.querySelectorAll("button[data-m]").forEach(function (b) {
       b.addEventListener("click", function () {
         marks[id] = { m: b.dataset.m, proposed: proposed, text: ta.value };
@@ -166,9 +185,9 @@ def words(text):
 def v_spots(w):
     """[(letter index in the folded word, v char, folded letters of the word)]."""
     nfc = unicodedata.normalize("NFC", w)
-    nfc = nfc.replace("لڵ", "ڵ").replace("نݨ", "ݨ").replace("نݩ", "ݩ")  # the model sometimes doubles the letter (نالڵ)
+    nfc = nfc.replace("لڵ", "ڵ").replace("نݨ", "ݩ").replace("نݩ", "ݩ")  # the model sometimes doubles the letter (نالڵ)
     f, idx = letters(nfc)
-    return [(p, "ݨ" if nfc[k] in "ݨݩ" else "ڵ", f) for p, k in enumerate(idx) if nfc[k] in V]
+    return [(p, "ݩ" if nfc[k] in "ݨݩ" else "ڵ", f) for p, k in enumerate(idx) if nfc[k] in V]
 
 
 def put_v(gold_word, model_word):
@@ -432,6 +451,44 @@ def write_site(site_dir: Path, site_rows: list[dict], pages: dict, align_utr=Non
     img_dir = task_dir / "img"
     img_dir.mkdir(parents=True, exist_ok=True)
 
+    def render_card(c, picture):
+        meta = (
+            f'{html.escape(c["book_title"])} &middot; page {html.escape(c["page_label"])} '
+            f'&middot; printed line {c["gold_line"] + 1}'
+        )
+        with_v = c["proposed"]
+        without_v = with_v.replace("\u0768", "ن").replace("\u0769", "ن").replace("ڵ", "ل")
+        edit_id = "sv-edit-" + c["id"].replace("|", "_")
+        return (
+            f'<section class="card" data-id="{html.escape(c["id"], quote=True)}">'
+            + shell.card_top(0, 0, meta)
+            + picture
+            + f'<div class="ctx" dir="rtl" lang="ur">{_gold_line_html(c)}</div>'
+            + '<p class="sv-question"><span class="sv-q-en">Does the word in the yellow box have a small v?</span>'
+            + '<span class="ur" lang="ur" dir="rtl">کیا پیلے خانے والے لفظ پر چھوٹا وی ہے؟</span></p>'
+            + '<div class="card-actions sv-choices">'
+            + '<button type="button" class="btn sv-choice" data-m="yes">'
+            + f'<span class="sv-word ur" lang="ur" dir="rtl">{html.escape(with_v)}</span>'
+            + '<span class="sv-label">With v</span>'
+            + '<span class="sv-label-ur ur" lang="ur" dir="rtl">وی کے ساتھ</span></button>'
+            + '<button type="button" class="btn sv-choice" data-m="no">'
+            + f'<span class="sv-word ur" lang="ur" dir="rtl">{html.escape(without_v)}</span>'
+            + '<span class="sv-label">No v</span>'
+            + '<span class="sv-label-ur ur" lang="ur" dir="rtl">وی کے بغیر</span></button>'
+            + '<button type="button" class="btn sv-choice sv-choice-unsure" data-m="unsure">'
+            + '<span class="sv-label">Not sure</span>'
+            + '<span class="sv-label-ur ur" lang="ur" dir="rtl">پتہ نہیں</span></button>'
+            + "</div>"
+            + f'<button type="button" class="sv-edit-toggle" aria-expanded="false" aria-controls="{edit_id}">'
+            + '<span class="sv-toggle-en">The word is different? Type it</span>'
+            + '<span class="ur" lang="ur" dir="rtl">لفظ مختلف ہے؟ لکھیں</span></button>'
+            + f'<div class="sv-edit" id="{edit_id}" hidden>'
+            + shell.keys_row()
+            + f'<textarea rows="1" spellcheck="false" dir="rtl" lang="ur" aria-label="Word with the small v">'
+            + f'{html.escape(with_v)}</textarea>'
+            + "</div></section>"
+        )
+
     cards = []
     for i, c in enumerate(site_rows):
         picture = ""
@@ -444,26 +501,7 @@ def write_site(site_dir: Path, site_rows: list[dict], pages: dict, align_utr=Non
             )
         else:
             picture = '<p class="meta">No row picture for this page: look at the page image.</p>'
-        meta = (
-            f'{html.escape(c["book_title"])} &middot; page {html.escape(c["page_label"])} '
-            f'&middot; printed line {c["gold_line"] + 1}'
-        )
-        cards.append(
-            f'<section class="card" data-id="{html.escape(c["id"], quote=True)}">'
-            + shell.card_top(i + 1, len(site_rows), meta)
-            + picture
-            + f'<div class="ctx" dir="rtl" lang="ur">{_gold_line_html(c)}</div>'
-            f'<div class="meta">Our text now: {shell.ar(c["gold_word"])}. The box holds the word with the small v. '
-            "Fix it if needed.</div>"
-            + shell.keys_row()
-            + f'<textarea rows="1" spellcheck="false" dir="rtl" lang="ur" aria-label="Word with the small v">'
-            f'{html.escape(c["proposed"])}</textarea>'
-            '<div class="card-actions">'
-            '<button type="button" class="btn" data-m="yes">Yes, add the v</button>'
-            '<button type="button" class="btn" data-m="no">No v here</button>'
-            '<button type="button" class="btn" data-m="unsure">Not sure</button>'
-            "</div></section>"
-        )
+        cards.append(render_card(c, picture))
 
     check_records = check_cards.load_check_cards()["tasks"]["small-v"]
     check_html = []
@@ -491,16 +529,9 @@ def write_site(site_dir: Path, site_rows: list[dict], pages: dict, align_utr=Non
             line_text = gold_lines[line_no]
             tokens = line_text.split()
             shown_word = rec["shown"]
-            display_word = shown_word.replace("ڵ", "ل").replace("ݨ", "ن")
+            display_word = shown_word.replace("\u0768", "ن").replace("\u0769", "ن").replace("ڵ", "ل")
             shown_tokens = list(tokens)
             shown_tokens[wi] = display_word
-            before = " ".join(shown_tokens[:wi])
-            after = " ".join(shown_tokens[wi + 1:])
-            shown_line_html = (
-                (html.escape(before) + " " if before else "")
-                + f"<mark>{html.escape(display_word)}</mark>"
-                + (" " + html.escape(after) if after else "")
-            )
             ridx = row_line_map[line_no]
             ra, rb = rows_g[ridx]
             y0, y1 = oy + ra - 8, oy + rb + 8
@@ -522,22 +553,16 @@ def write_site(site_dir: Path, site_rows: list[dict], pages: dict, align_utr=Non
                 f"img/{name}", w, h, f"Printed row from {gz_title}, page {gz_page_label}",
                 fit=fit, focus=focus,
             )
-            meta = f'{html.escape(gz_title)} &middot; page {html.escape(gz_page_label)} &middot; printed line {line_no + 1}'
-            check_html.append(
-                f'<section class="card" data-id="{html.escape(cid, quote=True)}">'
-                + shell.card_top(0, 0, meta)
-                + picture
-                + f'<div class="ctx" dir="rtl" lang="ur">{shown_line_html}</div>'
-                + f'<div class="meta">Our text now: {shell.ar(display_word)}. The box holds the word with the small v. Fix it if needed.</div>'
-                + shell.keys_row()
-                + f'<textarea rows="1" spellcheck="false" dir="rtl" lang="ur" aria-label="Word with the small v">'
-                + f'{html.escape(shown_word)}</textarea>'
-                + '<div class="card-actions">'
-                + '<button type="button" class="btn" data-m="yes">Yes, add the v</button>'
-                + '<button type="button" class="btn" data-m="no">No v here</button>'
-                + '<button type="button" class="btn" data-m="unsure">Not sure</button>'
-                + "</div></section>"
-            )
+            check_row = {
+                "id": cid,
+                "book_title": gz_title,
+                "page_label": gz_page_label,
+                "gold_line": line_no,
+                "gold_word": display_word,
+                "gold_line_text": " ".join(shown_tokens),
+                "proposed": shown_word,
+            }
+            check_html.append(render_card(check_row, picture))
         gdoc.close()
     all_cards = check_cards.merge_cards(cards, check_html)
     total = len(all_cards)
@@ -584,15 +609,13 @@ def write_site(site_dir: Path, site_rows: list[dict], pages: dict, align_utr=Non
     credits_section = '<h2 id="credits">Credits</h2><ul>' + "".join(credit_items) + "</ul>" + credits.note_html()
 
     lead = (
-        "Look at the printed row. The yellow box marks the word to check. The text box holds that word with the "
-        "small v. If the print shows the small v, edit the word if needed, then choose <b>Yes, add the v</b>. "
-        "If the print has no v, choose <b>No v here</b>. If you cannot tell, choose <b>Not sure</b>. "
-        "Your work saves in this browser by itself."
+        "Tap the word as the picture shows it. To type a different word, tap 'The word is different?'"
+        ' <span class="ur sv-lead-ur" lang="ur" dir="rtl">لفظ کو تصویر کے مطابق دبائیں۔ مختلف لفظ لکھنے کے لیے ”لفظ مختلف ہے؟“ دبائیں۔</span>'
     )
     howto = (
-        "<p>Start with one card. The yellow box in the printed row marks the word to check. "
-        "The text box holds the word with the small v. If the print shows the v, edit the word if needed and choose "
-        "<b>Yes, add the v</b>. If the print has no v, choose <b>No v here</b>. If you cannot tell, choose "
+        "<p>Start with one card. The yellow box in the printed row marks the word to check. If the print shows a "
+        "small v on the word, choose <b>With v</b>. If the print has no small v, choose <b>No v</b>. If the word is "
+        "different, choose <b>The word is different? Type it</b> and type the word. If you cannot tell, choose "
         "<b>Not sure</b>.</p>" + example
     )
     task_js = SITE_JS.replace("__STORE_KEY__", SITE_KEY).replace("__SLUG__", SITE_SLUG)
@@ -612,6 +635,7 @@ def write_site(site_dir: Path, site_rows: list[dict], pages: dict, align_utr=Non
         credits_section,
         task_js,
         title_html=SITE_TITLE_HTML,
+        show_type_help=False,
     )
     out = task_dir / "index.html"
     out.write_text(page_html, encoding="utf-8")
@@ -717,7 +741,7 @@ document.getElementById("dl").onclick=()=>{const blob=new Blob([JSON.stringify(m
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="gold_v_marks.json";a.click()};count();'''
     page = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>Small v on the gold pages</title><style>{css}</style></head><body>'
-            '<header><b>Small v (ڵ, ݨ) on the gold pages</b> &middot; <span id="count"></span> '
+            '<header><b>Small v (ڵ, ݩ) on the gold pages</b> &middot; <span id="count"></span> '
             '<button id="dl">Download gold_v_marks.json</button></header><main>'
             f'<p>{len(cards)} words. The new OCR model reads a small v on these words; the gold text has none. Find the word in the '
             'printed row (the yellow word in the gold line under the picture; scroll the picture sideways if needed). '

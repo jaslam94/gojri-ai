@@ -71,7 +71,7 @@ BaltiVoice project did the same for Balti with 16.8 hours) and the fastest route
   but it then finds only 34% of the missing spaces. On 106 verse-row cards it added 79 right and 49 wrong spaces.
 - **A pesh over ک reads as گ.** The PDF draws a different glyph for a true گُ, so the fix needs no model
   (`scripts/ocr_eval/pdf_marks/gaf_fix.py`). Random-row letter error 0.6% to 0.5%, a small test.
-- **UTRNet can learn ڵ and ݨ from one InPage text** (2026-12-26). The only Gojri `.inp` file our search found (Tafsir,
+- **UTRNet can learn ڵ and ݩ from one InPage text** (2026-12-26). The only Gojri `.inp` file our search found (Tafsir,
   Para 3, no license, kept local) gives true labels for its printed PDF. Training only two new rows of the output
   layer, with rows of six other books as negatives, cut letter error on the test pages from 3.50% to 2.30% and passed
   the checks on the random rows, the Kahawat cards and the dictionary. The gold pages lack the v that the print shows,
@@ -87,7 +87,7 @@ BaltiVoice project did the same for Balti with 16.8 hours) and the fastest route
    speaker's gold text is pending. Then run the page pipeline once, with no tuning, and publish the number.
 3. **Test on an unseen book and on photographed scans.** Report the result either way. The image-only books (1,153
    pages) need this before any bulk run. These pages have no PDF marks, so the small v must come from the reader: the
-   UTRNet layer with ڵ and ݨ is the candidate once the speaker has checked the v on the gold pages
+   UTRNet layer with ڵ and ݩ is the candidate once the speaker has checked the v on the gold pages
    (`local/gold-v-review/gold_v_review.html`) and it passes the gold check.
 4. **Word spacing.** The rule is decided (spaces follow meaning). The n-gram inserter works on idioms. It is not good
    enough for prose or verse, and a line language tag does not fix cuts in Urdu words inside Gojri rows. It needs more
@@ -179,7 +179,7 @@ Adapt an existing Urdu-capable model to Gojri with transfer learning (for exampl
   already read in the other copy.
 - **Quran translation (717 pages).** Broken text layer. The glyph-id table is paused; page OCR is the likely path.
 - **Orthography.** Gojri has no standard spelling. Rulings so far follow the print: word-initial ھ as printed, ك and
-  ک equal, ه and ہ equal, ھ separate, ݨ and ڵ where the print shows the small "v", a space after ۔ and ،, word spaces
+  ک equal, ه and ہ equal, ھ separate, ݩ and ڵ where the print shows the small "v", a space after ۔ and ،, word spaces
   by meaning. Before Stage 3, compare with the spelling of the Common Voice sentences and FLI's proposals, and keep
   one convention across the project.
 - **PDF licensing.** The PDF collection on Hugging Face stays private. The project shares only derived text, with a

@@ -34,6 +34,8 @@ from review_site import check_cards, shell  # noqa: E402
 from review_site.config import TASKS  # noqa: E402
 
 TASK_BY_SLUG = {t["slug"]: t for t in TASKS}
+NOON_OLD = "\u0768"
+NOON_V = "\u0769"
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -74,6 +76,235 @@ def expected_done(slug: str) -> int:
     return 2 if slug == "test-pages" else 3
 
 
+def contains_char(obj, ch: str) -> bool:
+    if isinstance(obj, str):
+        return ch in obj
+    if isinstance(obj, dict):
+        return any(contains_char(k, ch) or contains_char(v, ch) for k, v in obj.items())
+    if isinstance(obj, (list, tuple)):
+        return any(contains_char(v, ch) for v in obj)
+    return False
+
+
+def run_small_v_card_check(browser, old_base: str, site_base: str, work: Path) -> dict:
+    slug = "small-v"
+    task = TASK_BY_SLUG[slug]
+    old_rel = task["old_page"].resolve().relative_to(ROOT).as_posix()
+    old_url = old_base + "/" + urllib.parse.quote(old_rel, safe="/")
+    out_dir = work / "small-v-card"
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    out_dir.mkdir(parents=True)
+    results = []
+    errors = []
+    for width, height, scheme in ((390, 844, "light"), (390, 844, "dark"), (1280, 900, "light"), (1280, 900, "dark")):
+        errors_w = []
+        old_ctx = browser.new_context(viewport={"width": width, "height": height}, color_scheme=scheme, accept_downloads=True)
+        old_page = old_ctx.new_page()
+        old_page.on("pageerror", lambda err, ew=errors_w: ew.append("old: " + str(err)))
+        old_page.goto(old_url, wait_until="load")
+        old_page.wait_for_selector(".card")
+        old_ids = [old_page.locator(".card").nth(i).get_attribute("data-id") for i in range(3)]
+        old_page.locator(f'.card[data-id="{old_ids[0]}"] button[data-m="yes"]').click()
+        old_page.locator(f'.card[data-id="{old_ids[1]}"] textarea').fill("لفظ " + NOON_V)
+        old_page.locator(f'.card[data-id="{old_ids[1]}"] button[data-m="no"]').click()
+        old_page.locator(f'.card[data-id="{old_ids[2]}"] button[data-m="unsure"]').click()
+        with old_page.expect_download() as di:
+            old_page.click("#dl")
+        old_path = out_dir / f"old-{width}-{scheme}.json"
+        di.value.save_as(str(old_path))
+        old_obj = json.loads(old_path.read_text(encoding="utf-8"))
+        old_ctx.close()
+
+        site_ctx = browser.new_context(viewport={"width": width, "height": height}, color_scheme=scheme, accept_downloads=True)
+        page = site_ctx.new_page()
+        page.on("pageerror", lambda err, ew=errors_w: ew.append("site: " + str(err)))
+        page.goto(site_base + "/small-v/index.html", wait_until="networkidle")
+        page.wait_for_selector(".card")
+        c0 = page.locator(f'.card[data-id="{old_ids[0]}"]')
+        c1 = page.locator(f'.card[data-id="{old_ids[1]}"]')
+        c2 = page.locator(f'.card[data-id="{old_ids[2]}"]')
+        initial_hidden = [
+            bool(c0.locator(".sv-edit").evaluate("el => el.hidden")),
+            bool(c1.locator(".sv-edit").evaluate("el => el.hidden")),
+            bool(c2.locator(".sv-edit").evaluate("el => el.hidden")),
+        ]
+        choice_metrics = c0.locator(".sv-choices").evaluate(
+            """wrap => {
+                const rows = Array.from(wrap.querySelectorAll('.sv-choice')).map(function (b) {
+                    const r = b.getBoundingClientRect();
+                    const word = b.querySelector('.sv-word');
+                    const label = b.querySelector('.sv-label');
+                    const ur = b.querySelector('.sv-label-ur');
+                    return {
+                        top: Math.round(r.top), left: Math.round(r.left), w: r.width, h: r.height,
+                        wordFont: word ? parseFloat(getComputedStyle(word).fontSize) : 0,
+                        wordFamily: word ? getComputedStyle(word).fontFamily : '',
+                        labelFont: label ? parseFloat(getComputedStyle(label).fontSize) : 0,
+                        labelUrFont: ur ? parseFloat(getComputedStyle(ur).fontSize) : 0,
+                        label: label ? label.textContent.trim() : '',
+                        labelUr: ur ? ur.textContent.trim() : ''
+                    };
+                });
+                return {wrapW: wrap.getBoundingClientRect().width, buttons: rows};
+            }"""
+        )
+        buttons = choice_metrics["buttons"]
+        choice_layout = [
+            {"top": b["top"], "left": b["left"], "w": round(b["w"], 1), "h": round(b["h"], 1)}
+            for b in buttons
+        ]
+        expected_labels = [("With v", "وی کے ساتھ"), ("No v", "وی کے بغیر"), ("Not sure", "پتہ نہیں")]
+        labels_ok = (
+            [(b["label"], b["labelUr"]) for b in buttons] == expected_labels
+            and all(b["labelFont"] >= 15 and b["labelUrFont"] >= 15 for b in buttons)
+        )
+        fonts_ok = all(
+            abs(b["wordFont"] - 34) <= 0.6 and "Noto Nastaliq Urdu" in b["wordFamily"]
+            for b in buttons if b["label"] in ("With v", "No v")
+        )
+        if width < 600:
+            layout_ok = (
+                len(buttons) == 3
+                and all(b["h"] >= 44 and abs(b["w"] - choice_metrics["wrapW"]) <= 2 for b in buttons)
+                and len({b["top"] for b in buttons}) == 3
+            )
+        else:
+            layout_ok = (
+                len(buttons) == 3
+                and all(b["h"] >= 44 and b["w"] >= 140 for b in buttons)
+                and len({b["top"] for b in buttons}) == 1
+            )
+        link_metrics = c0.locator(".sv-edit-toggle").evaluate(
+            """b => {
+                const r = b.getBoundingClientRect();
+                const cs = getComputedStyle(b);
+                const card = b.closest('.card').getBoundingClientRect();
+                const en = b.querySelector('.sv-toggle-en');
+                const ur = b.querySelector('.ur');
+                const er = en.getBoundingClientRect();
+                const urr = ur.getBoundingClientRect();
+                const muted = getComputedStyle(b.closest('.card').querySelector('.sv-question .ur')).color;
+                return {
+                    w: r.width, h: r.height, cardW: card.width, scrollW: b.scrollWidth, clientW: b.clientWidth,
+                    border: parseFloat(cs.borderTopWidth) + parseFloat(cs.borderRightWidth) + parseFloat(cs.borderBottomWidth) + parseFloat(cs.borderLeftWidth),
+                    bg: cs.backgroundColor, color: cs.color, muted: muted,
+                    enDeco: getComputedStyle(en).textDecorationLine, urDeco: getComputedStyle(ur).textDecorationLine,
+                    enText: en.textContent.trim(), urText: ur.textContent.trim(),
+                    whiteSpace: cs.whiteSpace,
+                    sameLine: Math.abs(((er.top + er.bottom) / 2) - ((urr.top + urr.bottom) / 2)) <= Math.max(er.height, urr.height) / 2,
+                    enBeforeUr: er.right <= urr.left + 1
+                };
+            }"""
+        )
+        hint_metrics = page.locator(".task-head .lead").evaluate(
+            """lead => {
+                const ur = lead.querySelector('.sv-lead-ur');
+                return {
+                    en: lead.childNodes[0].textContent.trim(),
+                    ur: ur ? ur.textContent.trim() : ''
+                };
+            }"""
+        )
+        hint_ok = (
+            hint_metrics["en"] == "Tap the word as the picture shows it. To type a different word, tap 'The word is different?'"
+            and hint_metrics["ur"] == "لفظ کو تصویر کے مطابق دبائیں۔ مختلف لفظ لکھنے کے لیے ”لفظ مختلف ہے؟“ دبائیں۔"
+        )
+        link_ok = (
+            link_metrics["h"] >= 44
+            and link_metrics["border"] == 0
+            and link_metrics["bg"] == "rgba(0, 0, 0, 0)"
+            and link_metrics["color"] == link_metrics["muted"]
+            and "underline" in link_metrics["enDeco"]
+            and "underline" in link_metrics["urDeco"]
+            and link_metrics["enText"] == "The word is different? Type it"
+            and link_metrics["urText"] == "لفظ مختلف ہے؟ لکھیں"
+            and link_metrics["whiteSpace"] == "nowrap"
+            and link_metrics["sameLine"]
+            and link_metrics["enBeforeUr"]
+            and link_metrics["w"] < link_metrics["cardW"] - 10
+            and link_metrics["scrollW"] <= link_metrics["clientW"]
+        )
+        yes_word = c1.locator('.sv-choice[data-m="yes"] .sv-word').inner_text()
+        initial_prefill = c1.locator("textarea").evaluate("el => el.value")
+        c0.locator('button[data-m="yes"]').click()
+        c1.locator(".sv-edit-toggle").click()
+        page.wait_for_function(
+            "(sel) => { const c = document.querySelector(sel); const e = c && c.querySelector('.sv-edit'); return e && !e.hidden; }",
+            arg=f'.card[data-id="{old_ids[1]}"]',
+        )
+        c1.locator("textarea").fill("لفظ " + NOON_V)
+        c1.locator('button[data-m="no"]').click()
+        c2.locator('button[data-m="unsure"]').click()
+        with page.expect_download() as di:
+            page.click("#saveBtn")
+        site_path = out_dir / f"site-{width}-{scheme}.json"
+        di.value.save_as(str(site_path))
+        site_raw = site_path.read_text(encoding="utf-8")
+        site_obj = json.loads(site_raw)
+        equal = old_obj == site_obj
+        no_legacy_noon = NOON_OLD not in site_raw and not contains_char(site_obj, NOON_OLD) and NOON_V in site_raw
+        toggle_ok = all(initial_hidden) and yes_word == initial_prefill and c1.locator("textarea").is_visible()
+        contrib = out_dir / f"contrib-{width}-{scheme}"
+        cp = subprocess.run(
+            [sys.executable, "-X", "utf8", str(ROOT / "scripts/review_site/intake.py"),
+             str(site_path), "--task", slug, "--name", f"card{width}{scheme}", "--contrib-dir", str(contrib)],
+            cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
+        )
+        intake_ok = cp.returncode == 0
+        site_ctx.close()
+
+        load_ctx = browser.new_context(viewport={"width": width, "height": height}, color_scheme=scheme, accept_downloads=True)
+        load_page = load_ctx.new_page()
+        load_page.on("pageerror", lambda err, ew=errors_w: ew.append("load: " + str(err)))
+        load_page.goto(site_base + "/small-v/index.html", wait_until="networkidle")
+        load_page.wait_for_selector(".card")
+        load_page.set_input_files("#loadFile", str(site_path))
+        load_page.wait_for_function(
+            "() => { const m = document.getElementById('loadMsg'); return m && !m.hidden && m.textContent.length > 0; }"
+        )
+        lc1 = load_page.locator(f'.card[data-id="{old_ids[1]}"]')
+        lc0 = load_page.locator(f'.card[data-id="{old_ids[0]}"]')
+        reopen_ok = (
+            not bool(lc1.locator(".sv-edit").evaluate("el => el.hidden"))
+            and lc1.locator("textarea").evaluate("el => el.value") == "لفظ " + NOON_V
+            and bool(lc0.locator(".sv-edit").evaluate("el => el.hidden"))
+        )
+        load_ctx.close()
+        ok = (
+            equal and no_legacy_noon and toggle_ok and layout_ok and labels_ok and fonts_ok
+            and link_ok and hint_ok and intake_ok and reopen_ok and not errors_w
+        )
+        results.append({
+            "width": width,
+            "scheme": scheme,
+            "ok": ok,
+            "equal": equal,
+            "no_legacy_noon": no_legacy_noon,
+            "toggle_ok": toggle_ok,
+            "layout_ok": layout_ok,
+            "labels_ok": labels_ok,
+            "fonts_ok": fonts_ok,
+            "link_ok": link_ok,
+            "hint_ok": hint_ok,
+            "intake_ok": intake_ok,
+            "intake_returncode": cp.returncode,
+            "reopen_ok": reopen_ok,
+            "choice_layout": choice_layout,
+            "choice_metrics": choice_metrics,
+            "link_metrics": link_metrics,
+            "hint_metrics": hint_metrics,
+            "errors": errors_w,
+        })
+        errors.extend(errors_w)
+    return {
+        "ok": all(r["ok"] for r in results) and not errors,
+        "no_legacy_noon": all(r["no_legacy_noon"] for r in results),
+        "widths": results,
+        "errors": errors,
+    }
+
+
 def click_three_cards(page, slug: str, new_page: bool, ids=None):
     if ids is None:
         all_cards = page.locator(".card")
@@ -82,6 +313,8 @@ def click_three_cards(page, slug: str, new_page: bool, ids=None):
     if slug == "small-v":
         cards[0].locator('button[data-m="yes"]').click()
         c1 = cards[1]
+        if new_page and c1.locator(".sv-edit-toggle").count():
+            c1.locator(".sv-edit-toggle").click()
         ta = c1.locator("textarea")
         original = ta.input_value()
         ta.fill(original + " ز")
@@ -252,6 +485,8 @@ def run_export_check(browser, old_base: str, site_base: str, work: Path, task: d
     )
     ctx.close()
 
+    raw_new = new_file.read_text(encoding="utf-8")
+    no_legacy_noon = NOON_OLD not in raw_new and not contains_char(new_obj, NOON_OLD)
     return {
         "slug": slug,
         "ids": old_ids,
@@ -260,6 +495,7 @@ def run_export_check(browser, old_base: str, site_base: str, work: Path, task: d
         "equal": old_obj == task_new_obj,
         "same_keys": set(old_obj) == set(task_new_obj),
         "same_types": same_types(old_obj, task_new_obj),
+        "no_legacy_noon": no_legacy_noon,
         "old_keys": sorted(old_obj),
         "new_keys": sorted(task_new_obj),
         "all_new_keys": sorted(new_obj),
@@ -874,7 +1110,9 @@ def run_check_card_check(browser, site_base: str, work: Path) -> dict:
         page.click("#saveBtn")
     export_path = out_dir / "check-export.json"
     di.value.save_as(str(export_path))
-    obj = json.loads(export_path.read_text(encoding="utf-8"))
+    export_raw = export_path.read_text(encoding="utf-8")
+    obj = json.loads(export_raw)
+    no_legacy_noon = NOON_OLD not in export_raw and not contains_char(obj, NOON_OLD)
     export_ok = (
         cid in obj
         and task_id in obj
@@ -918,13 +1156,14 @@ def run_check_card_check(browser, site_base: str, work: Path) -> dict:
     big_ok = "larger than 2 MB" in big_msg
     big_ctx.close()
     ctx.close()
-    ok = export_ok and split_ok and big_ok and not errors
+    ok = export_ok and no_legacy_noon and split_ok and big_ok and not errors
     return {
         "ok": ok,
         "task": slug,
         "card_id": cid,
         "task_id": task_id,
         "export_ok": export_ok,
+        "no_legacy_noon": no_legacy_noon,
         "split_ok": split_ok,
         "intake_returncode": cp.returncode,
         "intake_stdout": cp.stdout,
@@ -1040,6 +1279,7 @@ def main() -> int:
             layout = run_layout_check(browser, site_server.base, shots)
             redesign = run_redesign_check(browser, site_server.base)
             check_card_check = run_check_card_check(browser, site_server.base, work)
+            small_v_card = run_small_v_card_check(browser, old_server.base, site_server.base, work)
             browser.close()
     finally:
         old_server.close()
@@ -1053,6 +1293,7 @@ def main() -> int:
         "layout": layout,
         "redesign": redesign,
         "check_card_check": check_card_check,
+        "small_v_card": small_v_card,
         "console": console,
     }
     print(json.dumps(result, ensure_ascii=False))
@@ -1063,6 +1304,7 @@ def main() -> int:
         and layout.get("ok")
         and redesign.get("ok")
         and check_card_check.get("ok")
+        and small_v_card.get("ok")
         and console.get("ok")
         and all(t.get("ok") and t.get("howto_ok") and t.get("load_ok") for t in exports.values())
     )

@@ -75,8 +75,8 @@ Splitter v1 cuts rows at empty ink gaps. v2 (`--valley`) also splits any row tal
 at its ink valley (touching Nastaliq lines). The 1.6 value was fixed in advance and run once.
 Command: `py -3 -X utf8 scripts/ocr_eval/utrnet_gold.py --repo <UTRNet clone> --weights <large.pth> --valley --tag utrnet_v2 --columns kahawat_kosh`.
 Outputs are `data/gold/transcriptions/<page>/<page>_utrnet_v1_original.txt` (and `_v2_`, `_qaari_v1_`).
-Rescored on 2026-11-20 against the corrected `gojri_ghazal` gold (15 November: ڵ and ݨ as printed) with the fixed
-scorer (ݨ, U+0768, now counts as an Arabic letter; before, it counted as English). Only the `gojri_ghazal` row and
+Rescored on 2026-11-20 against the corrected `gojri_ghazal` gold (15 November: ڵ and ݩ as printed) with the fixed
+scorer (ݩ, U+0769, now counts as an Arabic letter; before, it counted as English). Only the `gojri_ghazal` row and
 the pooled values changed.
 
 | Page | UTRNet v1 | UTRNet v2 | Qaari (page) | Gemini 3.6 Flash |
@@ -151,8 +151,8 @@ Final per page (Arabic-letter error): dict_alif 6.0%, gojri_adbiyaat 3.3%, gojri
 kulyate_spread_a_right 5.7%, kulyate_spread_b_left 4.2%, louk_warsti 0.8%, mahatma_gandhi 0.0%,
 nazir_spread_a_right 1.4%, nazir_spread_b_left 2.0%, primer_pehli 28.3%, shingar_textbook 5.9%.
 Gemini is better on `kulyate_spread_b_left` (0.3%) and `dict_alif` (5.2% Arabic, 2.6% English).
-Rescored on 2026-11-20 against the corrected `gojri_ghazal` gold (15 November: ڵ and ݨ as printed) with the fixed
-scorer (ݨ, U+0768, now counts as an Arabic letter; before, it counted as English). Only the `gojri_ghazal` row and
+Rescored on 2026-11-20 against the corrected `gojri_ghazal` gold (15 November: ڵ and ݩ as printed) with the fixed
+scorer (ݩ, U+0769, now counts as an Arabic letter; before, it counted as English). Only the `gojri_ghazal` row and
 the pooled values changed.
 
 What went wrong on the way, and the lessons:
@@ -173,13 +173,13 @@ crop always gives the same text. The seeded run `pipe_v5` (two runs, byte-identi
 3.7% pooled Arabic-letter error (229 of 6,253), English 6.6% (65 of 988), 8 Gemini pages 2.9% (127 of 4,347).
 Command: `py -3 -X utf8 scripts/ocr_eval/ocr_page.py --repo <UTRNet clone> --weights <large.pth> --segnet <segnet_v2.pt> --tag pipe_v5 --columns kahawat_kosh`.
 
-## UTRNet with ڵ and ݨ, trained on an InPage text (2026-12-26)
+## UTRNet with ڵ and ݩ, trained on an InPage text (2026-12-26)
 Source: the only Gojri InPage file that our search found online, `Para3.inp` (Tafsir, Para 3, archive.org, 2013, no license shown), with
 its printed PDF. Both stay local; nothing from them is published. Code: `inpage/`. Plan and outcome:
 `plans/PLAN-utrnet-gojri-letters-finetune-20261226.md`.
 - Plain UTRNet against the InPage text: 1,394 of 1,838 rows matched (90.9% of the letters); letter error 3.25% with the v
-  folded, 4.28% with it. Main error: ڵ read as ن (275 times). UTRNet has no ڵ or ݨ in its character list.
-- Only the output layer was trained, with two new rows for ڵ and ݨ. If a file `<weights stem>.chars.txt` lies next to
+  folded, 4.28% with it. Main error: ڵ read as ن (275 times). UTRNet has no ڵ or ݩ in its character list.
+- Only the output layer was trained, with two new rows for ڵ and ݩ. If a file `<weights stem>.chars.txt` lies next to
   the weights, `ocrlib.UTRNet` and `utrnet_arabic_eval.py` use it as the character list.
 - Best layer (BminN: only the two new rows learn; Para 3 rows plus 1,105 rows of six other books): Para 3 test pages
   3.50% to 2.30%, ڵ 97 of 109 right; random rows 1.09% to 1.15%; Kahawat cards 1.51% to 1.59%; dictionary 2.1% unchanged.

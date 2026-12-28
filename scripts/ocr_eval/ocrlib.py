@@ -25,8 +25,8 @@ UTRNET_WEIGHTS = os.environ.get("UTRNET_WEIGHTS", str(_LOCAL_TOOLS / "weights" /
 TESS = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 IMG_H, IMG_W = 32, 400
 MARKS = re.compile(r"[ً-ٰٟۖ-ۭؐ-ؚ]")
-ARAB = re.compile(r"[؀-ۿ]")
-FOLD = str.maketrans({"ك": "ک", "ه": "ہ"})
+ARAB = re.compile(r"[؀-ۿݐ-ݿ]")
+FOLD = str.maketrans({"ك": "ک", "ه": "ہ", "ݨ": "ݩ"})
 
 
 def arabic(s):
@@ -57,7 +57,7 @@ class UTRNet:
     process. seed=None keeps the old random behaviour.
     Character list: UrduGlyphs.txt of the repo plus a space, unless a file <weights stem>.chars.txt lies next to the
     weights: then that file is the whole list (without the CTC blank), for weights with a longer output layer, for
-    example with ڵ and ݨ added (scripts/ocr_eval/inpage/make_weights.py)."""
+    example with ڵ and ݩ added (scripts/ocr_eval/inpage/make_weights.py)."""
 
     def __init__(self, repo, weights, seed=0):
         import torch

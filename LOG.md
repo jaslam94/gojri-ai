@@ -3602,3 +3602,39 @@ phase. Code: `scripts/review_site/`.
 - **New design.** The first design (cream page, serif, red) looked dull. Now: green top band, white cards on a light grey
   page (#eef2f0), system sans text, amber highlight, green selected buttons, dark mode. Live check after publish: all
   seven pages at 390 and 1280 px, right card counts, no console error, no outside request.
+- **Small-v card and noon-v display (2026-12-28, built and checked locally, not yet published).** The small-v card drops
+  "Our text now". It asks the question in English and Urdu and shows two word choices: the word with v ("With v") and
+  the word without v ("No v"), plus "Not sure". The word editor and letter keys stay in the DOM under "The word is
+  different? Type it" and its Urdu label. A saved word that differs from the proposed word opens the editor on load.
+  Task cards and check cards share one render function. Site pages show U+0769 where the data has U+0768 (noon with
+  small v). Exports use U+0768 again, and `intake.py` folds U+0769 to U+0768. F15 is updated and F17 is new. Browser
+  tests pass at 390 and 1280 px, with old-page export equality and intake success.
+
+## 2026-12-28: noon with small v is U+0769
+The speaker ruled that ݨ (U+0768) is not a Gojri letter. A ن with the printed small v is ݩ (U+0769), like ڵ (U+06B5)
+for ل. Evidence from the FLI corpus: ݩ 1,436, ݨ 0. Every U+0768 in our data was placed where the print shows the v,
+so the swap is one-to-one and adds no v.
+- **Data swap.** `scripts/swap_noon_v.py` is dry-run by default and lists each file with its count; `--apply` writes and
+  then requires 0 remaining U+0768. It swapped 2,803 characters in 399 files: `data/gold/transcriptions` 2 files, 6;
+  `data/test-locked/drafts` 7 files, 28; `data/ocr-output` 37 files, 74; `data/ocr` 280 files, 584; `data/decode/out`
+  12 files, 20; `local/gold-v-review` 2 files, 139; `local/inpage-test` 56 files, 1,920;
+  `local/ocr-tools/weights/large_gojri_BminN.chars.txt` 1 file, 1; `data/test-locked/review.html` 1 file, 28;
+  `scripts/review_site/check_cards.json` 1 file, 3. Line endings and BOM stay as they were. `candidates.json` and
+  `gold_v_review.html` were rebuilt with `build_gold_v_review.py` (44 cards).
+- **Code and site.** `marks_insert.V_LETTER` emits U+0769; InPage decode, labels, heads and scores emit and expect
+  U+0769. Fold maps and letter sets fold legacy U+0768 to U+0769 (or to the plain letter where the v is folded away)
+  and keep accepting U+0768 as input. Site pages and exports use U+0769 with no conversion; `intake.py` folds U+0768 to
+  U+0769. `check_cards.json` answers swapped. The small-v card stays as built; F15 and F16 pass.
+- **Scores (before = after).** `score_gold_letters.py`: `pipe_v5` 229/6,253 = 3.7%, `pipe_ftBminN` 255/6,253 = 4.1%.
+  `score_inp.py` Para 3: with v 1,393 rows, 84,797 letters, 3,627 edits, 4.28%; folded 1,394 rows, 84,862 letters,
+  2,761 edits, 3.25%. BminN test reads (`train_head.score`): 2.301% err_v, 2.167% folded; `score_inp.py` on the 296
+  BminN test rows: 2.07% (369 edits). `ocrlib.UTRNet` with BminN weights on 3 Para 3 test rows (`b009r02`, `b010r08`,
+  `b010r10`): same output with U+0769 in place of U+0768.
+- **Checks.** Build checks 1 to 10 and F1 to F17 pass; browser checks at 390 and 1280 px, light and dark pass; small-v
+  export passes `intake.py`. F17 checks no U+0768 in site pages, check card records or exports. Local pages: small-v,
+  ocr-rows and test-pages change only by U+0768 to U+0769 (the old hash returns when the letter is swapped back);
+  kahawat-errors, dictionary-spaces and blog-language stay byte-identical.
+- **Docs.** Current docs use ݩ; `docs/TIMELINE.md` has the 28 Dec line. `LOG.md` earlier text and `plans/` keep
+  U+0768 as history. Left as is (not in the swap list): `datasets/`, `pdfs/`, `local/asr-runs/`,
+  `local/voice-test-cv28/`, `data/extracted/clean-pdf/`, `data/synth/`, `prompts/devanagari_to_gojri_nastaliq_v1.txt`,
+  `docs/asr_performance_check.md`, `datasets/README.md` and `data/decode/batool_pua_seed.json`.

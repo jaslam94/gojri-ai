@@ -65,11 +65,11 @@ summary["top20_share_of_errors"] = round(100 * sum(n for _, n in top) / errs, 1)
 
 # ---- automatic spelling-variant check -------------------------------------------------------------------------
 STRONG = str.maketrans({"ں": "ن", "ے": "ی", "ۓ": "ی", "ۃ": "ہ", "ؤ": "و", "أ": "ا", "إ": "ا", "آ": "ا",
-                        "ڵ": "ل", "ݨ": "ن", "ٹ": "ٹ"})
+                        "ڵ": "ل", "ݩ": "ن", "ٹ": "ٹ"})
 
 
 def strong(s):
-    s = s.translate(STRONG).replace("ھ", "")
+    s = s.replace("\u0768", "\u0769").translate(STRONG).replace("ھ", "")
     return "".join(c for c in unicodedata.normalize("NFC", s) if not unicodedata.category(c).startswith("M"))
 
 

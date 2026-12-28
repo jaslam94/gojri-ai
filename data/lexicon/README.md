@@ -122,7 +122,7 @@ Gojri is an Indo-Aryan language. It shares script and some vocabulary with Urdu,
 2. Pass 1: Ran Aksharamukha `Devanagari -> Urdu` locally and removed short vowels.
 3. Pass 2: Applied Gojri orthography rules:
    - Retained pass 1 when already correct.
-   - Mapped न and ण to standard `ن` (U+0646) instead of `ݨ` (U+0768).
+   - Mapped न and ण to standard `ن` (U+0646) instead of `ݩ` (U+0769).
    - Preferred Gojri word-final `-و` endings where required.
    - Corrected Perso-Arabic etymology for Arabic and Persian loanwords.
 4. Human verification: 50 seed entries (pages 19, 31, 167) were reviewed by a native Gojri speaker.
@@ -134,7 +134,7 @@ The source PDF has no Nastaliq text. It holds Devanagari, Roman, English and Hin
 
 Tag `v1.0` is the October 2026 release. Tag `v2.0` (November 2026) starts every Arabic-script word in the `nastaliq` column with ھ where it started with ہ (112 words in 98 rows; see build step 5). Load a version with `load_dataset("junaidaslam/gojri-devanagari-nastaliq-lexicon", revision="v1.0")`.
 
-Known verified correction: Devanagari `अंगणू` -> Nastaliq `انگنو` (not `انگݨو`).
+Known verified correction: Devanagari `अंगणू` -> Nastaliq `انگنو` (not `انگݩو`).
 
 Pipeline code is in the [gojri-ai](https://github.com/jaslam94/gojri-ai) repository (`scripts/dict_translit_*.py`, `prompts/devanagari_to_gojri_nastaliq_v1.txt`).
 

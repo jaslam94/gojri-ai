@@ -9,7 +9,7 @@ Sets (truth = the speaker's text):
             every printed row (yr, 200 DPI) is cut from the page between the column line (xb) and 80% of the width, as
             build_spacing_review.py does; the rows of a card are read one by one and joined with a space.
 The re-read with the old layer is the baseline (it differs a little from the book runs, which used word mode, PDF marks
-and the گُ fix). Scores: train_head.score (letter error with the v and with the v folded; ڵ and ݨ counts).
+and the گُ fix). Scores: train_head.score (letter error with the v and with the v folded; ڵ and ݩ counts).
 Run: py -3 -X utf8 scripts/ocr_eval/inpage/check_other_books.py --repo local/ocr-tools/utrnet
      --old local/ocr-tools/weights/large.pth --new local/ocr-tools/weights/large_gojri_BminN.pth --out local/inpage-test/ft/check_BminN
 """

@@ -1,6 +1,6 @@
 """Align UTRNet rows of Para3.pdf to the InPage text (para3_inp.txt) and score letters.
-Truth fixes (InPage export, see the test notes): ػ after ن is ݨ, after ل is ڵ, other ػ dropped; digit runs reversed;
-ے before a letter in the same word is ی (InPage keeps medial yeh as ے); word-final ئ after ا is ء.
+Truth fixes (InPage export, see the test notes): ػ after ن is ݩ (U+0769), after ل is ڵ, other ػ dropped; digit runs reversed;
+ے before a letter in the same word is ی (InPage keeps medial yeh as ے); word-final ئ after ا is ء. Legacy U+0768 is folded to U+0769.
 Letters: same rule as score_prose_review.split (marks, spaces, punctuation and controls removed), same-letter map SAME.
 Alignment: 5-gram votes find the place, then a semi-global edit distance (free ends in the truth) gives the edits.
 A row counts as matched when edits / OCR letters <= --max-rate (default 0.35); unmatched rows are verse pictures,
@@ -15,11 +15,12 @@ LETTER = re.compile(r"[\u0621-\u063A\u0641-\u064A\u0671-\u06D3\u0750-\u077F]")
 
 
 def fix_truth(t, same=True):
-    """InPage export fixes. same=False keeps the letter forms (ݨ, Arabic-Indic digits) for training labels."""
+    """InPage export fixes. same=False keeps the letter forms (ݩ, Arabic-Indic digits) for training labels."""
+    t = t.replace("\u0768", "\u0769")
     t = t.replace("\x00", " ")
     t = t.replace("\uFDF2", "للہ")              # InPage Allah ligature; the print and the reader give ا ل ل ہ
     t = t.replace("ا\u0653", "آ")                # InPage alef + madda mark = آ
-    t = re.sub(r"نػ", "ݨ", t)
+    t = re.sub(r"نػ", "\u0769", t)
     t = re.sub(r"لػ", "ڵ", t)
     t = t.replace("ػ", "")
     t = re.sub(r"[٠-٩۰-۹]+", lambda m: m.group(0)[::-1], t)
@@ -32,7 +33,7 @@ def is_letter(c):
     return unicodedata.category(c)[0] not in "MZPC" and not c.isspace()
 
 
-FOLD_V = str.maketrans({"ݩ": "ن", "ڵ": "ل"})
+FOLD_V = str.maketrans({"ݨ": "ن", "ݩ": "ن", "ڵ": "ل"})
 FOLD = False
 
 
@@ -85,7 +86,7 @@ def main():
     ap.add_argument("truth"); ap.add_argument("ocr")
     ap.add_argument("--max-rate", type=float, default=0.35)
     ap.add_argument("--out")
-    ap.add_argument("--fold-v", action="store_true", help="score without the small v mark: ݨ=ن, ڵ=ل")
+    ap.add_argument("--fold-v", action="store_true", help="score without the small v mark: ݩ=ن, ڵ=ل (and legacy ݨ)")
     a = ap.parse_args()
     global FOLD
     FOLD = a.fold_v

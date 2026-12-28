@@ -10,145 +10,160 @@
 html{scroll-behavior:smooth}
 :root{
   color-scheme:light dark;
-  --bg:#f7f3e9;--surface:#fffdf8;--surface2:#efe8d8;--ink:#1c1a14;--muted:#5d574c;
-  --line:#d5c9b5;--accent:#0f5a3a;--accent-ink:#ffffff;--accent-soft:#e2f0e8;
-  --ok:#166534;--ok-bg:#e4f3e8;--bad:#9a2a20;--bad-bg:#fbe9e7;--warn:#765400;--warn-bg:#fff2cc;
-  --link:#0a5c8a;--focus:#0b63ce;--radius:18px;--shadow:0 2px 10px rgba(45,35,15,.08);
+  --paper:#fbfaf6;--ink:#1a1a1a;--muted:#5a5650;--rule:#cfc8bb;--accent:#8a1c1c;
+  --bar:#ffffff;--focus:#8a1c1c;--on-ink:#ffffff;
+  --serif:"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --nastaliq:"Noto Nastaliq Urdu", serif;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#14130e;--surface:#211e17;--surface2:#2c281f;--ink:#f5efe2;--muted:#c0b5a0;
-  --line:#4a4234;--accent:#6fd39e;--accent-ink:#052014;--accent-soft:#1c3a2b;
-  --ok:#7bdb99;--ok-bg:#173322;--bad:#ff9d92;--bad-bg:#3b1a16;--warn:#f2c95e;--warn-bg:#392c0a;
-  --link:#8fccff;--focus:#86b9ff;--shadow:0 2px 12px rgba(0,0,0,.4);
+  color-scheme:dark;
+  --paper:#161513;--ink:#ece8df;--muted:#b5aea2;--rule:#3f3a32;--accent:#e08a7a;
+  --bar:#1c1a16;--focus:#e08a7a;--on-ink:#161513;
 }}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 var(--serif);-webkit-text-size-adjust:100%}
 body.zoom-open{overflow:hidden}
-a{color:var(--link);text-underline-offset:2px}
+a{color:var(--accent);text-underline-offset:2px}
 a:hover{text-decoration-thickness:2px}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 button,a,input,textarea,summary{-webkit-tap-highlight-color:transparent}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.wrap{max-width:1040px;margin:0 auto;padding-left:16px;padding-right:16px}
-.site-top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
-.site-top-in{display:flex;align-items:center;gap:10px;min-height:56px;flex-wrap:wrap}
-.brand{font-weight:800;color:var(--ink);text-decoration:none;font-size:1.05rem;letter-spacing:-.01em}
+.wrap{max-width:1040px;margin:0 auto;padding-left:20px;padding-right:20px}
+.site-top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--rule)}
+.site-top-in{display:flex;align-items:center;gap:12px;min-height:56px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--ink);text-decoration:none;font-size:1.05rem;letter-spacing:.01em}
 .brand-sub{color:var(--muted);font-size:.86rem}
-.back{margin-left:auto;font-weight:650}
-.site-main{padding-top:22px;padding-bottom:56px}
+.back{display:inline-flex;align-items:center;min-height:44px;margin-left:auto;font-weight:400}
+.site-main{padding-top:26px;padding-bottom:56px}
 .task-page .site-main{padding-bottom:170px}
 .task-page .site-footer{padding-bottom:130px}
-h1,h2,h3{line-height:1.18;letter-spacing:-.015em}
+h1,h2,h3{line-height:1.18;letter-spacing:-.005em;font-weight:600}
 p{margin:8px 0}
-.ur{font-family:"Noto Nastaliq Urdu",serif;direction:rtl;unicode-bidi:plaintext;line-height:2.05}
-.bdi-ar{font-family:"Noto Nastaliq Urdu",serif}
-.hero{padding-top:6px}
-.hero h1{margin:.1em 0 .05em;font-size:clamp(2.1rem,5.2vw,3.5rem);font-weight:820;letter-spacing:-.03em}
-.hero .ur-main{font-size:clamp(1.3rem,3.1vw,2rem);margin:.05em 0 .35em;color:var(--accent);font-weight:500}
-.lead{font-size:1.1rem;color:var(--muted);max-width:72ch;margin:10px 0 0}
-.steps{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.step{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px;box-shadow:var(--shadow)}
-.step .num{flex:0 0 42px;height:42px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:850;display:grid;place-items:center;font-size:1.12rem}
-.step b{display:block;font-size:1.03rem;line-height:1.35}
-.step .ur{display:block;font-size:1rem;color:var(--muted);margin-top:1px;line-height:1.95}
-.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:15px 18px;margin:16px 0;box-shadow:var(--shadow)}
-details.box>summary{cursor:pointer;font-weight:750;font-size:1.06rem;min-height:32px}
-details.box>summary .ur{display:block;font-weight:500;font-size:.98rem;color:var(--muted);line-height:1.9;margin-top:2px}
-details.box[open]>summary{margin-bottom:8px}
-.rules ul{margin:6px 0 0;padding-left:1.25em;display:grid;gap:4px}
-.rules li{line-height:1.55}
-.rules bdi{font-size:1.3em;font-weight:650;line-height:1.6;padding:0 2px}
-.rules p.note{font-size:.92rem;color:var(--muted);margin-top:10px}
-.rules p.note bdi{font-size:1.22em;font-weight:650}
-.step .ur bdi[dir=ltr]{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;unicode-bidi:isolate}
-.type-help{font-size:.86rem;color:var(--muted);margin:10px 0 0}
-.type-help bdi{font-family:"Noto Nastaliq Urdu",serif;font-size:1.2em;font-weight:650}
-.task-section{margin-top:26px}
-.task-section h2{margin:0 0 10px;font-size:1.35rem}
-.task-section .section-ur{margin:-4px 0 10px;color:var(--muted);font-size:1rem}
-.task-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
-.task-card{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
-.task-card h3{margin:0;font-size:1.25rem}
-.task-card h3 a{color:var(--ink);text-decoration:none}
-.task-card h3 a:hover{text-decoration:underline}
-.task-card .ur{margin:0;font-size:1.08rem;color:var(--muted);line-height:1.95}
-.task-card p.what{margin:0;color:var(--muted)}
-.task-card p.what.ur{line-height:1.9;font-size:1rem}
-.task-meta{display:flex;flex-wrap:wrap;gap:6px 8px;font-size:.88rem;color:var(--muted);margin-top:2px}
-.tag{background:var(--surface2);border-radius:999px;padding:3px 10px;white-space:nowrap}
-.progress-wrap{display:flex;align-items:center;gap:10px;font-size:.88rem;color:var(--muted);margin-top:2px}
-.progress-bar{flex:1;height:8px;border-radius:999px;background:var(--surface2);overflow:hidden;min-width:80px}
-.progress-bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:9px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-weight:650;text-decoration:none;line-height:1.2;text-align:center}
-.btn:hover{border-color:var(--muted)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn.primary:hover{filter:brightness(1.07)}
-.task-card .btn{margin-top:6px;align-self:flex-start}
-.task-head h1{margin:0 0 2px;font-size:clamp(1.8rem,4.4vw,2.8rem);font-weight:820}
-.task-head .ur-title{margin:0 0 6px;font-size:clamp(1.15rem,2.6vw,1.55rem);color:var(--accent);line-height:2}
-.source{margin:4px 0 0;font-size:.88rem;color:var(--muted);max-width:110ch}
+.ur{font-family:var(--nastaliq);direction:rtl;unicode-bidi:plaintext;line-height:2.05;font-size:1.18em}
+bdi[dir="rtl"]{font-size:1.1em}
+bdi[dir="rtl"]:not(.naskh){font-family:var(--nastaliq)}
+bdi[dir="ltr"]{font-family:var(--serif);unicode-bidi:isolate}
+.hero{padding-top:8px;text-align:left}
+.hero h1{margin:0 0 .15em;font-size:clamp(2rem,4.8vw,3.2rem);font-weight:600;text-align:left}
+.hero .ur-main{display:block;text-align:right;font-size:clamp(1.35rem,2.8vw,1.9rem);margin:.05em 0 .55em;color:var(--ink);font-weight:400;line-height:2}
+.lead{font-size:1.05rem;color:var(--muted);max-width:70ch;margin:10px 0 0}
+.steps{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:0;max-width:780px}
+.step{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:6px;align-items:start;padding:11px 0;border-top:1px solid var(--rule)}
+.step:last-child{border-bottom:1px solid var(--rule)}
+.step .num{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600;font-size:1.05rem;line-height:1.35}
+.step .num::after{content:"."}
+.step b{display:block;font-size:1.03rem;line-height:1.4;font-weight:600}
+.step .ur{display:block;font-size:1.12em;color:var(--muted);margin-top:1px;line-height:2}
+.box{background:transparent;border:0;border-top:1px solid var(--rule);border-radius:0;padding:14px 0 0;margin:22px 0}
+details.box>summary{cursor:pointer;font-weight:600;font-size:1.1rem;min-height:44px;padding:4px 0}
+details.box>summary .ur{display:block;font-weight:400;font-size:1.05em;color:var(--muted);line-height:1.95;margin-top:2px}
+details.box[open]>summary{margin-bottom:10px}
+.rules-list{list-style:none;padding:0;margin:8px 0 0;border-top:1px solid var(--rule)}
+.rule-row{display:grid;grid-template-columns:1.6rem minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--rule)}
+.rule-num{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem}
+.rule-en{font-size:.98rem;line-height:1.5}
+.rule-ur{font-family:var(--nastaliq);direction:rtl;unicode-bidi:plaintext;text-align:right;font-size:1.12em;line-height:2.05}
+.rule-en bdi{font-size:1.25em;font-weight:600;line-height:1.6;padding:0 2px}
+.naskh{font-family:"Noto Naskh Arabic", "Segoe UI", Tahoma, Arial, sans-serif;font-style:normal}
+.rules p.note{font-size:.92rem;color:var(--muted);margin-top:12px}
+.rules p.note bdi{font-size:1.2em;font-weight:600}
+.rules code,.howto code{font-family:monospace;font-size:.9em}
+.task-section{margin-top:36px}
+.task-section h2{margin:0 0 8px;font-size:1.45rem;font-weight:600;color:var(--ink)}
+.task-list{border-top:1px solid var(--rule)}
+.task-card{display:block;border-bottom:1px solid var(--rule);background:transparent;border-radius:0;padding:0}
+.task-row-link{display:block;padding:13px 0;color:var(--ink);text-decoration:none}
+.task-row-head{display:flex;align-items:baseline;gap:10px}
+.task-row-title{margin:0;font-size:1.24rem;font-weight:600;line-height:1.4;color:var(--ink)}
+.task-row-leader{flex:1 1 auto;min-width:24px;border-bottom:1px dotted var(--muted);transform:translateY(-.3em);opacity:.85}
+.task-row-ur{font-family:var(--nastaliq);direction:rtl;text-align:right;font-size:1.42em;line-height:1.95;color:var(--ink);max-width:48%;flex:0 1 auto}
+.task-row-sub{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px;font-size:.86rem;color:var(--muted);margin-top:4px}
+.task-row-link .progress-text{font-size:inherit;color:var(--muted);white-space:normal}
+.task-row-link:hover .task-row-title,.task-row-link:focus-visible .task-row-title{text-decoration:underline;text-decoration-color:var(--accent)}
+.task-head h1{margin:0 0 2px;font-size:clamp(1.8rem,4.4vw,2.8rem);font-weight:600}
+.task-head .ur-title{margin:0 0 8px;font-size:clamp(1.25rem,2.8vw,1.65rem);text-align:right;color:var(--ink);line-height:2}
+.source{margin:8px 0 0;font-size:.86rem;color:var(--muted);max-width:110ch}
+.source-title{color:var(--ink)}
+.credit-field b{font-weight:600}
 .howto h2{margin:0 0 2px;font-size:1.16rem}
 .howto p{margin:4px 0}
-.example{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:14px;align-items:start;margin-top:10px;padding-top:12px;border-top:1px dashed var(--line)}
+.example{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:18px;align-items:start;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule)}
+.example > *{min-width:0}
 .example .meta{font-size:.8rem;color:var(--muted);margin:0 0 4px}
-.example .answer{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:var(--ok-bg);border:1px solid var(--ok)}
-.example .answer b{display:block;font-size:.82rem;color:var(--ok)}
-.example .answer .ur{font-size:1.3rem;margin:2px 0 0}
-.name-box{display:flex;flex-direction:column;gap:5px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:var(--radius);padding:12px 15px;margin:14px 0}
+.example .answer{margin:10px 0 0;padding:8px 0 0;border:0;border-top:1px solid var(--rule);border-radius:0;background:transparent}
+.example .answer b{display:block;font-size:.82rem;color:var(--muted);font-weight:600}
+.example .answer .ur{font-size:1.2em;margin:2px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border:1px solid var(--rule);border-radius:0;background:transparent;color:var(--ink);font-weight:400;text-decoration:none;line-height:1.2;text-align:center}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.btn.primary:hover{text-decoration:underline}
+.name-box{display:flex;flex-direction:column;gap:5px;background:transparent;border:0;border-top:1px solid var(--rule);border-radius:0;padding:14px 0 0;margin:20px 0}
+.name-box h2{margin:0;font-size:1.16rem;font-weight:600}
 .name-box[hidden],.name-shown[hidden]{display:none}
-.name-box label{font-weight:700}
-.name-box input{min-height:46px;max-width:380px;width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:1rem}
+.name-box label{font-size:.92rem;font-weight:400}
+.name-box input{min-height:44px;max-width:380px;width:100%;padding:8px 10px;border:1px solid var(--rule);border-radius:0;background:var(--paper);font-size:1rem}
+.name-box input::placeholder{color:var(--muted);opacity:1}
 .hint{font-size:.86rem;color:var(--muted);margin:0}
-.name-shown{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.88rem;color:var(--muted);margin:12px 0}
-.link-btn{background:none;border:0;padding:8px 4px;min-height:44px;color:var(--link);text-decoration:underline;font-weight:650}
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin:14px 0 0}
-.toolbar label{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:.95rem;cursor:pointer}
+.name-shown{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.88rem;color:var(--muted);margin:14px 0;border-top:1px solid var(--rule);padding-top:12px}
+.link-btn{background:none;border:0;padding:8px 4px;min-height:44px;color:var(--accent);text-decoration:underline;font-weight:400}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin:20px 0 0;padding-top:12px;border-top:1px solid var(--rule)}
+.toolbar label{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:.95rem;cursor:pointer;color:var(--ink)}
 .toolbar input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .toolbar .toolbar-right{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
 .toolbar .count{font-size:.88rem;color:var(--muted)}
 .toolbar .load-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .load-msg{font-size:.82rem;color:var(--muted)}
+.type-help{font-size:.86rem;color:var(--muted);margin:12px 0 0}
+.type-help bdi{font-size:1.18em;font-weight:600}
 .cards.hide-done .card.done{display:none}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;margin:16px 0;box-shadow:var(--shadow)}
-.card.done{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok-bg)}
-.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.card{display:grid;grid-template-columns:4.5rem minmax(0,1fr);column-gap:14px;background:transparent;border:0;border-top:1px solid var(--rule);border-radius:0;padding:18px 0 26px;margin:0}
+.card > *{grid-column:2;min-width:0}
+.card > .card-top{grid-column:1 / -1;display:grid;grid-template-columns:4.5rem minmax(0,1fr);column-gap:14px;align-items:start;margin-bottom:8px}
+.card-margin{display:flex;flex-direction:column;gap:3px;align-items:flex-start;min-width:0}
+.card-count{font-variant-numeric:tabular-nums;font-size:.82rem;color:var(--muted);white-space:nowrap;letter-spacing:.01em}
+.state{font-size:.8rem;font-weight:600;text-align:left;min-height:1.1em;color:var(--muted);letter-spacing:.01em}
+.card.done .state{color:var(--accent)}
 .meta{font-size:.82rem;color:var(--muted)}
-.state{font-size:.83rem;font-weight:750;text-align:right;min-height:1.2em;color:var(--muted)}
-.card.done .state{color:var(--ok)}
-.card img{display:block;width:100%;height:auto;max-width:100%;margin:8px 0 0;background:#fff;border:1px solid var(--line);border-radius:10px}
-.pic-scroll{margin:8px 0 0;background:#fff;border:1px solid var(--line);border-radius:10px;overflow-x:auto;overflow-y:hidden}
+.card .meta{font-size:.84rem}
+.card-top .meta{font-size:.86rem}
+.card img{display:block;width:100%;height:auto;max-width:100%;margin:0;background:#fff;border:0;border-radius:0}
+.pic-scroll{margin:14px 0 0;background:#fff;border:1px solid var(--rule);border-radius:0;overflow-x:auto;overflow-y:hidden}
 .pic-scroll.pic-fit{overflow-x:hidden}
-.pic-scroll+.pic-scroll{margin-top:6px}
+.pic-scroll+.pic-scroll{margin-top:8px}
 .pic-scroll img{display:block;width:100%;max-width:100%;height:auto;margin:0;border:0;border-radius:0}
 .pic-scroll.pic-fit img{width:100%;max-width:100%;min-height:0;height:auto}
 .zoomable{cursor:zoom-in}
-.keys{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 0;font-size:.8rem;color:var(--muted)}
-.key{min-width:44px;min-height:44px;padding:0 9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-family:"Noto Nastaliq Urdu",serif;font-size:1.32rem;line-height:1.5}
-.key:hover{border-color:var(--muted)}
-.key-gap{font-family:system-ui,sans-serif;font-size:.82rem;font-weight:700;padding:0 12px;min-width:56px}
-textarea{display:block;width:100%;min-height:118px;margin:8px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-family:"Noto Nastaliq Urdu",serif;font-size:1.5rem;line-height:2;direction:rtl;text-align:right;white-space:pre-wrap;resize:vertical;tab-size:4;-moz-tab-size:4}
-.card-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
-.card-actions .btn{padding:9px 14px}
-.checks{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px}
+.keys{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0 0;font-size:.8rem;color:var(--muted)}
+.key{min-width:44px;min-height:44px;padding:0 9px;border:1px solid var(--rule);border-radius:0;background:transparent;color:var(--ink);font-family:var(--nastaliq);font-size:1.3rem;line-height:1.5}
+.key:hover{border-color:var(--ink)}
+.key-gap{font-family:var(--serif);font-size:.82rem;font-weight:600;padding:0 12px;min-width:56px}
+textarea{display:block;width:100%;min-height:118px;margin:10px 0 0;padding:10px 12px;border:1px solid var(--rule);border-radius:0;background:var(--paper);font-family:var(--nastaliq);font-size:1.5em;line-height:2;direction:rtl;text-align:right;white-space:pre-wrap;resize:vertical;tab-size:4;-moz-tab-size:4}
+.card-actions{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin-top:12px}
+.card-actions .btn{padding:8px 13px;border-radius:0;margin-left:-1px}
+.card-actions .btn:first-child{margin-left:0}
+.card-actions .btn[aria-pressed="true"]{background:var(--ink);color:var(--on-ink);border-color:var(--ink);position:relative;z-index:1}
+.card-actions .link-btn{margin-left:12px}
+.checks{display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:10px}
 .checks label{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:.92rem;color:var(--muted)}
 .checks input{width:20px;height:20px;accent-color:var(--accent)}
-.ctx{direction:rtl;text-align:right;font-size:1.35rem;line-height:2;margin:8px 0 2px}
-mark{background:#ffe08a;color:#111;border-radius:4px;padding:0 2px}
-.txt{direction:rtl;text-align:right;font-family:"Noto Nastaliq Urdu",serif;font-size:1.45rem;line-height:2.05;margin:8px 0 0}
+.ctx{direction:rtl;text-align:right;font-family:var(--nastaliq);font-size:1.35em;line-height:2.05;margin:14px 0 4px}
+mark{background:transparent;color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;border-radius:0;padding:0}
+.txt{direction:rtl;text-align:right;font-family:var(--nastaliq);font-size:1.42em;line-height:2.05;margin:10px 0 0}
 .card .txt .l{display:block}
-.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-.btns .state{margin-left:4px}
-.index-link{display:inline-block;margin-top:8px;font-size:.86rem;color:var(--link)}
-.card.done .index-link{color:var(--link)}
-.bottom-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(0,0,0,.1);padding:9px 0 calc(9px + env(safe-area-inset-bottom))}
+.btns{display:flex;flex-wrap:wrap;gap:0;align-items:stretch;margin-top:14px}
+.btns .btn{margin-left:-1px}
+.btns .btn:first-child{margin-left:0}
+.btns .btn[aria-pressed="true"]{background:var(--ink);color:var(--on-ink);border-color:var(--ink);position:relative;z-index:1}
+.index-link{display:inline-block;margin-top:8px;font-size:.86rem;color:var(--accent)}
+.bottom-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--bar);border-top:1px solid var(--rule);padding:9px 0 calc(9px + env(safe-area-inset-bottom))}
 .bottom-in{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
 .progress-text{font-size:.9rem;color:var(--muted);white-space:nowrap}
-.save-state{font-size:.78rem;color:var(--warn);white-space:nowrap}
+.save-state{font-size:.78rem;color:var(--accent);white-space:nowrap}
 .bottom-in .spacer{flex:1 1 auto}
-.bottom-in .btn{padding:9px 14px;white-space:nowrap}
-.send-overlay{position:fixed;inset:0;z-index:90;background:rgba(18,12,4,.58);display:grid;place-items:end center;padding:16px}
+.bottom-in .btn{padding:8px 14px;white-space:nowrap}
+.send-overlay{position:fixed;inset:0;z-index:90;background:rgba(12,10,6,.62);display:grid;place-items:end center;padding:16px}
 .send-overlay[hidden]{display:none}
-.send-panel{width:100%;max-width:680px;max-height:86vh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.send-panel{width:100%;max-width:680px;max-height:86vh;overflow:auto;background:var(--paper);color:var(--ink);border:0;border-top:1px solid var(--rule);border-radius:0;padding:18px 20px}
 .send-panel h2{margin:0 0 6px;font-size:1.25rem}
 .send-panel ol{padding-left:1.3em;display:grid;gap:9px;margin:8px 0 0}
 .send-panel ul{padding-left:1.2em;display:grid;gap:5px;margin:6px 0 0}
@@ -156,41 +171,56 @@ mark{background:#ffe08a;color:#111;border-radius:4px;padding:0 2px}
 .zoom-box{position:fixed;inset:0;z-index:120;background:rgba(8,6,3,.96);display:flex;flex-direction:column}
 .zoom-box[hidden]{display:none}
 .zoom-bar{flex:0 0 auto;display:flex;justify-content:flex-end;padding:8px 10px}
-.zoom-close{min-height:48px;min-width:48px;padding:8px 16px;border:0;border-radius:12px;background:#fff;color:#111;font:650 1rem system-ui,sans-serif;cursor:pointer}
+.zoom-close{min-height:48px;min-width:48px;padding:8px 16px;border:0;border-radius:2px;background:#fff;color:#111;font:600 1rem var(--serif);cursor:pointer}
 .zoom-scroll{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 8px 18px;touch-action:pan-x pan-y pinch-zoom;text-align:center}
-.zoom-scroll img{display:block;width:auto;max-width:none;height:auto;margin:0 auto;background:#fff;border-radius:6px}
-.site-footer{margin-top:34px;padding:22px 0 30px;background:var(--surface2);border-top:1px solid var(--line);color:var(--muted)}
+.zoom-scroll img{display:block;width:auto;max-width:none;height:auto;margin:0 auto;background:#fff;border-radius:0}
+.site-footer{margin-top:40px;padding:22px 0 34px;background:var(--paper);border-top:1px solid var(--rule);color:var(--muted)}
 .site-footer h2{margin:0 0 4px;font-size:1.05rem;color:var(--ink)}
 .site-footer p{margin:6px 0;font-size:.86rem;line-height:1.55}
-.site-footer .notice{max-width:96ch}
-.site-footer .takedown{font-weight:650;color:var(--ink)}
-.site-footer a{color:var(--link)}
+.site-footer .takedown{font-weight:600;color:var(--ink)}
+.site-footer a{color:var(--accent)}
 .card[hidden]{display:none}
+@media (max-width:899px){
+  .rule-row{grid-template-columns:1.6rem minmax(0,1fr);row-gap:2px}
+  .rule-ur{grid-column:2;text-align:right}
+}
 @media (max-width:760px){
   body{font-size:16px}
-  .steps{grid-template-columns:1fr;gap:8px;margin-top:16px}
-  .step{padding:11px 12px}
-  .step .num{flex-basis:38px;height:38px;font-size:1rem}
-  .example{grid-template-columns:1fr}
-  .task-grid{grid-template-columns:1fr}
-  textarea{font-size:1.45rem}
-  .hero h1{font-size:clamp(1.85rem,8vw,2.6rem)}
+  .wrap{padding-left:14px;padding-right:14px}
+  .steps{margin-top:16px}
+  .example{grid-template-columns:minmax(0,1fr)}
+  textarea{font-size:1.45em}
+  .hero h1{font-size:clamp(1.8rem,8vw,2.5rem)}
+  .hero .ur-main{font-size:clamp(1.2rem,5.4vw,1.5rem)}
+  .task-row-title{font-size:1.08rem}
+  .task-row-ur{font-size:1.18em;max-width:52%}
+  .task-head .ur-title{font-size:clamp(1.15rem,5.2vw,1.5rem)}
+  .card{grid-template-columns:3.9rem minmax(0,1fr);column-gap:10px}
+  .card > .card-top{grid-template-columns:3.9rem minmax(0,1fr);column-gap:10px}
+  .card-count{font-size:.74rem}
 }
 @media (max-width:599px){
   .pic-scroll img{width:auto;max-width:none;min-height:56px;height:auto}
+  .task-row-leader{display:none}
+  .task-row-head{display:block}
+  .task-row-ur{display:block;max-width:100%;text-align:right;margin-top:2px}
+  .task-row-sub{display:block}
+  .task-row-meta,.task-row-link .progress-text{display:block}
+  .task-row-link .progress-text{margin-top:2px}
 }
 @media (max-width:560px){
-  .wrap{padding-left:12px;padding-right:12px}
   .bottom-in{gap:6px 8px}
   .progress-text{font-size:.82rem}
   .save-state{order:10;flex:1 1 100%}
   .bottom-in .spacer{display:none}
   .bottom-in .btn{padding:8px 11px;min-height:44px;font-size:.92rem}
+  .card-actions .btn{padding:8px 9px;font-size:.86rem;white-space:nowrap}
+  .btns .btn{padding:8px 4px;font-size:.86rem;white-space:nowrap;min-width:44px}
 }
 </style>
 </head>
 <body class="start-page">
-<header class="site-top"><div class="wrap site-top-in"><a class="brand" href="index.html">Gojri AI</a><span class="brand-sub">Review site</span></div></header><main class="wrap site-main"><section class="hero"><h1>Help Gojri AI: check Gojri text</h1><p class="ur ur-main" lang="ur" dir="rtl">گوجری اے آئی کی مدد کریں: گوجری متن چیک کریں</p><p class="lead">Gojri speakers can help check machine-read text. No technical skill is needed. Your work stays in this browser until you send the file.</p><ol class="steps"><li class="step"><span class="num" aria-hidden="true">1</span><div><b>Pick a task.</b><span class="ur" lang="ur" dir="rtl">ایک کام چنیں۔</span></div></li><li class="step"><span class="num" aria-hidden="true">2</span><div><b>Look at the picture and fix the text. Your work saves in this browser by itself.</b><span class="ur" lang="ur" dir="rtl">تصویر دیکھیں اور متن درست کریں۔ آپ کا کام اسی براؤزر میں خود محفوظ رہتا ہے۔</span></div></li><li class="step"><span class="num" aria-hidden="true">3</span><div><b>When you stop, press Save my work, then send the file.</b><span class="ur" lang="ur" dir="rtl">جب رکیں تو <bdi dir="ltr">Save my work</bdi> دبائیں، پھر فائل بھیجیں۔</span></div></li></ol></section><section class="task-section" aria-labelledby="tasks-title"><h2 id="tasks-title">Tasks</h2><div class="task-grid"><article class="task-card" data-slug="small-v" data-store-key="gold_v_review_20261226" data-total="44" data-count-mode="marks"><div><h3><a href="small-v/index.html">Small v on <bdi dir="rtl" lang="ur">ن</bdi> and <bdi dir="rtl" lang="ur">ل</bdi></a></h3><p class="ur" lang="ur" dir="rtl">ن اور ل پر چھوٹا وی</p></div><p class="what">Check whether the print shows a small v on the highlighted word.</p><div class="task-meta"><span class="tag">44 words</span><span class="tag">About 30 seconds a card</span></div><div class="progress-wrap" aria-hidden="true"><div class="progress-bar"><i></i></div><span class="progress-text">0 of 44 done on this device</span></div><a class="btn primary" href="small-v/index.html">Start this task</a></article><article class="task-card" data-slug="ocr-rows" data-store-key="random_ocr_batch2_20261221_120" data-total="120" data-count-mode="marks"><div><h3><a href="ocr-rows/index.html">Check machine-read rows of two new books</a></h3><p class="ur" lang="ur" dir="rtl">نئی کتابوں کی سطریں چیک کریں</p></div><p class="what">Compare each row picture with the machine-read text and fix letters, marks and spaces.</p><div class="task-meta"><span class="tag">120 rows</span><span class="tag">About 30 seconds a card</span></div><div class="progress-wrap" aria-hidden="true"><div class="progress-bar"><i></i></div><span class="progress-text">0 of 120 done on this device</span></div><a class="btn primary" href="ocr-rows/index.html">Start this task</a></article><article class="task-card" data-slug="kahawat-errors" data-store-key="kahawat_known_errors_v1" data-total="10" data-count-mode="marks"><div><h3><a href="kahawat-errors/index.html">Kahawat-Kosh known errors</a></h3><p class="ur" lang="ur" dir="rtl">کہاوت کوش کی معلوم غلطیاں چیک کریں</p></div><p class="what">Check 10 Kahawat-Kosh fields with a known error and fix the text.</p><div class="task-meta"><span class="tag">10 fields</span><span class="tag">About 30 seconds a card</span></div><div class="progress-wrap" aria-hidden="true"><div class="progress-bar"><i></i></div><span class="progress-text">0 of 10 done on this device</span></div><a class="btn primary" href="kahawat-errors/index.html">Start this task</a></article><article class="task-card" data-slug="dictionary-spaces" data-store-key="dict_spacing_v1" data-total="195" data-count-mode="marks"><div><h3><a href="dictionary-spaces/index.html">Word spaces in dictionary lines</a></h3><p class="ur" lang="ur" dir="rtl">لغت کی سطروں میں لفظوں کے بیچ فاصلہ</p></div><p class="what">Compare each printed dictionary line with the text and fix word spaces, letters or marks.</p><div class="task-meta"><span class="tag">195 lines</span><span class="tag">About 1 minute a card</span></div><div class="progress-wrap" aria-hidden="true"><div class="progress-bar"><i></i></div><span class="progress-text">0 of 195 done on this device</span></div><a class="btn primary" href="dictionary-spaces/index.html">Start this task</a></article><article class="task-card" data-slug="test-pages" data-store-key="test_gold_v1" data-total="20" data-count-mode="done"><div><h3><a href="test-pages/index.html">Write the text of 20 test pages</a></h3><p class="ur" lang="ur" dir="rtl">بیس کتابی صفحات کا متن لکھیں</p></div><p class="what">Correct the first reading against the page picture and write the full page text.</p><div class="task-meta"><span class="tag">20 pages</span><span class="tag">About 10 to 20 minutes a page</span></div><div class="progress-wrap" aria-hidden="true"><div class="progress-bar"><i></i></div><span class="progress-text">0 of 20 done on this device</span></div><a class="btn primary" href="test-pages/index.html">Start this task</a></article><article class="task-card" data-slug="blog-language" data-store-key="blog_lang_25751dbe" data-total="129" data-count-mode="marks"><div><h3><a href="blog-language/index.html">Gojri or Urdu? (blog text)</a></h3><p class="ur" lang="ur" dir="rtl">گوجری یا اردو؟ بلاگ کا متن</p></div><p class="what">Read each block of text and tag it Gojri, Urdu, same in both, mixed or not sure.</p><div class="task-meta"><span class="tag">129 text blocks</span><span class="tag">About 30 seconds a card</span></div><div class="progress-wrap" aria-hidden="true"><div class="progress-bar"><i></i></div><span class="progress-text">0 of 129 done on this device</span></div><a class="btn primary" href="blog-language/index.html">Start this task</a></article></div></section><details id="rules" class="box rules"><summary>Spelling rules <span class="ur" lang="ur" dir="rtl">ہجے کے قواعد</span></summary><ul><li>Write the letters as the picture shows them.</li><li>Spaces follow meaning. Put a space between two words even when the print joins them.</li><li>Put a space after <bdi dir="rtl" lang="ur">۔</bdi> and after <bdi dir="rtl" lang="ur">،</bdi>.</li><li><bdi dir="rtl" lang="ur">ن</bdi> with a small v on top is written <bdi dir="rtl" lang="ur">ݨ</bdi>.</li><li><bdi dir="rtl" lang="ur">ل</bdi> with a small v on top is written <bdi dir="rtl" lang="ur">ڵ</bdi>.</li><li><bdi dir="rtl" lang="ur">ھ</bdi> (do-chashmi he) is a different letter from <bdi dir="rtl" lang="ur">ہ</bdi>. Keep the one the print shows.</li><li><bdi dir="rtl" lang="ur">ک</bdi> and <bdi dir="rtl" lang="ur">ك</bdi> are the same letter. <bdi dir="rtl" lang="ur">ہ</bdi> and <bdi dir="rtl" lang="ur">ه</bdi> are the same letter. Either is fine.</li><li>Keep zer, zabar and pesh where the print shows them.</li><li>If you cannot read a word, choose <b>Not sure</b>, or in task 5 write <code>[[...]]</code> around it.</li><li>Task 5 also: <code>[...]</code> for a picture or ornament. Page numbers and headers as printed.</li></ul><p class="note">To type <bdi dir="rtl" lang="ur">ݨ</bdi> or <bdi dir="rtl" lang="ur">ڵ</bdi>, use the letter buttons above each text box. A tap puts the letter at the cursor.</p></details></main><footer class="site-footer"><div class="wrap"><p><a href="https://github.com/jaslam94/gojri-ai">Gojri AI project</a> &middot; <a href="https://github.com/jaslam94/gojri-ai/blob/main/data/pdf-corpus/CREDITS.tsv">All book credits</a></p><div class="notice"><p><b>About this project.</b> Gojri AI is a personal, non-profit project for research and language preservation. It is not for commercial use.</p><p><b>AI does much of the work.</b> AI coding agents (Claude Code and Cursor) wrote most of the code and of this documentation under the maintainer's direction. AI tools also made much of the data: Gemini corrected and audited the dictionary text; Gemini, Claude and Cursor Composer wrote first readings of the page texts, and Claude wrote the first readings of the locked test pages; UTRNet and Tesseract read the book pages; transliteration rules and Gemini made the lexicon's Nastaliq. The maintainer, a native Gojri speaker, checks samples and decides spelling questions, but most of the text has not been checked by a person.</p><p><b>Accuracy.</b> We check numbers against the data and record every correction in LOG.md. Even so, figures, statements and data can contain errors, inconsistencies or outdated values. Each number in these documents holds only under the conditions stated with it. Reproduce it before you rely on it.</p></div><p>Copyright of each book stays with its authors and publishers. These excerpts are shown only so that volunteers can check the text.</p><p class="takedown">This page comes off the site when the review is done. To ask for removal, open an issue at <a href="https://github.com/jaslam94/gojri-ai">github.com/jaslam94/gojri-ai</a>.</p></div></footer>
+<header class="site-top"><div class="wrap site-top-in"><a class="brand" href="index.html">Gojri AI</a><span class="brand-sub">Review site</span></div></header><main class="wrap site-main"><section class="hero"><h1>Help Gojri AI: check Gojri text</h1><p class="ur ur-main" lang="ur" dir="rtl">گوجری اے آئی کی مدد کریں: گوجری متن چیک کریں</p><p class="lead">Gojri speakers can help check machine-read text. No technical skill is needed. Your work stays in this browser until you send the file.</p><ol class="steps"><li class="step"><span class="num" aria-hidden="true">1</span><div><b>Pick a task.</b><span class="ur" lang="ur" dir="rtl">ایک کام چنیں۔</span></div></li><li class="step"><span class="num" aria-hidden="true">2</span><div><b>Look at the picture and fix the text. Your work saves in this browser by itself.</b><span class="ur" lang="ur" dir="rtl">تصویر دیکھیں اور متن درست کریں۔ آپ کا کام اسی براؤزر میں خود محفوظ رہتا ہے۔</span></div></li><li class="step"><span class="num" aria-hidden="true">3</span><div><b>When you stop, press Save my work, then send the file.</b><span class="ur" lang="ur" dir="rtl">جب رکیں تو <bdi dir="ltr">Save my work</bdi> دبائیں، پھر فائل بھیجیں۔</span></div></li></ol></section><section class="task-section" aria-labelledby="tasks-title"><h2 id="tasks-title">Tasks</h2><div class="task-list"><article class="task-card" data-slug="small-v" data-store-key="gold_v_review_20261226" data-total="44" data-count-mode="marks"><a class="task-row-link" href="small-v/index.html"><div class="task-row-head"><h3 class="task-row-title">Small v on <bdi dir="rtl" lang="ur">ن</bdi> and <bdi dir="rtl" lang="ur">ل</bdi></h3><span class="task-row-leader" aria-hidden="true"></span><span class="task-row-ur ur" lang="ur" dir="rtl">ن اور ل پر چھوٹا وی</span></div><div class="task-row-sub"><span class="task-row-meta">44 words &middot; About 30 seconds a card</span><span class="progress-text">on this device: 0 of 44 done</span></div></a></article><article class="task-card" data-slug="ocr-rows" data-store-key="random_ocr_batch2_20261221_120" data-total="120" data-count-mode="marks"><a class="task-row-link" href="ocr-rows/index.html"><div class="task-row-head"><h3 class="task-row-title">Check machine-read rows of two new books</h3><span class="task-row-leader" aria-hidden="true"></span><span class="task-row-ur ur" lang="ur" dir="rtl">نئی کتابوں کی سطریں چیک کریں</span></div><div class="task-row-sub"><span class="task-row-meta">120 rows &middot; About 30 seconds a card</span><span class="progress-text">on this device: 0 of 120 done</span></div></a></article><article class="task-card" data-slug="kahawat-errors" data-store-key="kahawat_known_errors_v1" data-total="10" data-count-mode="marks"><a class="task-row-link" href="kahawat-errors/index.html"><div class="task-row-head"><h3 class="task-row-title">Kahawat-Kosh known errors</h3><span class="task-row-leader" aria-hidden="true"></span><span class="task-row-ur ur" lang="ur" dir="rtl">کہاوت کوش کی معلوم غلطیاں چیک کریں</span></div><div class="task-row-sub"><span class="task-row-meta">10 fields &middot; About 30 seconds a card</span><span class="progress-text">on this device: 0 of 10 done</span></div></a></article><article class="task-card" data-slug="dictionary-spaces" data-store-key="dict_spacing_v1" data-total="195" data-count-mode="marks"><a class="task-row-link" href="dictionary-spaces/index.html"><div class="task-row-head"><h3 class="task-row-title">Word spaces in dictionary lines</h3><span class="task-row-leader" aria-hidden="true"></span><span class="task-row-ur ur" lang="ur" dir="rtl">لغت کی سطروں میں لفظوں کے بیچ فاصلہ</span></div><div class="task-row-sub"><span class="task-row-meta">195 lines &middot; About 1 minute a card</span><span class="progress-text">on this device: 0 of 195 done</span></div></a></article><article class="task-card" data-slug="test-pages" data-store-key="test_gold_v1" data-total="20" data-count-mode="done"><a class="task-row-link" href="test-pages/index.html"><div class="task-row-head"><h3 class="task-row-title">Write the text of 20 test pages</h3><span class="task-row-leader" aria-hidden="true"></span><span class="task-row-ur ur" lang="ur" dir="rtl">بیس کتابی صفحات کا متن لکھیں</span></div><div class="task-row-sub"><span class="task-row-meta">20 pages &middot; About 10 to 20 minutes a page</span><span class="progress-text">on this device: 0 of 20 done</span></div></a></article><article class="task-card" data-slug="blog-language" data-store-key="blog_lang_25751dbe" data-total="129" data-count-mode="marks"><a class="task-row-link" href="blog-language/index.html"><div class="task-row-head"><h3 class="task-row-title">Gojri or Urdu? (blog text)</h3><span class="task-row-leader" aria-hidden="true"></span><span class="task-row-ur ur" lang="ur" dir="rtl">گوجری یا اردو؟ بلاگ کا متن</span></div><div class="task-row-sub"><span class="task-row-meta">129 text blocks &middot; About 30 seconds a card</span><span class="progress-text">on this device: 0 of 129 done</span></div></a></article></div></section><details id="rules" class="box rules"><summary>Spelling rules <span class="ur" lang="ur" dir="rtl">ہجے کے قواعد</span></summary><ol class="rules-list"><li class="rule-row"><span class="rule-num">1.</span><div class="rule-en">Write the letters as the picture shows them.</div><div class="rule-ur ur" lang="ur" dir="rtl">تصویر میں حروف جیسے لکھے ہیں، ویسے ہی لکھیں۔</div></li><li class="rule-row"><span class="rule-num">2.</span><div class="rule-en">Spaces follow meaning. Put a space between two words even when the print joins them.</div><div class="rule-ur ur" lang="ur" dir="rtl">لفظوں کے بیچ فاصلہ معنی کے مطابق رکھیں۔ اگر چھپائی میں دو لفظ جڑے ہوں، تب بھی ان کے بیچ فاصلہ دیں۔</div></li><li class="rule-row"><span class="rule-num">3.</span><div class="rule-en">Put a space after <bdi dir="rtl" lang="ur">۔</bdi> and after <bdi dir="rtl" lang="ur">،</bdi>.</div><div class="rule-ur ur" lang="ur" dir="rtl">۔ اور ، کے بعد ایک فاصلہ دیں۔</div></li><li class="rule-row"><span class="rule-num">4.</span><div class="rule-en"><bdi dir="rtl" lang="ur">ن</bdi> with a small v on top is written <bdi dir="rtl" lang="ur">ݨ</bdi>.</div><div class="rule-ur ur" lang="ur" dir="rtl">جس ن کے اوپر چھوٹا وی ہو، اسے ݨ لکھیں۔</div></li><li class="rule-row"><span class="rule-num">5.</span><div class="rule-en"><bdi dir="rtl" lang="ur">ل</bdi> with a small v on top is written <bdi dir="rtl" lang="ur">ڵ</bdi>.</div><div class="rule-ur ur" lang="ur" dir="rtl">جس ل کے اوپر چھوٹا وی ہو، اسے ڵ لکھیں۔</div></li><li class="rule-row"><span class="rule-num">6.</span><div class="rule-en"><bdi dir="rtl" lang="ur">ھ</bdi> (do-chashmi he) is a different letter from <bdi dir="rtl" lang="ur">ہ</bdi>. Keep the one the print shows.</div><div class="rule-ur ur" lang="ur" dir="rtl">ھ (دو چشمی ہ) اور ہ الگ الگ حروف ہیں۔ جو چھپائی میں ہو، وہی رکھیں۔</div></li><li class="rule-row"><span class="rule-num">7.</span><div class="rule-en"><bdi dir="rtl" lang="ur">ک</bdi> and <bdi class="naskh" dir="rtl" lang="ar">ك</bdi> (Arabic form) are the same letter. <bdi dir="rtl" lang="ur">ہ</bdi> and <bdi class="naskh" dir="rtl" lang="ar">ه</bdi> (Arabic form) are the same letter. Either is fine.</div><div class="rule-ur ur" lang="ur" dir="rtl">ک اور <span class="naskh" lang="ar" dir="rtl">ك</span> (عربی شکل) ایک ہی حرف ہیں۔ ہ اور <span class="naskh" lang="ar" dir="rtl">ه</span> (عربی شکل) بھی ایک ہی حرف ہیں۔ کوئی بھی لکھ سکتے ہیں۔</div></li><li class="rule-row"><span class="rule-num">8.</span><div class="rule-en">Keep zer, zabar and pesh where the print shows them.</div><div class="rule-ur ur" lang="ur" dir="rtl">زیر، زبر اور پیش وہیں رکھیں جہاں چھپائی میں ہوں۔</div></li><li class="rule-row"><span class="rule-num">9.</span><div class="rule-en">If you cannot read a word, choose <b>Not sure</b>, or in task 5 write <code>[[...]]</code> around it.</div><div class="rule-ur ur" lang="ur" dir="rtl">اگر کوئی لفظ نہ پڑھ سکیں تو <bdi dir="ltr">Not sure</bdi> چنیں، یا کام 5 میں اس لفظ کے گرد <bdi dir="ltr">[[...]]</bdi> لکھیں۔</div></li><li class="rule-row"><span class="rule-num">10.</span><div class="rule-en">Task 5 also: <code>[...]</code> for a picture or ornament. Page numbers and headers as printed.</div><div class="rule-ur ur" lang="ur" dir="rtl">کام 5 میں یہ بھی: تصویر یا نقش و نگار کے لیے <bdi dir="ltr">[...]</bdi> لکھیں۔ صفحہ نمبر اور سرخیاں ویسے ہی لکھیں جیسے چھپی ہوں۔</div></li></ol><p class="note">To type <bdi dir="rtl" lang="ur">ݨ</bdi> or <bdi dir="rtl" lang="ur">ڵ</bdi>, use the letter buttons above each text box. A tap puts the letter at the cursor.</p></details></main><footer class="site-footer"><div class="wrap"><p><a href="https://github.com/jaslam94/gojri-ai">Gojri AI project</a> &middot; <a href="https://github.com/jaslam94/gojri-ai/blob/main/data/pdf-corpus/CREDITS.tsv">All book credits</a></p><p><b>About this project:</b> <a href="https://github.com/jaslam94/gojri-ai#about-this-project">read the project notes in the README</a>.</p><p>Copyright of each book stays with its authors and publishers. These excerpts are shown only so that volunteers can check the text.</p><p class="takedown">This page comes off the site when the review is done. To ask for removal, open an issue at <a href="https://github.com/jaslam94/gojri-ai">github.com/jaslam94/gojri-ai</a>.</p></div></footer>
 <script>
 (function () {
   "use strict";
@@ -518,9 +548,7 @@ mark{background:#ffe08a;color:#111;border-radius:4px;padding:0 2px}
     }
     if (done > total) done = total;
     var text = card.querySelector(".progress-text");
-    var bar = card.querySelector(".progress-bar i");
-    if (text) text.textContent = done + " of " + total + " done on this device";
-    if (bar) bar.style.width = (total ? Math.min(100, done * 100 / total) : 0) + "%";
+    if (text) text.textContent = "on this device: " + done + " of " + total + " done";
   });
   var rules = document.getElementById("rules");
   if (rules) {

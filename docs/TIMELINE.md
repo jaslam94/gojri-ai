@@ -151,7 +151,8 @@ later correction is noted.
 - **27 and 28 Dec (review site).** Six review tasks go public on GitHub Pages (jaslam94.github.io/gojri-ai), so that
   other Gojri speakers can help. Work comes back as a file, through a GitHub issue form or to the person who sent the
   link. Credits come from the title pages of the 34 source books. Common Voice audio and the FLI corpus stay off the
-  site. A task comes off the site when its review is done.
+  site. A task comes off the site when its review is done. Later on 28 Dec: hidden check cards with known answers, a
+  size limit on returned files, and a new green and white design.
 
 ## Not started yet
 

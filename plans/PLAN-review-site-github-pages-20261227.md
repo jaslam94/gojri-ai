@@ -1,8 +1,9 @@
 # Plan: public review site on GitHub Pages (2026-12-27)
 
 Status: plan written by Claude, 2026-12-27. Implementation by OpenCode. Claude reviews each phase. Phases 1 to 4,
-phase 5 (publish) and the phase 6 docs are done: the site went live on 2026-12-28. The redesign is built and waits
-for two fixes. Phase 7 (check cards and size limit, section 10) is planned.
+phase 5 (publish) and the phase 6 docs are done: the site went live on 2026-12-28. The book-style redesign went live
+the same day, and a second design (green band, white cards) replaced it. Phase 7 (check cards and size limit,
+section 10) is done and live (commit `7c87638`). Known limit: check cards come from other books (see `LOG.md`).
 Steps that publish (push to GitHub, turn on Pages) wait for the user's "yes" at the time of the step.
 
 ## 1. Goal

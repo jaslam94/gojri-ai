@@ -549,6 +549,10 @@ Newest first. The dated history is in `docs/TIMELINE.md`; the plan is in `ROADMA
   Anjum Awan and Dr. Rafiq Anjum are the same person. `gojri-history.pdf` is by Dr. Rafiq Anjum.
 - Take a task off when its review is done: `publish_site.py --remove <slug>`. Not tested yet: a file attached to a new
   issue, and the task pre-selected by the link.
+- **Check cards (live 2026-12-28):** hidden known-answer cards from the speaker's labels (10%, at least 3; none on
+  test-pages), so counts are now 49, 132, 13, 215, 20, 142. `intake.py` writes a `.check.json` score; a helper is trusted
+  at 5 or more check cards and 90% or more right. Size limit 2 MB. Known limit: check cards come from other books, so a
+  determined cheat can find them. Design: green band, white cards on light grey.
 
 **InPage text and UTRNet with ڵ and ݨ (2026-12-25 and 26).**
 - **InPage source found.** The only Gojri `.inp` file that the search found online is `Para3.inp` (Tafsir, Para 3,

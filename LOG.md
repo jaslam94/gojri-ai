@@ -3586,3 +3586,19 @@ phase. Code: `scripts/review_site/`.
   outside request at 390 and 1280 px. Live check after publish: all seven pages pass at both widths.
 - **Take a task off:** `py -3 -X utf8 scripts/review_site/publish_site.py --remove <slug>`; the whole site:
   `--takedown-all [--squash]`.
+- **Check cards and size limit (phase 7, plan section 10, live 2026-12-28, commit `7c87638`).** Each task except
+  test-pages gets hidden cards with a known answer from the speaker's labels: 10%, at least 3, seed 20261228. Cards now:
+  small-v 49, ocr-rows 132, kahawat-errors 13, dictionary-spaces 215, test-pages 20, blog-language 142. `intake.py` splits
+  a file into the task labels (old format) and a `.check.json` score. Trust rule: 5 or more check cards answered and 90%
+  or more right; auto-accept only when two trusted helpers agree. Size limit: 2 MB a file, text at most 5,000 letters
+  (20,000 on test-pages), no control characters, no more entries than cards. Tests: `test_intake.py`.
+- **A tell, found and fixed before publish.** The first build showed the small-v check words with the v (ہوݨ) where task
+  cards show them without it. Now all cards render the same way; build checks F15 and F16 test it.
+- **Known limit.** The check cards come from other books than the task cards (small-v: Gojri Ghazal and Kulyat-e-Rana;
+  ocr-rows: Banjara and Dil-Darya; dictionary-spaces: Kahawat-Kosh; blog-language: Banjara and Dil-Darya rows, which
+  link to the credits, not to a blog post). The kahawat-errors check cards have a general note, not a note on an
+  error. A helper who wants to cheat can find them; the answers are also public in `data/reviews/`. The speaker's
+  acceptance stays the real guard.
+- **New design.** The first design (cream page, serif, red) looked dull. Now: green top band, white cards on a light grey
+  page (#eef2f0), system sans text, amber highlight, green selected buttons, dark mode. Live check after publish: all
+  seven pages at 390 and 1280 px, right card counts, no console error, no outside request.

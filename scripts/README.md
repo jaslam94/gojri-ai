@@ -154,8 +154,8 @@ In `review_site/`. The local site is `local/review-site/` (gitignored). Build it
 | Script | What it does |
 |---|---|
 | `review_site/shell.py` | Shared page layout, CSS, header, help box, name box, toolbar, bottom bar, send box, picture wrapper, zoom, and common page JavaScript. |
-| `review_site/build_site.py` | Writes `review_site/check_cards.json`, builds `local/review-site/` from the six `--site` builders, writes the start page, copies the font, and runs section 7 checks and F1 to F17 checks. |
-| `review_site/browser_check.py` | Headless browser checks: export equality without check cards against old local pages, check card export and intake split, 2 MB load refusal, load-file round trip, help-box state, tab, zoom, filename rules, task 5 layout, console errors and screenshots. |
+| `review_site/build_site.py` | Writes `review_site/check_cards.json`, builds `local/review-site/` from the six `--site` builders, writes the start page, copies the font, and runs section 7 checks and F1 to F18 checks. |
+| `review_site/browser_check.py` | Headless browser checks: export equality without check cards against old local pages, check card export and intake split, 2 MB load refusal, load-file round trip, help-box state, tab, zoom, filename rules, task 5 layout, console errors, screenshots, and no sideways scroll at 320 to 1280 px with real scroll bars (F18). |
 | `review_site/config.py` | Shared task list: slugs, storage keys, totals, titles, builder paths and download names metadata. |
 | `review_site/assets.py` | Writes site pictures as PNG, or lossless WebP when at least 30% smaller and pixel-equal. |
 | `review_site/credits.py` | One loader and renderer for `data/pdf-corpus/TITLE-PAGES.tsv`; fails the build when a site book has no row. |

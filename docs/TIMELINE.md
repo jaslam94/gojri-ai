@@ -157,6 +157,8 @@ later correction is noted.
   small v is ݩ (U+0769), like ڵ for ل. Project data, site pages and exports use ݩ; scorers and `intake.py` fold U+0768
   to U+0769. FLI corpus: ݩ 1,436, ݨ 0. `scripts/swap_noon_v.py` swapped 2,803 characters in 399 files. The Hugging Face gold set and the lexicon README carry
   the fix too.
+- **29 Dec (review site).** The live site scrolled sideways: the green band was wider than the window on every screen,
+  and one link was too wide on small phones. Both fixed; a new check tests every page at five screen widths.
 
 ## Not started yet
 

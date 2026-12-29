@@ -3649,3 +3649,18 @@ so the swap is one-to-one and adds no v.
 - **Clean-up:** `local/tmp/` emptied (scratch scripts, build outputs, screenshots, design prototype, Hugging Face
   downloads, the swap's before and after copies, the `gh-pages` worktree). The scripts make their temp folders again
   when they run.
+
+## 2026-12-29: review site scrolled sideways; fix and check F18
+The speaker saw a horizontal scroll bar on the live site. Measured with real scroll bars (Playwright hides them by
+default, so the browser checks did not see it):
+- **Start page, every width.** The green band (`.hero`) reached the screen edges with `margin: calc(50% - 50vw)`.
+  `100vw` includes the vertical scroll bar, so the band was wider than the window (8 px in the headless browser, about
+  17 px on a desktop browser). Fix in `shell.py`: no `vw` margin; the band colour reaches the edges with a
+  `box-shadow` spread and `clip-path: inset(0 -100vmax)`. A shadow does not add page width. The band looks the same.
+- **Small-v page, 320 px.** The link "The word is different? Type it / لفظ مختلف ہے؟ لکھیں" had `white-space: nowrap`
+  and was 17 px too wide. Fix: the link can wrap between its English and Urdu parts; each part stays on one line.
+- **Check F18** (`browser_check.run_overflow_check`, reported by `build_site.py`): 7 pages at 320, 360, 390, 768 and
+  1280 px, light and dark, with real scroll bars. It fails if the page is wider than the window or an element is
+  past the edge (not counting elements inside a scroll box, such as the picture strips). It found both problems on
+  the old site. After the fix, checks 1 to 10 and F1 to F18 pass.
+- Commit `72ac20a`, published to `gh-pages` the same day. F18 run against the live site: no page scrolls sideways.

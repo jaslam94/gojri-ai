@@ -4,6 +4,7 @@ Status: plan written by Claude, 2026-12-27. Implementation by OpenCode. Claude r
 phase 5 (publish) and the phase 6 docs are done: the site went live on 2026-12-28. The book-style redesign went live
 the same day, and a second design (green band, white cards) replaced it. Phase 7 (check cards and size limit,
 section 10) is done and live (commit `7c87638`). Known limit: check cards come from other books (see `LOG.md`).
+2026-12-29: sideways scroll fixed (commit `72ac20a`); check F18 tests every page at 320 to 1280 px with real scroll bars.
 Steps that publish (push to GitHub, turn on Pages) wait for the user's "yes" at the time of the step.
 
 ## 1. Goal

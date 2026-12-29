@@ -560,6 +560,8 @@ Newest first. The dated history is in `docs/TIMELINE.md`; the plan is in `ROADMA
   test-pages), so counts are now 49, 132, 13, 215, 20, 142. `intake.py` writes a `.check.json` score; a helper is trusted
   at 5 or more check cards and 90% or more right. Size limit 2 MB. Known limit: check cards come from other books, so a
   determined cheat can find them. Design: green band, white cards on light grey.
+- **No sideways scroll (2026-12-29):** the green band used `100vw` (counts the scroll bar) and the small-v edit link
+  could not wrap at 320 px; both fixed. Check F18 tests every page at 320 to 1280 px with real scroll bars.
 
 **InPage text and UTRNet with ڵ and ݩ (2026-12-25 and 26).**
 - **InPage source found.** The only Gojri `.inp` file that the search found online is `Para3.inp` (Tafsir, Para 3,

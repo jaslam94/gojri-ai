@@ -1100,6 +1100,14 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
         "export and the small-v card export hold no U+0768; small-v card test at 390/1280 equals old export and passes intake"
         if not noon_bad else "; ".join(noon_bad[:8]),
     )
+    overflow = browser.get("overflow", {}) if browser_ok else {}
+    add(
+        "F18",
+        "No page scrolls sideways at 320, 360, 390, 768 and 1280 px, light and dark, with real scroll bars",
+        bool(overflow.get("ok")),
+        "7 pages x 5 widths x 2 schemes: page width equals window width, no element past the edge"
+        if overflow.get("ok") else json.dumps(overflow.get("bad", [])[:6], ensure_ascii=False),
+    )
 
     stats = {
         "total_bytes": total,

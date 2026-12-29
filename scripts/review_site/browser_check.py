@@ -6,6 +6,7 @@ site page, downloads both files, compares their JSON structure and values, check
 download name, stored keys, first-visit help box behaviour, and the load-file round trip.
 It also checks the tab key, download names, picture zoom and small-screen picture height,
 console errors and outside requests at 390 px and 1280 px, and saves screenshots.
+The overflow check runs with real scroll bars at 320 to 1280 px: no page may scroll sideways.
 """
 from __future__ import annotations
 
@@ -191,7 +192,7 @@ def run_small_v_card_check(browser, old_base: str, site_base: str, work: Path) -
                     bg: cs.backgroundColor, color: cs.color, muted: muted,
                     enDeco: getComputedStyle(en).textDecorationLine, urDeco: getComputedStyle(ur).textDecorationLine,
                     enText: en.textContent.trim(), urText: ur.textContent.trim(),
-                    whiteSpace: cs.whiteSpace,
+                    whiteSpace: getComputedStyle(en).whiteSpace + ' ' + getComputedStyle(ur).whiteSpace,
                     sameLine: Math.abs(((er.top + er.bottom) / 2) - ((urr.top + urr.bottom) / 2)) <= Math.max(er.height, urr.height) / 2,
                     enBeforeUr: er.right <= urr.left + 1
                 };
@@ -219,7 +220,7 @@ def run_small_v_card_check(browser, old_base: str, site_base: str, work: Path) -
             and "underline" in link_metrics["urDeco"]
             and link_metrics["enText"] == "The word is different? Type it"
             and link_metrics["urText"] == "لفظ مختلف ہے؟ لکھیں"
-            and link_metrics["whiteSpace"] == "nowrap"
+            and link_metrics["whiteSpace"] == "nowrap nowrap"
             and link_metrics["sameLine"]
             and link_metrics["enBeforeUr"]
             and link_metrics["w"] < link_metrics["cardW"] - 10
@@ -1178,6 +1179,49 @@ def run_check_card_check(browser, site_base: str, work: Path) -> dict:
     }
 
 
+OVERFLOW_JS = """() => {
+    const vw = document.documentElement.clientWidth;
+    const wide = [];
+    for (const el of document.querySelectorAll('body *')) {
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || (r.right <= vw + 0.5 && r.left >= -0.5)) continue;
+        let p = el.parentElement, clipped = false;
+        while (p && p !== document.body) {
+            if (getComputedStyle(p).overflowX !== 'visible') {
+                const pr = p.getBoundingClientRect();
+                if (pr.right <= vw + 0.5 && pr.left >= -0.5) { clipped = true; break; }
+            }
+            p = p.parentElement;
+        }
+        if (!clipped) wide.push((el.tagName + '.' + String(el.className)).slice(0, 60));
+    }
+    return {vw: vw, sw: document.documentElement.scrollWidth, wide: Array.from(new Set(wide)).slice(0, 8)};
+}"""
+
+
+def run_overflow_check(site_base: str) -> dict:
+    """No page may scroll sideways. Runs with real scroll bars: 100vw counts the bar."""
+    pages = [("start", "/index.html")] + [(t["slug"], f"/{t['slug']}/index.html") for t in TASKS]
+    bad = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch(
+            executable_path=str(chrome_path()), headless=True, ignore_default_args=["--hide-scrollbars"]
+        )
+        for width in (320, 360, 390, 768, 1280):
+            for scheme in ("light", "dark"):
+                ctx = browser.new_context(viewport={"width": width, "height": 800}, color_scheme=scheme)
+                page = ctx.new_page()
+                for name, path in pages:
+                    page.goto(site_base + path, wait_until="networkidle")
+                    page.evaluate("document.fonts.ready")
+                    r = page.evaluate(OVERFLOW_JS)
+                    if r["sw"] > r["vw"] or r["wide"]:
+                        bad.append({"width": width, "scheme": scheme, "page": name, **r})
+                ctx.close()
+        browser.close()
+    return {"ok": not bad, "bad": bad}
+
+
 def run_console_check(browser, site_base: str, shots: Path) -> dict:
     if shots.exists():
         shutil.rmtree(shots)
@@ -1281,6 +1325,7 @@ def main() -> int:
             check_card_check = run_check_card_check(browser, site_server.base, work)
             small_v_card = run_small_v_card_check(browser, old_server.base, site_server.base, work)
             browser.close()
+        overflow = run_overflow_check(site_server.base)
     finally:
         old_server.close()
         site_server.close()
@@ -1295,6 +1340,7 @@ def main() -> int:
         "check_card_check": check_card_check,
         "small_v_card": small_v_card,
         "console": console,
+        "overflow": overflow,
     }
     print(json.dumps(result, ensure_ascii=False))
     ok = (
@@ -1306,6 +1352,7 @@ def main() -> int:
         and check_card_check.get("ok")
         and small_v_card.get("ok")
         and console.get("ok")
+        and overflow.get("ok")
         and all(t.get("ok") and t.get("howto_ok") and t.get("load_ok") for t in exports.values())
     )
     return 0 if ok else 1

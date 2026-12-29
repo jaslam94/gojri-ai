@@ -91,7 +91,7 @@ p{margin:8px 0}
 bdi[dir="rtl"]{font-size:1.1em}
 bdi[dir="rtl"]:not(.naskh){font-family:var(--nastaliq)}
 bdi[dir="ltr"]{font-family:var(--sans);unicode-bidi:isolate}
-.hero{background:var(--band);color:var(--on-band);margin:-26px calc(50% - 50vw) 0;padding:28px calc(50vw - 50% + 0px) 34px;text-align:left}
+.hero{background:var(--band);color:var(--on-band);margin:-26px 0 0;padding:28px 0 34px;box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax);text-align:left}
 .hero h1{margin:0 0 .15em;color:var(--on-band);font-weight:750;font-size:clamp(1.9rem,4.4vw,3rem);text-align:left}
 .hero .ur-main{display:block;text-align:right;font-size:clamp(1.35rem,2.8vw,1.9rem);margin:.05em 0 .55em;color:var(--on-band);font-weight:400;line-height:2}
 .lead{font-size:1.05rem;color:var(--muted);max-width:70ch;margin:10px 0 0}
@@ -205,8 +205,8 @@ textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px var(--a
 .card-actions.sv-choices .sv-choice .sv-word{display:block;font-size:34px;line-height:1.55}
 .card-actions.sv-choices .sv-choice .sv-label{display:block;font-size:15px;font-weight:600;line-height:1.25;color:inherit}
 .card-actions.sv-choices .sv-choice .sv-label-ur{display:block;font-size:15px;font-weight:400;line-height:1.85;color:inherit}
-.sv-edit-toggle{display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;min-height:44px;width:auto;max-width:100%;margin-top:8px;padding:10px 0;background:none;border:0;color:var(--muted);font:inherit;font-size:.82rem;line-height:1.5;white-space:nowrap;text-align:left;cursor:pointer}
-.sv-edit-toggle span{text-decoration:underline;text-underline-offset:2px}
+.sv-edit-toggle{display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;min-height:44px;width:auto;max-width:100%;margin-top:8px;padding:10px 0;background:none;border:0;color:var(--muted);font:inherit;font-size:.82rem;line-height:1.5;flex-wrap:wrap;row-gap:0;white-space:normal;text-align:left;cursor:pointer}
+.sv-edit-toggle span{text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 .sv-edit-toggle .ur{display:inline;font-size:15px;line-height:1.7;color:inherit;text-decoration:underline;text-underline-offset:2px}
 .sv-edit{margin-top:10px}
 .sv-edit[hidden]{display:none}

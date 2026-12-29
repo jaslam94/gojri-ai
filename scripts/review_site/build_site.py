@@ -592,10 +592,12 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
             "ھ (دو چشمی ہ) اور ہ الگ الگ حروف ہیں۔ جو چھپائی میں ہو، وہی رکھیں۔",
         ),
         (
-            f"{bdi}ک</bdi> and {bdi_naskh}ك</bdi> (Arabic form) are the same letter. "
-            f"{bdi}ہ</bdi> and {bdi_naskh}ه</bdi> (Arabic form) are the same letter. Either is fine.",
-            'ک اور <span class="naskh" lang="ar" dir="rtl">ك</span> (عربی شکل) ایک ہی حرف ہیں۔ '
-            'ہ اور <span class="naskh" lang="ar" dir="rtl">ه</span> (عربی شکل) بھی ایک ہی حرف ہیں۔ کوئی بھی لکھ سکتے ہیں۔',
+            f"{bdi}ک</bdi> and {bdi_naskh}ك</bdi> (Arabic form) are the same letter. Either is fine. "
+            f"Write {bdi}ہ</bdi> or {bdi}ھ</bdi> as the print shows. Do not use {bdi_naskh}ه</bdi> (Arabic form). "
+            f"Inside a word it looks like {bdi}ھ</bdi>, so we cannot tell which one you mean.",
+            'ک اور <span class="naskh" lang="ar" dir="rtl">ك</span> (عربی شکل) ایک ہی حرف ہیں۔ کوئی بھی لکھ سکتے ہیں۔ '
+            'ہ یا ھ ویسے ہی لکھیں جیسے چھپائی میں ہے۔ عربی شکل والا <span class="naskh" lang="ar" dir="rtl">ه</span> استعمال نہ کریں۔ '
+            'لفظ کے بیچ میں یہ ھ جیسا لگتا ہے، اس لیے پتہ نہیں چلتا کہ آپ کون سا حرف لکھنا چاہتے ہیں۔',
         ),
         ("Keep zer, zabar and pesh where the print shows them.", "زیر، زبر اور پیش وہیں رکھیں جہاں چھپائی میں ہوں۔"),
         (
@@ -647,7 +649,7 @@ def run_checks(out: Path) -> tuple[list[dict], dict]:
     f1_ok = not audit_bad and rules_ok and not title_bad and not type_bad
     f1_detail = (
         "no Arabic outside bdi/RTL, no Latin in Urdu UI lines; 10 rules have exact English and Urdu lines, "
-        "Arabic-form ك and ه use class naskh with Naskh face and (Arabic form)/(عربی شکل) words, "
+        "Arabic-form ك and ه use class naskh with Naskh face and (Arabic form)/(عربی شکل) words, rule 7 says do not use ه, "
         "row at 900 px and stacked below; To type line on every task page except small-v; Urdu titles clean, no OCR in task 2 title"
         if f1_ok else "; ".join(audit_bad[:4] + title_bad[:4] + type_bad[:4] + ([] if rules_ok else ["rules: exact bilingual lines/layout"]))
     )

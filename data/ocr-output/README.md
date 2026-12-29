@@ -49,7 +49,8 @@ which is more than expected and may include ornaments.
 
 1. Open the book PDF at the page you want to check, and the matching `page_NNN.txt` (or the rows of `entries.tsv`).
 2. Compare line by line. Write letters and marks as printed; put word spaces where the meaning has a word break;
-   ك and ک, and ه and ہ, count as the same letter; ھ is a separate letter.
+   ك and ک count as the same letter; write ہ or ھ as the print shows (separate letters), and do not use the Arabic
+   form ه, which looks like ھ inside a word.
 3. Send the correction: open an issue on [GitHub](https://github.com/jaslam94/gojri-ai/issues) with the book, the PDF
    page, the line, the OCR text and the correct text, or send a pull request that edits the file. See
    [`CONTRIBUTING.md`](../../CONTRIBUTING.md).

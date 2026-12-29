@@ -161,7 +161,7 @@ In `review_site/`. The local site is `local/review-site/` (gitignored). Build it
 | `review_site/credits.py` | One loader and renderer for `data/pdf-corpus/TITLE-PAGES.tsv`; fails the build when a site book has no row. |
 | `review_site/task_specs.py` | Card ids and mark values for intake and agree, taken from each builder and its own data. |
 | `review_site/check_cards.py` | Selects hidden check cards from speaker labels with seed 20261228, writes `review_site/check_cards.json`, and places them in the site pages. |
-| `review_site/intake.py` | Checks one helper review file with the 2 MB and text limits, splits task cards to `data/reviews/contrib/<slug>/<name>_<YYYYMMDD>.json`, scores check cards to `<name>_<YYYYMMDD>.check.json`, and prints the trust result. |
-| `review_site/test_intake.py` | Tests intake: trusted and not-trusted files, 2 MB plus one byte, 5,001 characters, control character, too many entries, and old refusals. |
+| `review_site/intake.py` | Checks one helper review file with the 2 MB and text limits, splits task cards to `data/reviews/contrib/<slug>/<name>_<YYYYMMDD>.json`, scores check cards to `<name>_<YYYYMMDD>.check.json`, prints the trust result, and lists cards whose helper text holds Arabic ه (rule 7; text not changed). |
+| `review_site/test_intake.py` | Tests intake: trusted and not-trusted files, 2 MB plus one byte, 5,001 characters, control character, too many entries, the Arabic ه list, and old refusals. |
 | `review_site/agree.py` | Compares two helper files of one task; imports `ocrlib.FOLD`, and reports differing marks and text letters, marks and spaces apart. |
 | `review_site/publish_site.py` | Builds and checks the site for `--dry-run` (default); runs `--push`, `--remove <slug>` and `--takedown-all [--squash]` through a `gh-pages` git worktree under `local/tmp/`; never touches `main`. |

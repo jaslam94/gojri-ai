@@ -106,6 +106,25 @@ def main() -> int:
           and check_obj_n.get("right") == len(check_records) // 2,
           repr({k: check_obj_n.get(k) for k in ("answered", "right", "trusted")}))
 
+    # Arabic heh (rule 7): listed with its words, text kept as sent; no list without it.
+    heh_ids = get_spec("dictionary-spaces")["ids"][:2]
+    heh_text = "lpp: امب کے هیٹھ امب نیہ هوتو"
+    heh_file = write_json(TMP / "heh.json", {
+        heh_ids[0]: {"m": "wrong", "ocr": heh_text, "text": heh_text, "types": ["spaces"]},
+        heh_ids[1]: {"m": "wrong", "ocr": heh_text, "text": "ھوتو ہے", "types": []},
+    })
+    cp = run_intake(heh_file, "dictionary-spaces", "testheh")
+    outputs.append(("Arabic heh list", cp))
+    heh_saved = CONTRIB / "dictionary-spaces" / f"testheh_{DATE}.json"
+    heh_obj = json.loads(heh_saved.read_text(encoding="utf-8")) if heh_saved.exists() else {}
+    check("Arabic heh card listed with its words", cp.returncode == 0
+          and "cards with Arabic ه (U+0647): 1;" in cp.stdout
+          and f"  {heh_ids[0]} (text): هیٹھ هوتو" in cp.stdout
+          and heh_ids[1] not in cp.stdout, cp.stdout)  # card 2: ه only in the shown text, fixed by the helper
+    check("Arabic heh text kept as sent", heh_obj.get(heh_ids[0], {}).get("text") == heh_text,
+          repr(heh_obj.get(heh_ids[0])))
+    check("no heh list without Arabic heh", "U+0647" not in outputs[0][1].stdout, outputs[0][1].stdout)
+
     # Refusals: new limits.
     big = TMP / "too-big.json"
     big.write_bytes(b"{" + b" " * (2 * 1024 * 1024))

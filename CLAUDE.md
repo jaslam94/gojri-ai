@@ -562,6 +562,9 @@ Newest first. The dated history is in `docs/TIMELINE.md`; the plan is in `ROADMA
   determined cheat can find them. Design: green band, white cards on light grey.
 - **No sideways scroll (2026-12-29):** the green band used `100vw` (counts the scroll bar) and the small-v edit link
   could not wrap at 320 px; both fixed. Check F18 tests every page at 320 to 1280 px with real scroll bars.
+- **Rule 7 (2026-12-29):** helpers write ہ or ھ as printed and do not use ه (inside a word it looks like ھ). `intake.py`
+  lists cards whose helper text holds ه, for the speaker to decide; it changes no text. Scorers still fold ه to ہ.
+  The README and `CONTRIBUTING.md` have a highlighted box with the site link.
 
 **InPage text and UTRNet with ڵ and ݩ (2026-12-25 and 26).**
 - **InPage source found.** The only Gojri `.inp` file that the search found online is `Para3.inp` (Tafsir, Para 3,

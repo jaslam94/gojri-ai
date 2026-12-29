@@ -3,6 +3,13 @@
 Resources and measurements to bring Gojri into language technology: printed-text OCR first, then speech
 recognition (ASR) and a Gojri language model.
 
+> [!IMPORTANT]
+> ### Help check Gojri text: [jaslam94.github.io/gojri-ai](https://jaslam94.github.io/gojri-ai/)
+> Gojri speakers can help on the **review site**. Pick a short task, compare each card with its picture, and fix the
+> text. No technical skill is needed. Details: [Help us check Gojri text](#help-us-check-gojri-text).
+>
+> گوجری بولنے والے اس سائٹ پر گوجری متن چیک کر کے مدد کر سکتے ہیں۔
+
 Gojri (Gujari, ISO 639-3 `gju`) is an Indo-Aryan language of the Gujjar communities of Jammu and Kashmir, Himachal
 Pradesh, Azad Kashmir, Gilgit-Baltistan, Hazara and eastern Afghanistan. India's 2011 census counted about 1.2 million
 speakers. Gojri is not in NLLB-200, and in August 2026 we found no Gojri model on Hugging Face. Most Gojri books are
@@ -25,8 +32,9 @@ not been checked by a person**.
 statements and data can contain errors, inconsistencies or outdated values. Each number in these documents holds only
 under the conditions stated with it; reproduce it before you rely on it.
 
-**Help wanted.** We welcome corrections and contributions, above all from Gojri speakers who can review the machine
-OCR text in [`data/ocr-output/`](data/ocr-output/README.md). Every checked page becomes test data and helps us improve
+**Help wanted.** We welcome corrections and contributions, above all from Gojri speakers. The quickest way is the
+[review site](https://jaslam94.github.io/gojri-ai/). You can also review the machine OCR text in
+[`data/ocr-output/`](data/ocr-output/README.md). Every checked page becomes test data and helps us improve
 and fine-tune the OCR. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Help us check Gojri text

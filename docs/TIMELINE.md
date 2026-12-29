@@ -159,6 +159,8 @@ later correction is noted.
   the fix too.
 - **29 Dec (review site).** The live site scrolled sideways: the green band was wider than the window on every screen,
   and one link was too wide on small phones. Both fixed; a new check tests every page at five screen widths.
+  Rule 7 changed: helpers write ہ or ھ as printed and do not use the Arabic ه, which looks like ھ inside a word. The
+  README and the contributing guide now show the site link in a highlighted box at the top.
 
 ## Not started yet
 

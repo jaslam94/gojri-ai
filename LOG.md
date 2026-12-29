@@ -3664,3 +3664,26 @@ default, so the browser checks did not see it):
   past the edge (not counting elements inside a scroll box, such as the picture strips). It found both problems on
   the old site. After the fix, checks 1 to 10 and F1 to F18 pass.
 - Commit `72ac20a`, published to `gh-pages` the same day. F18 run against the live site: no page scrolls sideways.
+
+## 2026-12-29: rule 7 on the review site no longer allows ه
+The speaker saw that rules 6 and 7 of the review site conflicted. Rule 6: ھ is a different letter from ہ. Rule 7: ہ
+and ه (Arabic form) are the same letter, "either is fine". The logic holds for code points (scorers fold ه U+0647 to ہ
+U+06C1 and keep ھ U+06BE separate), but not for the eye: at the start or in the middle of a word ه has the two-eyed
+shape of ھ. A helper with an Arabic or Persian keyboard can type ه where the print shows ھ, see the right shape, and
+the fold then turns it into ہ without a warning.
+- **Rule 7, new text** (speaker approved): "ک and ك (Arabic form) are the same letter. Either is fine. Write ہ or ھ as
+  the print shows. Do not use ه (Arabic form). Inside a word it looks like ھ, so we cannot tell which one you mean."
+  Urdu: "ک اور ك (عربی شکل) ایک ہی حرف ہیں۔ کوئی بھی لکھ سکتے ہیں۔ ہ یا ھ ویسے ہی لکھیں جیسے چھپائی میں ہے۔ عربی شکل والا
+  ه استعمال نہ کریں۔ لفظ کے بیچ میں یہ ھ جیسا لگتا ہے، اس لیے پتہ نہیں چلتا کہ آپ کون سا حرف لکھنا چاہتے ہیں۔" Check F1
+  matches the exact text.
+- **`intake.py`** lists every card whose helper text (`text`) holds ه, with the words, so that the speaker decides ہ
+  or ھ. It does not change the text. The shown text (`ocr`, `proposed`) is not read. Three new tests in
+  `test_intake.py` (17 of 17 pass).
+- **Shown text that holds ه** (not changed; label text changes only by the speaker's rulings): dictionary-spaces 11,
+  from `text_fix` of the 200 dictionary lines (`هیٹھ`, `هوتو`, `هونا`, `هار`; the speaker saw ھ in the print of these
+  on 2026-11-04, so these `text_fix` values are stale); ocr-rows 1 (`الله` in OCR text); test-pages 1 (the Arabic verse
+  `اَبُوهُمْ` in draft T11). Intake lists these cards when a helper sends them back with the ه.
+- **Not changed:** the scorer fold (ه to ہ) for OCR output, and `agree.py`.
+- `CONTRIBUTING.md` and `data/ocr-output/README.md` had the old rule and now give the new one.
+- **Repository docs:** the README has a highlighted box with the site link and an Urdu line at the top;
+  "Help wanted" names the site first. `CONTRIBUTING.md` has the same box, and the site is item 1 of "Ways to help".

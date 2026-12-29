@@ -4,6 +4,8 @@ Run: py -3 -X utf8 scripts/review_site/intake.py <file> --task <slug> --name <na
 The file must be valid JSON with known card ids and mark values of the task. Task cards
 go to data/reviews/contrib/<slug>/<name>_<YYYYMMDD>.json with the old structure. Check
 cards are scored and go to data/reviews/contrib/<slug>/<name>_<YYYYMMDD>.check.json.
+Cards whose text holds Arabic ه (U+0647) are listed with their words, so that the speaker
+decides ہ or ھ (rule 7); the text is not changed.
 """
 from __future__ import annotations
 
@@ -52,6 +54,26 @@ def _check_text_limits(slug: str, obj: dict) -> None:
             for ch in text:
                 if unicodedata.category(ch) == "Cc" and ch not in "\t\n":
                     raise ValueError(f"card {cid}: control character in {field} value: U+{ord(ch):04X}")
+
+
+ARABIC_HEH = "\u0647"
+
+
+def heh_cards(obj: dict) -> list:
+    """Cards whose helper text ("text") holds Arabic ه (U+0647), with the words that hold it.
+
+    The shown text ("ocr", "proposed") is not read: only what the helper sends back counts.
+
+    Rule 7 asks helpers for ہ or ھ. Inside a word ه looks like ھ, so the speaker decides
+    each case. The text is not changed here.
+    """
+    found = []
+    for cid, value in obj.items():
+        text = value.get("text") if isinstance(value, dict) else None
+        if isinstance(text, str) and ARABIC_HEH in text:
+            words = [w for w in re.split(r"\s+", text) if ARABIC_HEH in w]
+            found.append((cid, "text", list(dict.fromkeys(words))))
+    return found
 
 
 def _fold_noon(value):
@@ -238,6 +260,11 @@ def main() -> int:
     print(f"cards marked: {len(task_obj)} of {len(spec['ids'])}")
     print("marks: " + (mark_text or "none"))
     print("copied to: " + _shown(dst))
+    heh = heh_cards({**task_obj, **check_obj})
+    if heh:
+        print(f"cards with Arabic ه (U+0647): {len(heh)}; decide ہ or ھ for each (text not changed):")
+        for cid, field, words in heh:
+            print(f"  {cid} ({field}): " + " ".join(words[:8]) + (" ..." if len(words) > 8 else ""))
     if total_checks:
         summary = f"check cards: {answered} of {total_checks} answered, {right} right ({pct}%); not sure {not_sure}"
         if not_marked:

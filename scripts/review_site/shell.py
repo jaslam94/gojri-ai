@@ -682,8 +682,12 @@ RULES = (
         "ھ (دو چشمی ہ) اور ہ الگ الگ حروف ہیں۔ جو چھپائی میں ہو، وہی رکھیں۔",
     ),
     (
-        f"{ar('ک')} and {ar_naskh('ك')} (Arabic form) are the same letter. {ar('ہ')} and {ar_naskh('ه')} (Arabic form) are the same letter. Either is fine.",
-        'ک اور <span class="naskh" lang="ar" dir="rtl">ك</span> (عربی شکل) ایک ہی حرف ہیں۔ ہ اور <span class="naskh" lang="ar" dir="rtl">ه</span> (عربی شکل) بھی ایک ہی حرف ہیں۔ کوئی بھی لکھ سکتے ہیں۔',
+        f"{ar('ک')} and {ar_naskh('ك')} (Arabic form) are the same letter. Either is fine. "
+        f"Write {ar('ہ')} or {ar('ھ')} as the print shows. Do not use {ar_naskh('ه')} (Arabic form). "
+        f"Inside a word it looks like {ar('ھ')}, so we cannot tell which one you mean.",
+        'ک اور <span class="naskh" lang="ar" dir="rtl">ك</span> (عربی شکل) ایک ہی حرف ہیں۔ کوئی بھی لکھ سکتے ہیں۔ '
+        'ہ یا ھ ویسے ہی لکھیں جیسے چھپائی میں ہے۔ عربی شکل والا <span class="naskh" lang="ar" dir="rtl">ه</span> استعمال نہ کریں۔ '
+        'لفظ کے بیچ میں یہ ھ جیسا لگتا ہے، اس لیے پتہ نہیں چلتا کہ آپ کون سا حرف لکھنا چاہتے ہیں۔',
     ),
     ("Keep zer, zabar and pesh where the print shows them.", "زیر، زبر اور پیش وہیں رکھیں جہاں چھپائی میں ہوں۔"),
     (

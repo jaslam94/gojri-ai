@@ -4,18 +4,26 @@ Gojri AI welcomes corrections and contributions, most of all from people who spe
 non-commercial. By contributing you agree that your contribution is shared under the project's terms
 (`LICENSE` for code, `DATA-NOTICE.md` for data).
 
+> [!IMPORTANT]
+> **Gojri speakers: the quickest way to help is the review site,
+> [jaslam94.github.io/gojri-ai](https://jaslam94.github.io/gojri-ai/).** No technical skill is needed, and you can
+> send your work without a GitHub account. See [Review Gojri text on the review site](#review-gojri-text-on-the-review-site).
+
 ## Ways to help
 
-1. **Review machine OCR text.** `data/ocr-output/` holds the OCR text of four full books, mostly unchecked. Compare
+1. **Check Gojri text on the review site** ([jaslam94.github.io/gojri-ai](https://jaslam94.github.io/gojri-ai/)). Short
+   tasks in the browser: compare each card with its picture and fix the text. Details:
+   [Review Gojri text on the review site](#review-gojri-text-on-the-review-site).
+2. **Review machine OCR text.** `data/ocr-output/` holds the OCR text of four full books, mostly unchecked. Compare
    a page with the printed page and send the corrections. Each checked page becomes test data and helps us improve
    and fine-tune the OCR. Instructions: [`data/ocr-output/README.md`](data/ocr-output/README.md).
-2. **Report an error in the documents or the data.** A number, a statement or a transcription may be wrong. Open an
+3. **Report an error in the documents or the data.** A number, a statement or a transcription may be wrong. Open an
    issue with the file, the line, what is wrong, and your evidence.
-3. **Check published text.** The dictionary text, the lexicon and the gold pages (links in [`README.md`](README.md))
+4. **Check published text.** The dictionary text, the lexicon and the gold pages (links in [`README.md`](README.md))
    were made with AI help and only partly checked by a person.
-4. **Share Gojri text or speech** that you have the right to share, or record and validate Gujari sentences on
+5. **Share Gojri text or speech** that you have the right to share, or record and validate Gujari sentences on
    [Mozilla Common Voice](https://commonvoice.mozilla.org/).
-5. **Improve the code.** Pull requests are welcome. Say what you changed and how you tested it.
+6. **Improve the code.** Pull requests are welcome. Say what you changed and how you tested it.
 
 ## Review Gojri text on the review site
 
@@ -42,7 +50,8 @@ name or nickname as credit. The speaker's labels in `data/reviews/` are the refe
 
 - Write letters and marks as printed.
 - Put word spaces where the meaning has a word break, even where the print runs words together.
-- ك and ک, and ه and ہ, count as the same letter. ھ is a separate letter.
+- ك and ک count as the same letter. Write ہ or ھ as the print shows; they are separate letters. Do not use the Arabic
+  form ه: inside a word it looks like ھ, so we cannot tell which letter you mean.
 - Write ݩ and ڵ where the print shows a small "v" over ن or ل.
 - Put a space after ۔ and ،.
 - Keep one printed line per row; a TAB separates the two halves of a verse line.

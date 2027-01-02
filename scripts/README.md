@@ -149,7 +149,8 @@ In `asr/`. Results and details: `asr/README.md`.
 ## 10. Review site (Dec 2026, current)
 
 In `review_site/`. The local site is `local/review-site/` (gitignored). Build it with
-`py -3 -X utf8 scripts/review_site/build_site.py`. The public site address is set in phase 5.
+`py -3 -X utf8 scripts/review_site/build_site.py`. The public site is
+https://gojriai.com/ (GitHub Pages, branch `gh-pages`).
 
 | Script | What it does |
 |---|---|
@@ -164,4 +165,4 @@ In `review_site/`. The local site is `local/review-site/` (gitignored). Build it
 | `review_site/intake.py` | Checks one helper review file with the 2 MB and text limits, splits task cards to `data/reviews/contrib/<slug>/<name>_<YYYYMMDD>.json`, scores check cards to `<name>_<YYYYMMDD>.check.json`, prints the trust result, and lists cards whose helper text holds Arabic ه (rule 7; text not changed). |
 | `review_site/test_intake.py` | Tests intake: trusted and not-trusted files, 2 MB plus one byte, 5,001 characters, control character, too many entries, the Arabic ه list, and old refusals. |
 | `review_site/agree.py` | Compares two helper files of one task; imports `ocrlib.FOLD`, and reports differing marks and text letters, marks and spaces apart. |
-| `review_site/publish_site.py` | Builds and checks the site for `--dry-run` (default); runs `--push`, `--remove <slug>` and `--takedown-all [--squash]` through a `gh-pages` git worktree under `local/tmp/`; never touches `main`. |
+| `review_site/publish_site.py` | Builds and checks the site for `--dry-run` (default); runs `--push`, `--remove <slug>` and `--takedown-all [--squash]` through a `gh-pages` git worktree under `local/tmp/`; writes `.nojekyll` and the `CNAME` file that holds the domain `gojriai.com`; never touches `main`. |

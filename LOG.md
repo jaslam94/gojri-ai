@@ -3699,3 +3699,7 @@ The speaker bought `gojriai.com` at Spaceship (1 year, auto-renew on).
   The speaker confirmed that there was no unfinished work.
 - Links in `README.md`, `CONTRIBUTING.md` and the repository homepage use the new address. Older log and plan entries
   keep the old one.
+- **Domain verified** on the GitHub account `jaslam94` (Settings, Pages), so no other account can use it for Pages. The
+  `TXT` record `_github-pages-challenge-jaslam94` at Spaceship must stay.
+- **Other places updated:** README (status row, contact list), `ROADMAP.md`, `scripts/README.md`, `docs/TIMELINE.md`, the
+  site plan, `CLAUDE.md`, the issue form and the GitHub repository description.

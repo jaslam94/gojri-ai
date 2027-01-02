@@ -148,7 +148,7 @@ later correction is noted.
   Para 3 test pages falls from 3.50% to 2.30%; the random rows, Kahawat cards and dictionary stay within the limits.
   The gold texts lack the v that the print shows, so a 44-word check page waits for the speaker. New rule: every
   project file is made inside the repository.
-- **27 and 28 Dec (review site).** Six review tasks go public on GitHub Pages (jaslam94.github.io/gojri-ai), so that
+- **27 and 28 Dec (review site).** Six review tasks go public on GitHub Pages (jaslam94.github.io/gojri-ai, now gojriai.com), so that
   other Gojri speakers can help. Work comes back as a file, through a GitHub issue form or to the person who sent the
   link. Credits come from the title pages of the 34 source books. Common Voice audio and the FLI corpus stay off the
   site. A task comes off the site when its review is done. Later on 28 Dec: hidden check cards with known answers, a
@@ -162,6 +162,7 @@ later correction is noted.
   Rule 7 changed: helpers write ہ or ھ as printed and do not use the Arabic ه, which looks like ھ inside a word. The
   README and the contributing guide now show the site link in a highlighted box at the top.
 - **2 Jan 2027 (domain).** The review site moves to https://gojriai.com/. The old GitHub address redirects there.
+  The domain is verified on GitHub.
 
 ## Not started yet
 

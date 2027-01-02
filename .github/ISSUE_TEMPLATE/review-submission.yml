@@ -1,5 +1,5 @@
 name: Review submission
-description: Send review work from the Gojri AI review site
+description: Send review work from the Gojri AI review site (gojriai.com)
 title: "Review work: <task>"
 labels:
   - review-submission

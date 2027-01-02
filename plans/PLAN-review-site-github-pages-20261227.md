@@ -5,6 +5,8 @@ phase 5 (publish) and the phase 6 docs are done: the site went live on 2026-12-2
 the same day, and a second design (green band, white cards) replaced it. Phase 7 (check cards and size limit,
 section 10) is done and live (commit `7c87638`). Known limit: check cards come from other books (see `LOG.md`).
 2026-12-29: sideways scroll fixed (commit `72ac20a`); check F18 tests every page at 320 to 1280 px with real scroll bars.
+2027-01-02: the site moved to https://gojriai.com/. The old address `https://jaslam94.github.io/gojri-ai/` redirects there.
+`publish_site.py` writes the `CNAME` file on every publish. See `LOG.md`.
 Steps that publish (push to GitHub, turn on Pages) wait for the user's "yes" at the time of the step.
 
 ## 1. Goal
@@ -89,7 +91,7 @@ The seven builders already write pages with the same idea: a card per item, a pi
 | 6 | `blog-language` | `blog_lang_25751dbe` | `blog-language_<name>_<YYYYMMDD>.json` |
 | 7 | `fli-text` | `fli_review_c6b5d5e5` | `fli-text_<name>_<YYYYMMDD>.json` |
 
-- On the site, prefix every key with `gojri_review:` (all pages share one origin, `jaslam94.github.io`). The prefix
+- On the site, prefix every key with `gojri_review:` (all pages share one origin, `jaslam94.github.io` at the time, `gojriai.com` since 2027-01-02). The prefix
   keeps them apart from other sites on the same origin.
 - The helper's name is kept once under `gojri_review:name` and used by every task.
 - `<name>` in the file name: the name with every character outside `A-Za-z0-9-` changed to `-`, at most 30
@@ -240,7 +242,8 @@ Plus on every page:
   - `--remove <slug>`: takes one task off: removes its folder, removes its card from the start page, commits, pushes.
   - `--takedown-all`: replaces the branch with a one-page "Review is closed, thank you" site.
 - Turn on Pages once: `gh api -X POST repos/jaslam94/gojri-ai/pages -f "source[branch]=gh-pages" -f "source[path]=/"`.
-  The user approves this step. Site address: `https://jaslam94.github.io/gojri-ai/`.
+  The user approves this step. Site address: `https://jaslam94.github.io/gojri-ai/`
+  (since 2027-01-02: `https://gojriai.com/`).
 - Taking a page off: the files stay in the history of `gh-pages`. To clear the history too, `--takedown-all
   --squash` force-pushes a new orphan commit. Note for the user: copies others have made, or web archives, can stay.
 - Size limit to check: GitHub Pages site under 1 GB, branch push under 100 MB per file. Expected total: under 25 MB.

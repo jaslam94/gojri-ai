@@ -56,6 +56,7 @@ file when you stop. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 | Word spacing | Partly solved for short Gojri idioms, open for prose and verse. On 200 Kahawat-Kosh idioms the OCR text misses 232 of 759 spaces (31%). A character n-gram inserter cut space errors from 116 to 52 on 100 locked idioms. On 98 random rows of two other books only 58% of the spaces it adds are right. |
 | Language ID (Gojri or Urdu) | 78.4% accuracy on group cross-validation of free labels, but 76.1% on the speaker's tags of prose rows, below "always Gojri" (88.6%). Not usable on prose. |
 | Machine OCR text for review | Published in `data/ocr-output/`: Kahawat-Kosh, Banjara, Dil-Darya and Gojri-Ghazal, mostly unchecked. Later fixes (گ and ک, اللّٰہ) are not yet in this export. |
+| Public review site | Live at [gojriai.com](https://gojriai.com/) since December 2026 (own domain since 2 January 2027): six tasks where Gojri speakers check machine-read text. |
 | ASR | Best: Meta Omnilingual ASR LLM-7B with no training on our data, 9.9% word error on the Common Voice Gujari test set. Fine-tuned on our split: Omnilingual LLM-1B 12.5%, Whisper-medium 18.3%, Whisper-small 22.7% (one run each). A test on recordings from outside Common Voice is built and waits for the recordings. |
 | Language model | Not started. |
 
@@ -202,5 +203,6 @@ Details and third-party terms: [`DATA-NOTICE.md`](DATA-NOTICE.md).
 Corrections, native-speaker checks, more gold pages and rights-cleared Gojri text are welcome through issues or pull
 requests. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
+- Review site: [gojriai.com](https://gojriai.com/)
 - GitHub: [jaslam94/gojri-ai](https://github.com/jaslam94/gojri-ai)
 - Hugging Face: [junaidaslam](https://huggingface.co/junaidaslam)

@@ -97,6 +97,7 @@ BaltiVoice project did the same for Balti with 16.8 hours) and the fastest route
    volumes last), with speaker spot checks on a random sample of each book. Check the mark and گ glyph ids per book.
 6. **Speaker review of the OCR text.** The text of four full books is in `data/ocr-output/`. Each page a speaker
    checks becomes test data and can later train the OCR.
+   Other Gojri speakers help with short checking tasks on the public review site, https://gojriai.com/.
 7. **Publish** the text of books whose rights allow it, with a credit to the source book (`data/pdf-corpus/CREDITS.tsv`).
 
 ## Stage 2: Speech recognition (ASR)

@@ -108,7 +108,7 @@ print(dataset["train"][0])
 
 - This dataset comes from a personal, non-profit project. Use it for non-commercial purposes only.
 - AI did most of the work: a font decode table, Gemini for correction and audit, and AI coding agents for the scripts. A native Gojri speaker checked 200 of the 11,767 lines and all 160 font codes. The rest is machine text.
-- We check our figures against the data, but errors and inconsistencies can remain. Please report them. Corrections and reviews by Gojri speakers are very welcome: [github.com/jaslam94/gojri-ai](https://github.com/jaslam94/gojri-ai) (see `CONTRIBUTING.md`).
+- We check our figures against the data, but errors and inconsistencies can remain. Please report them. Corrections and reviews by Gojri speakers are very welcome: [github.com/jaslam94/gojri-ai](https://github.com/jaslam94/gojri-ai) (see `CONTRIBUTING.md`). Gojri speakers can also help check Gojri text, with no technical skill, on our review site: [gojriai.com](https://gojriai.com/).
 
 ## Licensing
 

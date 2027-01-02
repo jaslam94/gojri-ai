@@ -3703,3 +3703,7 @@ The speaker bought `gojriai.com` at Spaceship (1 year, auto-renew on).
   `TXT` record `_github-pages-challenge-jaslam94` at Spaceship must stay.
 - **Other places updated:** README (status row, contact list), `ROADMAP.md`, `scripts/README.md`, `docs/TIMELINE.md`, the
   site plan, `CLAUDE.md`, the issue form and the GitHub repository description.
+- **README and ROADMAP status tables** now cover the December results (Para 3 score, ݩ and ڵ output rows, beam search, four
+  new books, new-voice ASR test, review site). Headings say January 2027. No new measurement.
+- **Hugging Face:** the cards of the dictionary, the lexicon and the gold set link to https://gojriai.com/. Only the
+  README of each dataset changed.

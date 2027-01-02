@@ -4,15 +4,15 @@ A living plan. It says where each stage stands, what we decided, and what comes 
 summary of the work so far; `LOG.md` holds the detail; `CLAUDE.md` holds the current technical facts. This file was
 rewritten on 2026-11-20. The August draft and its strategy reviews are in the git history.
 
-## Where we are (November 2026)
+## Where we are (January 2027)
 
 | Stage | State |
 |---|---|
 | 0. Data hygiene and measurement | Done. Catalog, deduplication, triage, 12-page gold set, speaker review sets. |
-| 1. Text extraction (OCR) | A working OCR path for clean printed Nastaliq. Four NOORIN books read in full (Kahawat-Kosh, Banjara, Dil-Darya, Gojri-Ghazal); the machine text is in `data/ocr-output/` for review. On 120 random checked rows of two books: letters 0.60%, marks 5.6%, 173 of 1,314 spaces missing. Word spacing is partly solved for short Gojri idioms, not for prose or verse. Not yet tested on an unseen book or on photographed scans. |
-| 2. Speech recognition (ASR) | Best system: Meta Omnilingual ASR LLM-7B with no training on our data, 9.9% word error on the Common Voice test set. Our best fine-tunes: Omnilingual LLM-1B 12.5%, Whisper-medium 18.3%. A test on recordings from outside Common Voice is built and waits for the speaker's recordings. |
+| 1. Text extraction (OCR) | A working OCR path for clean printed Nastaliq. Four NOORIN books read in full (Kahawat-Kosh, Banjara, Dil-Darya, Gojri-Ghazal); the machine text is in `data/ocr-output/` for review. On 120 random checked rows of two books: letters 0.60%, marks 5.6%, 173 of 1,314 spaces missing. Word spacing is partly solved for short Gojri idioms, not for prose or verse. The locked test set (20 pages from 20 books) waits for the speaker's text. Not yet tested on photographed scans. |
+| 2. Speech recognition (ASR) | Best system: Meta Omnilingual ASR LLM-7B with no training on our data, 9.9% word error on the Common Voice test set. On 1,229 new clips of one new speaker (Common Voice 28.0, text not validated) the same model makes 31.1%; the cause is not known, and a check of 50 clips is pending. Our best fine-tunes: Omnilingual LLM-1B 12.5%, Whisper-medium 18.3%. A test on recordings from outside Common Voice is built and waits for the speaker's recordings. |
 | 3. Language model and translation | Not started. Waits for more text. |
-| 4. Publish and promote | Three datasets public on Hugging Face (the PDF collection is private). Repository public. |
+| 4. Publish and promote | Three datasets public on Hugging Face (the PDF collection is private). Repository public. Public review site at https://gojriai.com/ since December 2026. |
 
 ## Why this order
 

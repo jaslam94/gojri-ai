@@ -99,7 +99,7 @@ print(ds["train"][0])
 
 - This dataset comes from a personal, non-profit project. Use it for non-commercial purposes only.
 - AI models (Gemini, Claude and Cursor Composer) drafted the transcriptions; a native Gojri speaker corrected every gold page. The model outputs in `transcriptions/` are raw and unchecked.
-- We check our figures against the data, but errors and inconsistencies can remain. Please report them. Corrections and reviews by Gojri speakers are very welcome: [github.com/jaslam94/gojri-ai](https://github.com/jaslam94/gojri-ai) (see `CONTRIBUTING.md`).
+- We check our figures against the data, but errors and inconsistencies can remain. Please report them. Corrections and reviews by Gojri speakers are very welcome: [github.com/jaslam94/gojri-ai](https://github.com/jaslam94/gojri-ai) (see `CONTRIBUTING.md`). Gojri speakers can also help check Gojri text, with no technical skill, on our review site: [gojriai.com](https://gojriai.com/).
 
 ## License and rights
 
@@ -123,6 +123,7 @@ Gold transcriptions and benchmark files are shared for research and language tec
 ## Related resources
 
 - Lexicon: [gojri-devanagari-nastaliq-lexicon](https://huggingface.co/datasets/junaidaslam/gojri-devanagari-nastaliq-lexicon)
+- Review site: [gojriai.com](https://gojriai.com/)
 - Project repository: [jaslam94/gojri-ai](https://github.com/jaslam94/gojri-ai)
 
 ## Contributions

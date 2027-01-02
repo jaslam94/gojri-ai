@@ -182,7 +182,7 @@ ds = load_dataset(
 
 - This dataset comes from a personal, non-profit project. Use it for non-commercial purposes only.
 - The `nastaliq` column is machine-made (Aksharamukha rules, then Gemini); a native Gojri speaker checked only the 50 rows in `gojri_lexicon_human_verified.tsv`.
-- We check our figures against the data, but errors and inconsistencies can remain. Please report them. Corrections and reviews by Gojri speakers are very welcome: [github.com/jaslam94/gojri-ai](https://github.com/jaslam94/gojri-ai) (see `CONTRIBUTING.md`).
+- We check our figures against the data, but errors and inconsistencies can remain. Please report them. Corrections and reviews by Gojri speakers are very welcome: [github.com/jaslam94/gojri-ai](https://github.com/jaslam94/gojri-ai) (see `CONTRIBUTING.md`). Gojri speakers can also help check Gojri text, with no technical skill, on our review site: [gojriai.com](https://gojriai.com/).
 
 ## License
 
@@ -227,4 +227,5 @@ Contributions to correct `nastaliq` forms or add verified rows are welcome via i
 ## Contact
 
 - Dataset maintainer: [junaidaslam](https://huggingface.co/junaidaslam)
+- Review site: [gojriai.com](https://gojriai.com/)
 - Repository: [jaslam94/gojri-ai](https://github.com/jaslam94/gojri-ai)

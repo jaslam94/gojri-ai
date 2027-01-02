@@ -43,7 +43,7 @@ Gojri speakers can help check machine-read Gojri text on the review site: [gojri
 No technical skill is needed. The site lists six tasks. Your work saves in the browser on your device, and you send a
 file when you stop. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-## Status (November 2026)
+## Status (January 2027)
 
 | Area | State |
 |---|---|
@@ -51,13 +51,14 @@ file when you stop. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 | OCR benchmark | Done: 12 gold pages (1,791 words) written and checked by a native speaker. `data/gold/` |
 | Gojri-English dictionary text | Published: 474 pages, 11,767 entry lines, from a font decode table, a Gemini correction pass and a corrected table merge. 200 lines were checked by the speaker; the rest is machine text. |
 | Devanagari to Nastaliq lexicon | Published: 1,862 headwords, 50 checked by the speaker. `data/lexicon/` |
-| OCR for clean printed Nastaliq | Works on born-digital print: see the results below. Not yet tested on a second unseen book or on photographed scans. |
-| Short vowel marks | Taken from the PDF text layer of the NOORIN-font books. Tested on four books; the mark glyphs appear in about 30 books of the collection. |
-| Word spacing | Partly solved for short Gojri idioms, open for prose and verse. On 200 Kahawat-Kosh idioms the OCR text misses 232 of 759 spaces (31%). A character n-gram inserter cut space errors from 116 to 52 on 100 locked idioms. On 98 random rows of two other books only 58% of the spaces it adds are right. |
+| OCR for clean printed Nastaliq | Works on born-digital print: see the results below. In December 2026 the line reader was also scored against the InPage source text of one more book: 3.25% letter error with the small v of ݩ and ڵ ignored, 4.28% with it. The locked test set (20 pages from 20 books) is built and waits for the speaker's text. Not yet tested on photographed scans. |
+| Letters ݩ and ڵ in OCR | In test. UTRNet cannot write these two letters. A version with two added output rows cut letter error from 3.50% to 2.30% on the test pages of that book. The plain model stays in use until the speaker has checked the small v on the gold pages. |
+| Short vowel marks | Taken from the PDF text layer of the NOORIN-font books. Tested on four books; the mark glyphs appear in about 30 books of the collection. In one later book (Gojri-Afsana) the method misses many small v marks that the print shows. |
+| Word spacing | Partly solved for short Gojri idioms, open for prose and verse. On 200 Kahawat-Kosh idioms the OCR text misses 232 of 759 spaces (31%). A character n-gram inserter cut space errors from 116 to 52 on 100 locked idioms. On 98 random rows of two other books only 58% of the spaces it adds are right. Beam search with a character language model gave no useful gain (December 2026). |
 | Language ID (Gojri or Urdu) | 78.4% accuracy on group cross-validation of free labels, but 76.1% on the speaker's tags of prose rows, below "always Gojri" (88.6%). Not usable on prose. |
-| Machine OCR text for review | Published in `data/ocr-output/`: Kahawat-Kosh, Banjara, Dil-Darya and Gojri-Ghazal, mostly unchecked. Later fixes (گ and ک, اللّٰہ) are not yet in this export. |
+| Machine OCR text for review | Published in `data/ocr-output/`: Kahawat-Kosh, Banjara, Dil-Darya and Gojri-Ghazal, mostly unchecked. Later fixes (گ and ک, اللّٰہ) are not yet in this export. A corrected Kahawat-Kosh table (2,383 entries, 221 idioms checked by the speaker) is built but not published. Four more books (649 pages) were read in December 2026; by our reading of the OCR text, only about 266 of those pages are Gojri (not a speaker check). That text is unchecked; only 120 sample rows of it are public, on the review site. |
 | Public review site | Live at [gojriai.com](https://gojriai.com/) since December 2026 (own domain since 2 January 2027): six tasks where Gojri speakers check machine-read text. |
-| ASR | Best: Meta Omnilingual ASR LLM-7B with no training on our data, 9.9% word error on the Common Voice Gujari test set. Fine-tuned on our split: Omnilingual LLM-1B 12.5%, Whisper-medium 18.3%, Whisper-small 22.7% (one run each). A test on recordings from outside Common Voice is built and waits for the recordings. |
+| ASR | Best: Meta Omnilingual ASR LLM-7B with no training on our data, 9.9% word error on the Common Voice Gujari test set. On 1,229 new clips of one new speaker (Common Voice 28.0, text not validated) the same model makes 31.1%; the cause is not known, and a check of 50 clips is pending. Fine-tuned on our split: Omnilingual LLM-1B 12.5%, Whisper-medium 18.3%, Whisper-small 22.7% (one run each). A test on recordings from outside Common Voice is built and waits for the recordings. |
 | Language model | Not started. |
 
 The dated history is in [`docs/TIMELINE.md`](docs/TIMELINE.md). The full experiment journal is [`LOG.md`](LOG.md).
@@ -85,13 +86,16 @@ errors.
 | Speech recognition: Whisper-medium, fine-tuned (same data and split) | **18.3% word error**, 6.9% character error (no fine-tune: 72.7%, 34.6%); unseen speakers 18.5% | Same test set and scorer; 2,500 steps; best dev checkpoint at step 1,750; one run. | [`scripts/asr/`](scripts/asr/README.md) |
 | Speech recognition: Meta Omnilingual ASR LLM-7B, zero-shot (no training on our data) | **9.9% word error**, 3.15% character error; unseen speakers 9.6% (LLM-3B 12.2%, LLM-1B 13.4%, LLM-300M 14.9%) | Same 623 test clips and scorer; Gojri tag `gju_Arab`. Meta's paper lists Common Voice v22 as training data, which holds no Gujari (first in 23.0); its other sources are not ruled out. Read-aloud text only. | [`scripts/asr/`](scripts/asr/README.md) |
 | Speech recognition: Meta Omnilingual ASR LLM-1B, fine-tuned on our split (same test set and scorer) | **12.5% word error**, 4.06% character error; unseen speakers 12.1% (the same model without training: 13.4%) | Meta's recipe, 400 steps, checkpoint chosen by dev error; training loss near zero while dev error stayed near 13%, so the model fits the training sentences. One run. | [`scripts/asr/`](scripts/asr/README.md) |
+| Speech recognition on a new voice: the same Omnilingual models, no training on our data | Word error: LLM-7B **31.1%**, LLM-3B 29.2%, LLM-1B 28.3%; character error 12.7%, 11.9%, 12.1% | 1,229 clips that Common Voice 28.0 adds, one speaker. Nobody has checked that the text matches the audio, so part of the error can be wrong text. Do not read these numbers as model quality yet. | [`scripts/asr/`](scripts/asr/README.md) |
+| UTRNet-Large, no training, against the InPage source text of one book (Tafsir, Para 3) | **3.25%** letter error with the small v ignored, 4.28% with it | 1,394 of 1,838 rows matched (90.9% of the letters); badly read rows drop out of the match. One book, seed 0. The book is not shared. | `LOG.md`, 2026-12-25 |
+| UTRNet with two added output rows for ݩ and ڵ, test pages of the same book | Letter error 3.50% to **2.30%** | 8 test pages (296 rows) of the training book. Other books change little: random rows 1.09% to 1.15%, Kahawat-Kosh 1.51% to 1.59%, dictionary 2.1% unchanged. The gold-page check is open. | `LOG.md`, 2026-12-26 |
 
 Statements that the data supports, and their limits:
 
 - UTRNet-Large reads clean, short Nastaliq runs of this dictionary at about 2% letter error with no training. This is
   not comparable to scanned-page benchmarks.
-- The page pipeline result (3.7%) is a development number. A locked test set and a second, unseen book are still
-  needed.
+- The page pipeline result (3.7%) is a development number. The locked test set (20 pages from 20
+  books) is built, but the speaker's text for it is pending.
 - One-shot vision models make about 18% word errors on these pages. That is too high for corpus text without review.
 - The word-list splitter adds mostly right spaces: 86 of 101 on the 200 Kahawat-Kosh cards and 66 of 72 on the 66
   Banjara and Dil-Darya split checks, with spaces written by meaning. The two tests differ in book and truth, and the
@@ -103,6 +107,8 @@ Statements that the data supports, and their limits:
   PDF. The page pipeline needs the SegNet weights (on private S3) and the books. The ASR needs the Common Voice audio
   and an unpublished model. The spacing and language ID results need the local FLI corpus. Small derived files may
   be published later.
+- On one new voice the speech models make two to three times their test-set error, and the 7B model is no longer the
+  best. The cause is not known.
 - All ASR scores use read-aloud Common Voice sentences from a pool of 3,852 book sentences. Each fine-tune is one run
   on three training speakers. Nothing is shown for free speech, and the scores are not comparable to other languages or
   test sets.
@@ -138,7 +144,7 @@ The credits are in
 [`data/pdf-corpus/CREDITS.tsv`](data/pdf-corpus/CREDITS.tsv).
 
 Third-party data that the project uses but does not re-host: the FLI Gojri Literature Corpus (Mozilla Data
-Collective) and Common Voice Gujari 26.0. See [`datasets/README.md`](datasets/README.md).
+Collective) and Common Voice Gujari 26.0 and 28.0. See [`datasets/README.md`](datasets/README.md).
 
 ## Repository map
 

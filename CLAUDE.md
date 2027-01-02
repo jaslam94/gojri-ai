@@ -536,7 +536,9 @@ do not rebuild it blindly with `scripts/build_manifest.py`.
 Newest first. The dated history is in `docs/TIMELINE.md`; the plan is in `ROADMAP.md`.
 
 **Public review site (2026-12-27 and 28).**
-- **Live at https://jaslam94.github.io/gojri-ai/** (branch `gh-pages`), so that other Gojri speakers can help. Six tasks:
+- **Live at https://gojriai.com/** (branch `gh-pages`; domain since 2027-01-02, registered and DNS at Spaceship, old
+  address redirects). `publish_site.py` writes the `CNAME` file on every publish; without it the domain is lost.
+  For other Gojri speakers to help. Six tasks:
   small v (44), rows of Gojri-Afsana and Zanbeel (120), Kahawat known errors (10), dictionary spaces (195), the 20 locked
   test pages, blog language (129). Off the site: the Common Voice audio pages (terms forbid re-hosting) and the FLI page
   (not decided). Code `scripts/review_site/`, plan `plans/PLAN-review-site-github-pages-20261227.md`, log `LOG.md`.

@@ -161,6 +161,7 @@ later correction is noted.
   and one link was too wide on small phones. Both fixed; a new check tests every page at five screen widths.
   Rule 7 changed: helpers write ہ or ھ as printed and do not use the Arabic ه, which looks like ھ inside a word. The
   README and the contributing guide now show the site link in a highlighted box at the top.
+- **2 Jan 2027 (domain).** The review site moves to https://gojriai.com/. The old GitHub address redirects there.
 
 ## Not started yet
 

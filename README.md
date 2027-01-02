@@ -4,7 +4,7 @@ Resources and measurements to bring Gojri into language technology: printed-text
 recognition (ASR) and a Gojri language model.
 
 > [!IMPORTANT]
-> ### Help check Gojri text: [jaslam94.github.io/gojri-ai](https://jaslam94.github.io/gojri-ai/)
+> ### Help check Gojri text: [gojriai.com](https://gojriai.com/)
 > Gojri speakers can help on the **review site**. Pick a short task, compare each card with its picture, and fix the
 > text. No technical skill is needed. Details: [Help us check Gojri text](#help-us-check-gojri-text).
 >
@@ -33,13 +33,13 @@ statements and data can contain errors, inconsistencies or outdated values. Each
 under the conditions stated with it; reproduce it before you rely on it.
 
 **Help wanted.** We welcome corrections and contributions, above all from Gojri speakers. The quickest way is the
-[review site](https://jaslam94.github.io/gojri-ai/). You can also review the machine OCR text in
+[review site](https://gojriai.com/). You can also review the machine OCR text in
 [`data/ocr-output/`](data/ocr-output/README.md). Every checked page becomes test data and helps us improve
 and fine-tune the OCR. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Help us check Gojri text
 
-Gojri speakers can help check machine-read Gojri text on the review site: [jaslam94.github.io/gojri-ai](https://jaslam94.github.io/gojri-ai/).
+Gojri speakers can help check machine-read Gojri text on the review site: [gojriai.com](https://gojriai.com/).
 No technical skill is needed. The site lists six tasks. Your work saves in the browser on your device, and you send a
 file when you stop. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 

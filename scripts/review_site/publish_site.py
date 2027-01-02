@@ -28,6 +28,7 @@ from review_site.config import TASKS  # noqa: E402
 
 SITE = ROOT / "local/review-site"
 WORKTREE = ROOT / "local/tmp/gh-pages-worktree"
+DOMAIN = "gojriai.com"
 TAKEDOWN_HTML = """<!doctype html>
 <html lang="en">
 <head>
@@ -97,6 +98,12 @@ def remove_worktree() -> None:
     git(["worktree", "prune"], check=False)
 
 
+def write_pages_files(wt: Path) -> None:
+    """Write the files GitHub Pages needs. Without CNAME a publish drops the custom domain."""
+    (wt / ".nojekyll").write_text("", encoding="utf-8")
+    (wt / "CNAME").write_text(DOMAIN + "\n", encoding="utf-8", newline="\n")
+
+
 def clear_worktree(wt: Path) -> None:
     for child in wt.iterdir():
         if child.name == ".git":
@@ -138,7 +145,7 @@ def copy_site_to_worktree(wt: Path, out: Path) -> None:
             shutil.copytree(child, dst)
         else:
             shutil.copy2(child, dst)
-    (wt / ".nojekyll").write_text("", encoding="utf-8")
+    write_pages_files(wt)
 
 
 def commit_and_push(wt: Path, message: str, force: bool = False) -> bool:
@@ -236,7 +243,7 @@ def cmd_takedown_all(squash: bool) -> int:
         wt = WORKTREE
         clear_worktree(wt)
         (wt / "index.html").write_text(TAKEDOWN_HTML, encoding="utf-8")
-        (wt / ".nojekyll").write_text("", encoding="utf-8")
+        write_pages_files(wt)
         git(["add", "-A"], cwd=wt)
         git(["commit", "-m", "Review site closed, thank you"], cwd=wt)
         git(["push", "--force", "origin", "HEAD:gh-pages"], cwd=wt)
@@ -246,7 +253,7 @@ def cmd_takedown_all(squash: bool) -> int:
     wt = add_or_create_branch_worktree()
     clear_worktree(wt)
     (wt / "index.html").write_text(TAKEDOWN_HTML, encoding="utf-8")
-    (wt / ".nojekyll").write_text("", encoding="utf-8")
+    write_pages_files(wt)
     commit_and_push(wt, "Review site closed, thank you")
     return 0
 

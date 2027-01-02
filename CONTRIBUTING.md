@@ -6,12 +6,12 @@ non-commercial. By contributing you agree that your contribution is shared under
 
 > [!IMPORTANT]
 > **Gojri speakers: the quickest way to help is the review site,
-> [jaslam94.github.io/gojri-ai](https://jaslam94.github.io/gojri-ai/).** No technical skill is needed, and you can
+> [gojriai.com](https://gojriai.com/).** No technical skill is needed, and you can
 > send your work without a GitHub account. See [Review Gojri text on the review site](#review-gojri-text-on-the-review-site).
 
 ## Ways to help
 
-1. **Check Gojri text on the review site** ([jaslam94.github.io/gojri-ai](https://jaslam94.github.io/gojri-ai/)). Short
+1. **Check Gojri text on the review site** ([gojriai.com](https://gojriai.com/)). Short
    tasks in the browser: compare each card with its picture and fix the text. Details:
    [Review Gojri text on the review site](#review-gojri-text-on-the-review-site).
 2. **Review machine OCR text.** `data/ocr-output/` holds the OCR text of four full books, mostly unchecked. Compare
@@ -27,7 +27,7 @@ non-commercial. By contributing you agree that your contribution is shared under
 
 ## Review Gojri text on the review site
 
-Open the review site at [jaslam94.github.io/gojri-ai](https://jaslam94.github.io/gojri-ai/). Pick a task, compare each card with its picture, and fix
+Open the review site at [gojriai.com](https://gojriai.com/). Pick a task, compare each card with its picture, and fix
 the text or choose a label. The site saves your work in the browser on your device. When you stop, press
 **Save my work**.
 

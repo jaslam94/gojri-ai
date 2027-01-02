@@ -3687,3 +3687,15 @@ the fold then turns it into ہ without a warning.
 - `CONTRIBUTING.md` and `data/ocr-output/README.md` had the old rule and now give the new one.
 - **Repository docs:** the README has a highlighted box with the site link and an Urdu line at the top;
   "Help wanted" names the site first. `CONTRIBUTING.md` has the same box, and the site is item 1 of "Ways to help".
+
+## 2027-01-02: review site moves to gojriai.com
+The speaker bought `gojriai.com` at Spaceship (1 year, auto-renew on).
+- **DNS (Spaceship):** four `A` records on `@` (185.199.108.153, .109.153, .110.153, .111.153) and a `CNAME` on `www`
+  to `jaslam94.github.io`. There were no records before, only the default parking page.
+- **GitHub Pages:** custom domain `gojriai.com`, certificate for the root and `www`, HTTPS enforced. GitHub added a
+  `CNAME` file to `gh-pages` (commit `864dfb4`).
+- **`publish_site.py`** clears the branch on each publish, so it now writes `CNAME` with `.nojekyll`, also for a takedown.
+- **Saved progress** is in the browser for each address. Work saved at the old address does not show at the new one.
+  The speaker confirmed that there was no unfinished work.
+- Links in `README.md`, `CONTRIBUTING.md` and the repository homepage use the new address. Older log and plan entries
+  keep the old one.
